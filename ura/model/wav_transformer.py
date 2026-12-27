@@ -194,11 +194,16 @@ class MoTLayer(nn.Module):
             attn_mask: boolean mask (L_total, L_total), True = attend, False = mask out
             return_kv: if True, also return concatenated post-RoPE (K, V) of shape (B, H, L_total, Dh)
         """
+        return self._groups(xs, roles, rope_pos, attn_mask, return_kv)
+
+    def _groups(self, xs, roles, rope_pos, attn_mask, return_kv, morph=None, old_only=False):
         qs, ks, vs = [], [], []
         lengths = []
-        for x, role, pos in zip(xs, roles, rope_pos):
+        for i, (x, role, pos) in enumerate(zip(xs, roles, rope_pos)):
             sub = self._get_role(role)
-            q, k, v = sub.qkv(x)
+            q, k, v = morph["qkv"] if i == 0 and morph else sub.qkv(x)
+            if i == 0 and morph is not None and not morph:
+                morph["qkv"] = (q.detach(), k.detach(), v.detach())
             qh = self._split_heads(q)
             kh = self._split_heads(k)
             vh = self._split_heads(v)
@@ -219,10 +224,18 @@ class MoTLayer(nn.Module):
 
         outs = []
         offset = 0
-        for x, role, L_g in zip(xs, roles, lengths):
-            sub = self._get_role(role)
-            outs.append(sub.out_and_ffn(x, attn_merged[:, offset : offset + L_g, :]))
-            offset += L_g
+        for i, (x, role, length) in enumerate(zip(xs, roles, lengths)):
+            offset += length
+            if old_only and i != 1:
+                outs.append(None)
+                continue
+            if i == 0 and morph is not None and "out" in morph:
+                outs.append(morph["out"])
+                continue
+            result = self._get_role(role).out_and_ffn(x, attn_merged[:, offset - length : offset, :])
+            if i == 0 and morph is not None:
+                morph["out"] = result.detach()
+            outs.append(result)
 
         kv = (K, V) if return_kv else None
         return tuple(outs), kv
@@ -632,18 +645,26 @@ class WAVTransformer(nn.Module):
             - h_old_pooled: (B, D) pooled dynamics-aware context for ValueHead & AuxSysID
             - e_j: (B, 31, D), m_mask: (B, 31), morph_summary: (B, 265)
         """
-        e_j, m_mask, M_ctx, glob_in = self.morph_encoder(kappa_r)
+        return self._encode_context(h_old, h_recent, base_state, *self._fixed_context(kappa_r))
+
+    def _fixed_context(self, kappa_r):
+        morphology = self.morph_encoder(kappa_r)
+        rope = (None, self._rope(self.pos_old), self._rope(self.pos_recent), None)
+        return morphology, rope
+
+    def _encode_context(self, h_old, h_recent, base_state, morphology, rope, cache=None):
+        e_j, m_mask, M_ctx, glob_in = morphology
         t_old = self.hist_proj(h_old)
         t_rec = self.hist_proj(h_recent)
         t_s = self.base_state_proj(base_state).unsqueeze(1)  # (B, 1, D)
 
         xs = (M_ctx, t_old, t_rec, t_s)
         roles = ("ctx", "ctx", "ctx", "wm")
-        rope = (None, self._rope(self.pos_old), self._rope(self.pos_recent), None)
-
         kv_cache = []
-        for layer in self.layers:
-            xs, kv = layer.forward_groups(xs, roles, rope, self.wm_ctx_mask, return_kv=True)
+        for i, layer in enumerate(self.layers):
+            # Last layer consumers read only the old-token output and the pre-attention KV.
+            fixed = cache[i] if cache is not None else None
+            xs, kv = layer._groups(xs, roles, rope, self.wm_ctx_mask, True, fixed, i + 1 == len(self.layers))
             kv_cache.append(kv)
 
         h_old_out = self.ctx_norm(xs[1])  # (B, 8, D)
@@ -655,6 +676,18 @@ class WAVTransformer(nn.Module):
             "m_mask": m_mask,
             "morph_summary": glob_in,
         }
+
+    def frozen_step(self, kappa_r):
+        """Bind one frozen rollout. The mask lets M attend only to M, at every layer."""
+        morphology, rope = self._fixed_context(kappa_r)
+        cache = [{} for _ in self.layers]
+
+        def step(old, recent, base, action):
+            context = self._encode_context(old, recent, base, morphology, rope, cache)
+            context["delta"] = self.predict_delta_from_cache(context, action)
+            return context
+
+        return step
 
     def predict_delta_from_cache(
         self,

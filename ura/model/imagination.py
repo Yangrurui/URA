@@ -120,6 +120,10 @@ def _unroll(wav, env, fk, starts, cfg, reward_cfg, bridge, pretraining):
 
     batch_scores = bridge is not None and start.is_cuda and len(start) == 32
     rows = []
+    step = None
+    if batch_scores:
+        with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=cfg.use_bf16):
+            step = wav.frozen_step(descriptors)
     for t in range(horizon):
         window = ref.window(frames[t], end, state, morph, shift, forcing)
         old, recent = history_groups(obs, actions)
@@ -144,7 +148,10 @@ def _unroll(wav, env, fk, starts, cfg, reward_cfg, bridge, pretraining):
         if not pretraining:
             noisy = _base_noise(base, cfg, scale)
         with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=cfg.use_bf16):
-            out = wav.forward_wm_step(descriptors, old, recent, noisy, action)
+            if step is None:
+                out = wav.forward_wm_step(descriptors, old, recent, noisy, action)
+            else:
+                out = step(old, recent, noisy, action)
         if use_value:
             current = state.proprio_obs() if pretraining else obs[:, -1]
             features = out["h_old_pooled"].float(), current, base, window, out["morph_summary"].float()
