@@ -556,13 +556,58 @@ def joint_backward():
                 grad(state[v], state[a]) == grad(old[v], old[a]), counterexample=True)
 
 
+def optimized_paths():
+    budget, width, i = z.Ints("remaining_before width lane")
+    done = z.Bool("done")
+    active = z.If(budget < width, budget, width)
+    closing = z.And(i < active, z.Or(done, i >= budget - active))
+    lanes = [width > 0, budget > 0, 0 <= i, i < width]
+    yield check("skip budget mask before final two batches", lanes + [budget >= 2 * width], closing == done)
+    yield check("budget cut never closes a live lane", lanes + [budget == width, z.Not(done)],
+                z.Not(closing), counterexample=True)
+
+    frame, end, t = z.Ints("frame clip_last rollout_offset")
+    domain = [0 <= frame, frame <= end, 0 <= t]
+    current = z.If(frame + t > end, end, frame + t)
+    following = z.If(current + 1 > end, end, current + 1)
+    yield check("lookup of frozen goal has the same clipped successor", domain,
+                following == z.If(frame + t + 1 > end, end, frame + t + 1))
+    yield check("unclipped frozen successor stays within clip", domain + [frame == end],
+                current + 1 <= end, counterexample=True)
+
+    def address(lane, k):
+        return 4 * lane + 128 * (k / 4) + k % 4
+
+    a, b, j, k = z.Ints("lane_a lane_b item_a item_b")
+    valid = [0 <= a, a < 32, 0 <= j, j < 8]
+    yield check("RMS aligned loads stay in one row", valid, z.And(0 <= address(a, j), address(a, j) < 256))
+    other = [0 <= b, b < 32, 0 <= k, k < 8]
+    yield check("RMS aligned loads address distinct columns", valid + other + [address(a, j) == address(b, k)],
+                z.And(a == b, j == k))
+
+    bf16 = z.FPSort(8, 8)
+    x, y, w = z.FPs("large small negative", bf16)
+
+    def add(left, right):
+        return z.fpAdd(z.RNE(), left, right)
+
+    terms = [x == z.FPVal(256, bf16), y == z.FPVal(1, bf16), w == z.FPVal(-256, bf16)]
+    claim = add(add(x, y), w) == add(x, add(y, w))
+    # Z3's pretty printer otherwise drops the parentheses on both sides.
+    witness = check("BF16 sums can be reassociated", terms, claim, counterexample=True)
+    yield dict(witness, claim=claim.sexpr())
+
+
 def finite_checks():
     # Saturate Boolean reachability, including the residual connection. Every
     # longer path in this seven-node graph contains a removable cycle.
     reach = [{i} | {j for j, allowed in enumerate(row) if allowed} for i, row in enumerate(BLOCK_MASK_7X7)]
     for k in range(len(reach)):
         reach = [deps | reach[k] if k in deps else deps for deps in reach]
-    assert reach[5] == {0, 2, 4, 5} and reach[6] == {0, 1, 2, 3, 6}
+    assert reach[0] == {0} and reach[5] == {0, 2, 4, 5} and reach[6] == {0, 1, 2, 3, 6}
+    # Each selected quaternion candidate owns all three off-diagonal pairs once.
+    for k in range(4):
+        assert sorted((k ^ j) - 1 for j in range(4) if j != k) == [0, 1, 2]
     assert all(set.union(*(reach[k] for k in deps)) == deps for deps in reach)
     assert tuple(i - 49 for i in HISTORY_OLD_INDICES) == HISTORY_OLD_OFFSETS
     assert tuple(i - 49 for i in HISTORY_RECENT_INDICES) == HISTORY_RECENT_OFFSETS
@@ -591,7 +636,8 @@ def main():
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     groups = (indexing, budgets, algebra, storage_and_evaluation, consensus, geometry, trajectory, numerical,
-              schedules, initialization, training_adjoint, partial_results, episode_suffix, reset_and_scoring, joint_backward)
+              schedules, initialization, training_adjoint, partial_results, episode_suffix, reset_and_scoring,
+              joint_backward, optimized_paths)
     checks = [dict(item, group=group.__name__) for group in groups for item in group()]
     assert len({x["name"] for x in checks}) == len(checks)
     report = {"z3_version": z.get_version_string(), "finite": finite_checks(), "obligations": checks}
