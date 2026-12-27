@@ -280,7 +280,8 @@ def _eval_target_wm_nse(
             scores = _eval_target_wm_nse(wav, buf, kappa_r, slot_mask, length_scale, shorter, batch_size, use_bf16)
         return scores | missing
     def predict(batch):
-        return open_loop(wav, batch, kappa_r, slot_mask, length_scale, use_bf16)
+        with _rotations.using(getattr(wav, "_rotations", None)):
+            return open_loop(wav, batch, kappa_r, slot_mask, length_scale, use_bf16)
 
     predicted = predict(win) if replay is None else replay(predict, win)
     return {f"target_{k}": v for k, v in prediction_metrics(predicted, win, slot_mask, horizons).items()}
@@ -433,7 +434,8 @@ def evaluate_policy_on_suite(
         seed=0,
     )
     if policy_type == "external_pm":
-        return evaluate_blackbox(env, suite_label, _external_policy(bridge), "canonical")
+        with _rotations.using(getattr(wav, "_rotations", None)):
+            return evaluate_blackbox(env, suite_label, _external_policy(bridge), "canonical")
 
     history = None
     previous = None
@@ -542,16 +544,13 @@ def run_ura_adaptation(cfg: AdaptConfig) -> Dict[str, object]:
     calibration.warmup_steps = policy.warmup_steps = 1
     for rnd, steps_this_round in enumerate(rounds, 1):
         t_r0 = time.perf_counter()
-        collected = _collect_target_rollouts(
-            target_env,
-            buf,
-            cfg.policy_type,
-            bridge,
-            wav,
-            step_budget=steps_this_round,
-            expl_noise=cfg.collect_expl_noise,
-            use_bf16=cfg.use_bf16,
-        )
+        with _rotations.using(getattr(wav, "_rotations", None)):
+            collected = _collect_target_rollouts(
+                target_env, buf, cfg.policy_type, bridge, wav,
+                step_budget=steps_this_round,
+                expl_noise=cfg.collect_expl_noise,
+                use_bf16=cfg.use_bf16,
+            )
         total_steps_used += collected
         assert total_steps_used == buf.transition_count <= total_budget
 

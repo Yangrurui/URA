@@ -8,8 +8,10 @@ import torch
 
 from compare_aged import baseline
 from compare_control import assert_snapshot
+from ura import _rotations
 from ura.bench.clips import get_suite_clips
 from ura.bench.mismatch_env import BlackBoxTargetEnv
+from ura.model import _bf16
 
 
 def instrument(env):
@@ -51,6 +53,8 @@ def check(path, profile, width, steps):
     torch.manual_seed(42)
     clips = get_suite_clips("all_20")[:2]
     env = BlackBoxTargetEnv(clips, profile, width, end_hold_frames=0)
+    device = torch.device(env.device)
+    op = _rotations.compile_rotation(device) if _bf16.supported(device) else None
     sim = env._sim_env
     data = sim.sim.data
     ticks, samples = instrument(env)
@@ -72,7 +76,8 @@ def check(path, profile, width, steps):
         if env._step_graph is None:
             samples.clear()
         targets.clear()
-        live = env.step(action)
+        with _rotations.using(op):
+            live = env.step(action)
         stock = other.step(action)
         assert ticks.item() == env._decimation * (i + 1)
         assert len(samples) == len(targets) == env._decimation
@@ -86,7 +91,8 @@ def check(path, profile, width, steps):
             torch.testing.assert_close(getattr(env, key), getattr(other, key), rtol=0, atol=0)
         check_torques(sim, samples, targets)
     assert env._step_graph is not None
-    return dict(steps=steps, width=width, physics_ticks=ticks.item(), resets=resets, torques=ticks.item() * width * 25)
+    return dict(steps=steps, width=width, physics_ticks=ticks.item(), resets=resets,
+                torques=ticks.item() * width * 25, fused_readout=op is not None)
 
 
 if __name__ == "__main__":
