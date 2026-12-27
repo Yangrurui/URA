@@ -9,6 +9,7 @@ import torch
 import warp as wp
 from mujoco_warp._src import forward
 
+from check_solve import ordered_changes
 from ura.bench import _small_step
 from ura.bench.clips import get_suite_clips
 from ura.bench.mismatch_env import BlackBoxTargetEnv
@@ -71,7 +72,7 @@ def summarize(data, d):
 
 
 @torch.no_grad()
-def run(width, profile, steps):
+def run(width, profile, steps, ordered):
     torch.manual_seed(47)
     clips = [x for x in get_suite_clips("all_20") if x.clip_id == "dance1_subj2_peak20s"]
     env = BlackBoxTargetEnv(clips, profile, width)
@@ -79,7 +80,7 @@ def run(width, profile, steps):
     d = env._sim_env.sim.wp_data
     samples, history = [], []
     qforce, wrench = wp.to_torch(d.qfrc_applied), wp.to_torch(d.xfrc_applied)
-    with instrument(samples):
+    with instrument(samples), ordered_changes(ordered, env):
         for i in range(steps + 3):
             if i % 53 == 52:
                 env.reset()
@@ -102,7 +103,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
     parser.add_argument("--steps", type=int, default=500)
+    parser.add_argument("--ordered", action="store_true")
     args = parser.parse_args()
-    out = [run(1, "suite_b_aged", args.steps), run(2, "suite_a_worn", args.steps)]
+    out = [run(w, p, args.steps, args.ordered) for w, p in ((1, "suite_b_aged"), (2, "suite_a_worn"))]
     args.output.write_text(json.dumps(out, indent=2, allow_nan=False) + "\n")
     print("Compared", sum(x["solves"] for x in out), "one-step triples")

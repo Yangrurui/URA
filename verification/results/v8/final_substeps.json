@@ -1,0 +1,192 @@
+[
+  {
+    "width": 1,
+    "profile": "suite_b_aged",
+    "solves": 6000,
+    "steps": 1500,
+    "exact_fields": [
+      "M",
+      "qfrc_bias",
+      "qfrc_smooth",
+      "qfrc_actuator",
+      "qfrc_passive",
+      "actuator_force",
+      "cdof_dot",
+      "time",
+      "nefc",
+      "overflow"
+    ],
+    "differences": {
+      "repeat": {
+        "ma": {
+          "different": 563,
+          "max_abs": 0.0302581787109375,
+          "rms": 0.000602175306994468
+        },
+        "acc": {
+          "different": 564,
+          "max_abs": 0.015063226222991943,
+          "rms": 0.0004211458726786077
+        },
+        "vel": {
+          "different": 557,
+          "max_abs": 7.438845932483673e-05,
+          "rms": 2.077245426335139e-06
+        },
+        "pos": {
+          "different": 326,
+          "max_abs": 3.725290298461914e-07,
+          "rms": 1.0682331463840455e-08
+        },
+        "niter": {
+          "different": 4,
+          "max_abs": 1.0,
+          "rms": 0.025819888338446617
+        },
+        "constraint": {
+          "different": 563,
+          "max_abs": 0.2236328125,
+          "rms": 0.004451282322406769
+        },
+        "warm": {
+          "different": 564,
+          "max_abs": 0.015063226222991943,
+          "rms": 0.0004211458726786077
+        }
+      },
+      "candidate": {
+        "ma": {
+          "different": 939,
+          "max_abs": 0.0302581787109375,
+          "rms": 0.0006543007330037653
+        },
+        "acc": {
+          "different": 939,
+          "max_abs": 0.016435861587524414,
+          "rms": 0.00048565954784862697
+        },
+        "vel": {
+          "different": 931,
+          "max_abs": 8.14199447631836e-05,
+          "rms": 2.3881827928562416e-06
+        },
+        "pos": {
+          "different": 566,
+          "max_abs": 4.76837158203125e-07,
+          "rms": 1.406920002722245e-08
+        },
+        "niter": {
+          "different": 6,
+          "max_abs": 1.0,
+          "rms": 0.03162277489900589
+        },
+        "constraint": {
+          "different": 939,
+          "max_abs": 0.28839111328125,
+          "rms": 0.00652350252494216
+        },
+        "warm": {
+          "different": 939,
+          "max_abs": 0.016435861587524414,
+          "rms": 0.00048565954784862697
+        }
+      }
+    },
+    "max_constraints": 161
+  },
+  {
+    "width": 2,
+    "profile": "suite_a_worn",
+    "solves": 12000,
+    "steps": 1500,
+    "exact_fields": [
+      "M",
+      "qfrc_bias",
+      "qfrc_smooth",
+      "qfrc_actuator",
+      "qfrc_passive",
+      "actuator_force",
+      "cdof_dot",
+      "time",
+      "nefc",
+      "overflow"
+    ],
+    "differences": {
+      "repeat": {
+        "ma": {
+          "different": 1825,
+          "max_abs": 0.021564483642578125,
+          "rms": 0.0005448032170534134
+        },
+        "acc": {
+          "different": 1821,
+          "max_abs": 0.01922607421875,
+          "rms": 0.0004987582797184587
+        },
+        "vel": {
+          "different": 1814,
+          "max_abs": 9.495019912719727e-05,
+          "rms": 2.4463968202326214e-06
+        },
+        "pos": {
+          "different": 1236,
+          "max_abs": 4.76837158203125e-07,
+          "rms": 1.2872582999534643e-08
+        },
+        "niter": {
+          "different": 12,
+          "max_abs": 1.0,
+          "rms": 0.03162277489900589
+        },
+        "constraint": {
+          "different": 1826,
+          "max_abs": 0.2886505126953125,
+          "rms": 0.0057704453356564045
+        },
+        "warm": {
+          "different": 1821,
+          "max_abs": 0.01922607421875,
+          "rms": 0.0004987582797184587
+        }
+      },
+      "candidate": {
+        "ma": {
+          "different": 2328,
+          "max_abs": 0.021556854248046875,
+          "rms": 0.0005595784750767052
+        },
+        "acc": {
+          "different": 2323,
+          "max_abs": 0.029245376586914062,
+          "rms": 0.0006726784049533308
+        },
+        "vel": {
+          "different": 2312,
+          "max_abs": 0.00014426559209823608,
+          "rms": 3.3053895549528534e-06
+        },
+        "pos": {
+          "different": 1610,
+          "max_abs": 7.152557373046875e-07,
+          "rms": 1.7060845181049444e-08
+        },
+        "niter": {
+          "different": 18,
+          "max_abs": 2.0,
+          "rms": 0.041833002120256424
+        },
+        "constraint": {
+          "different": 2329,
+          "max_abs": 0.240203857421875,
+          "rms": 0.0067851669155061245
+        },
+        "warm": {
+          "different": 2323,
+          "max_abs": 0.029245376586914062,
+          "rms": 0.0006726784049533308
+        }
+      }
+    },
+    "max_constraints": 161
+  }
+]
