@@ -483,9 +483,10 @@ def run_ura_adaptation(cfg: AdaptConfig) -> Dict[str, object]:
         ck = torch.load(cfg.wav_ckpt, map_location=device, weights_only=False)
         wav = WAVTransformer.from_checkpoint(ck, device)
 
+    fused = False
     if cfg.use_bf16 and cfg.policy_type == "external_pm":
         wav.prepare_frozen_context()
-        _bf16.prepare(wav)
+        fused = _bf16.prepare(wav)
 
     # 3. Initialize target policy (external PartyMimic 250k tracker OR URA internal actor)
     total_budget = cfg.max_target_steps
@@ -547,7 +548,7 @@ def run_ura_adaptation(cfg: AdaptConfig) -> Dict[str, object]:
     calibration, policy = BackwardReplay(), BackwardReplay()
     diagnostic = ForwardReplay()
     # Adaptation has one fixed model and no DDP communication to initialize.
-    calibration.warmup_steps = policy.warmup_steps = 1
+    calibration.warmup_steps = policy.warmup_steps = 0 if fused else 1
     for rnd, steps_this_round in enumerate(rounds, 1):
         t_r0 = time.perf_counter()
         with _rotations.using(getattr(wav, "_rotations", None)):

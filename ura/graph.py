@@ -41,8 +41,13 @@ class BackwardReplay:
         device = next(iter(batch.values())).device
         if not self.enabled or device.type != "cuda":
             return backward(batch)
-        if not self.warmups:
+        if not self.warmups and self.graph is None:
             self.stream = torch.cuda.Stream(device=device)
+            if not self.warmup_steps and params:
+                # Autograd's CUDA worker needs a cuBLAS handle before capture.
+                # Initialize it without consuming a training batch or random draw.
+                probe = torch.ones((2, 2), device=device, requires_grad=True)
+                (probe @ probe).sum().backward()
         if self.warmups < self.warmup_steps:
             self.warmups += 1
             caller = torch.cuda.current_stream(device)

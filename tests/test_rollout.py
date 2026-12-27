@@ -220,8 +220,9 @@ def test_graph_capture_defers_warp_finalizers_and_restores_gc(enabled, fail):
         restore()
 
 
-def replay_updates(samples, enabled):
+def replay_updates(samples, enabled, warmup_steps=2):
     replay = BackwardReplay(enabled)
+    replay.warmup_steps = warmup_steps
     weight = torch.nn.Parameter(samples[0].new_ones(samples.size(-1)))
     optimizer = torch.optim.AdamW([weight], lr=0.001)
     history = []
@@ -241,15 +242,16 @@ def replay_updates(samples, enabled):
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA stream capture")
+@pytest.mark.parametrize("warmup_steps", [0, 1, 2])
 @settings(max_examples=6)
-@given(st.integers(1, 8), st.integers(5, 12))
-def test_graph_replay_has_fresh_inputs_gradients_and_randomness(width, count):
+@given(width=st.integers(1, 8), count=st.integers(5, 12))
+def test_graph_replay_has_fresh_inputs_gradients_and_randomness(warmup_steps, width, count):
     samples = torch.arange(count * width, device="cuda", dtype=torch.float).view(count, width)
     torch.cuda.manual_seed(19)
     expected, *_ = replay_updates(samples, False)
     after = torch.cuda.get_rng_state()
     torch.cuda.manual_seed(19)
-    actual, replay, backward, weight = replay_updates(samples, True)
+    actual, replay, backward, weight = replay_updates(samples, True, warmup_steps)
     assert torch.equal(after, torch.cuda.get_rng_state())
     assert torch.equal(expected, actual)
     for batch in ({"x": samples}, {"x": samples[0].double()}, {"y": samples[0]}):
