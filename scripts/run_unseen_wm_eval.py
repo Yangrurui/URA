@@ -14,88 +14,19 @@ import torch
 import warp as wp
 
 wp.config.log_level = wp.LOG_WARNING
-sys.path.insert(0, "/root/URA-repro")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, "/root/PartyMimic/src")
 
-from ura.adapt.ura_adapt import TargetEpisodeBuffer, _calibrate_wm_on_target, _eval_target_wm_nse
-from ura.interfaces import NUM_SLOTS
+from ura.adapt.collection import collect_zoo
+from ura.adapt.ura_adapt import TargetEpisodeBuffer, _calibrate_wm_on_target, _eval_target_wm_nse, _metric_text
 from ura.model import WAVConfig, WAVTransformer
 from ura.train.pretrain_envs import ZooRobotPretrainEnv
 
 
 @torch.no_grad()
 def collect_zoo_buf(env: ZooRobotPretrainEnv, n_steps: int, noise_std: float = 0.05) -> TargetEpisodeBuffer:
-    device = env.device
-    morph = env.morph
-    buf = TargetEpisodeBuffer(device=device)
-    env.reset_all()
-    N = env.num_envs
-    ep_s = [[] for _ in range(N)]
-    ep_o = [[] for _ in range(N)]
-    ep_b = [[] for _ in range(N)]
-    ep_ap = [[] for _ in range(N)]
-    ep_a = [[] for _ in range(N)]
-    a_prev = torch.zeros(N, NUM_SLOTS, device=device)
-    st = env.get_wav_state()
-    collected = 0
-
-    def flush(ei: int) -> None:
-        if len(ep_s[ei]) >= 2:
-            L = len(ep_s[ei])
-            buf.add_episode(
-                torch.stack(ep_s[ei]),
-                torch.stack(ep_o[ei]),
-                torch.stack(ep_b[ei]),
-                torch.stack(ep_ap[ei]),
-                torch.stack(ep_a[ei]),
-                torch.zeros(L, 87, device=device),
-                torch.zeros(L, dtype=torch.long, device=device),
-                torch.zeros(L, dtype=torch.long, device=device),
-            )
-        ep_s[ei].clear()
-        ep_o[ei].clear()
-        ep_b[ei].clear()
-        ep_ap[ei].clear()
-        ep_a[ei].clear()
-
-    while collected < n_steps:
-        a = env.get_pd_ref_action_canonical(noise_std=noise_std)
-        sv = st.pack_vector()
-        obs = st.proprio_obs()
-        bs = st.base_state_token(morph.length_scale)
-        take = min(N, n_steps - collected)
-        for ei in range(take):
-            ep_s[ei].append(sv[ei].clone())
-            ep_o[ei].append(obs[ei].clone())
-            ep_b[ei].append(bs[ei].clone())
-            ep_ap[ei].append(a_prev[ei].clone())
-            ep_a[ei].append(a[ei].clone())
-        collected += take
-
-        out = env.step_canonical(a)
-        a_prev = a.clone()
-        done_ids = out["done"].nonzero(as_tuple=False).squeeze(-1)
-        if done_ids.numel() > 0:
-            sv_n = out["state"].pack_vector()
-            obs_n = out["state"].proprio_obs()
-            bs_n = out["state"].base_state_token(morph.length_scale)
-            for ei in done_ids.tolist():
-                if ei < take:
-                    ep_s[ei].append(sv_n[ei].clone())
-                    ep_o[ei].append(obs_n[ei].clone())
-                    ep_b[ei].append(bs_n[ei].clone())
-                    ep_ap[ei].append(a_prev[ei].clone())
-                    ep_a[ei].append(torch.zeros_like(a[ei]))
-                flush(ei)
-            # CRITICAL FIX: properly reset done environments and refresh WAVState!
-            env.reset_envs(done_ids)
-            a_prev[done_ids] = 0.0
-            st = env.get_wav_state()
-        else:
-            st = out["state"]
-
-    for ei in range(N):
-        flush(ei)
+    buf = TargetEpisodeBuffer(device=env.device)
+    collect_zoo(env, buf, n_steps, noise_std)
     return buf
 
 
@@ -136,6 +67,8 @@ def main() -> None:
         "mass_kg": env.entry.mass,
         "reset_fixed": True,
         "train_steps": train_buf.total_steps,
+        "train_transitions": train_buf.transition_count,
+        "test_transitions": test_buf.transition_count,
         "train_episodes": len(train_buf.episodes),
         "test_steps": test_buf.total_steps,
         "test_episodes": len(test_buf.episodes),
@@ -151,8 +84,7 @@ def main() -> None:
             wav.delta_std.copy_(d_s)
         else:
             ck = torch.load(path, map_location=device, weights_only=False)
-            wav = WAVTransformer(WAVConfig(**ck["wav_cfg"])).to(device)
-            wav.load_state_dict(ck["state_dict"])
+            wav = WAVTransformer.from_checkpoint(ck, device)
 
         torch.manual_seed(0)
         zs = _eval_target_wm_nse(
@@ -161,11 +93,7 @@ def main() -> None:
         )
         # SPEC §5.1: unseen morphology calibration unfreezes Context + WM (8.86M), k=8, beta=0
         wav.set_role_trainable(context=True, world_model=True, action=False, value=False, aux_sysid=False)
-        opt = torch.optim.AdamW(
-            list(wav.context_parameters()) + list(wav.world_model_parameters()),
-            lr=4.8e-5,
-            weight_decay=1e-4,
-        )
+        opt = torch.optim.AdamW(wav.calibration_parameters(), lr=4.8e-5, weight_decay=1e-4)
         _calibrate_wm_on_target(
             wav, opt, train_buf, morph.kappa, slot_mask, morph.length_scale,
             num_steps=args.cal_steps, batch_size=64, k_steps=8, grad_clip=1.0, use_bf16=True,
@@ -177,12 +105,12 @@ def main() -> None:
         )
         res["results"][name] = {"zero_shot": zs, "after_4min_cal": cal}
         print(
-            "[%s | %-18s] ZS NSE32=%.4f Leg32=%.4f -> CAL NSE32=%.4f Leg32=%.4f"
-            % (args.robot_id, name, zs["target_nse_32"], zs["target_leg_rmse_32"], cal["target_nse_32"], cal["target_leg_rmse_32"]),
+            "[%s | %-18s] ZS NSE32=%s Leg32=%s -> CAL NSE32=%s Leg32=%s"
+            % (args.robot_id, name, _metric_text(zs), _metric_text(zs, "target_leg_rmse_32"), _metric_text(cal), _metric_text(cal, "target_leg_rmse_32")),
             flush=True,
         )
 
-    os.makedirs(os.path.dirname(args.out_path), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(args.out_path)), exist_ok=True)
     with open(args.out_path, "w") as f:
         json.dump(res, f, indent=2)
     env.close()
