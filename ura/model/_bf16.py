@@ -2,6 +2,7 @@
 
 import os
 import warnings
+from functools import lru_cache
 
 import torch
 
@@ -194,6 +195,7 @@ def gate(binding, x, u):
     return _Gate.apply(a, b, op).view_as(x)
 
 
+@lru_cache(maxsize=4)
 def compile_ops(device):
     with torch.cuda.device(device):
         common = dict(header_code=_COMMON, nvcc_options=["--fmad=false"])

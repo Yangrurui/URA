@@ -2,6 +2,7 @@
 
 from contextlib import contextmanager
 from contextvars import ContextVar
+from functools import lru_cache
 
 import torch
 
@@ -101,6 +102,7 @@ __global__ void rotations(const float *x, float *y, const float *grad,
 """
 
 
+@lru_cache(maxsize=4)
 def compile_rotation(device):
     with torch.cuda.device(device):
         return device, torch.cuda._compile_kernel(_SOURCE, "rotations", nvcc_options=["--fmad=false"])

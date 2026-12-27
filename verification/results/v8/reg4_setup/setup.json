@@ -1,0 +1,237 @@
+[
+  {
+    "name": "torch.load",
+    "offset": 2.520795493852347,
+    "elapsed": 0.05283811315894127
+  },
+  {
+    "name": "WAVTransformer.from_checkpoint",
+    "offset": 2.5737259536981583,
+    "elapsed": 0.07755465433001518
+  },
+  {
+    "name": "_bf16.prepare",
+    "offset": 2.6668324498459697,
+    "elapsed": 0.22876224387437105
+  },
+  {
+    "name": "AdamGeometry.__init__",
+    "offset": 2.895627600606531,
+    "elapsed": 0.7430892684496939
+  },
+  {
+    "name": "BlackBoxTargetEnv.__init__",
+    "offset": 3.638730111066252,
+    "elapsed": 2.255250112619251
+  },
+  {
+    "name": "torch.load",
+    "offset": 5.8948723007924855,
+    "elapsed": 0.02340148203074932
+  },
+  {
+    "name": "PartyMimicExternalBridge.__init__",
+    "offset": 5.893988808616996,
+    "elapsed": 0.04721413506194949
+  },
+  {
+    "name": "BlackBoxTargetEnv.__init__",
+    "offset": 5.947721476666629,
+    "elapsed": 0.4293096959590912
+  },
+  {
+    "name": "BlackBoxTargetEnv._capture_step",
+    "offset": 6.417049191892147,
+    "elapsed": 0.8932345481589437
+  },
+  {
+    "name": "ura_adapt.evaluate_policy_on_suite",
+    "offset": 5.947709882631898,
+    "elapsed": 2.388502400368452
+  },
+  {
+    "name": "AdamW.__init__",
+    "offset": 8.336299032904208,
+    "elapsed": 0.00048425188288092613
+  },
+  {
+    "name": "AdamW.__init__",
+    "offset": 8.336785634048283,
+    "elapsed": 3.740191459655762e-05
+  },
+  {
+    "name": "AdamW.__init__",
+    "offset": 8.336853774730116,
+    "elapsed": 6.517628207802773e-05
+  },
+  {
+    "name": "BlackBoxTargetEnv._capture_step",
+    "offset": 8.354773670900613,
+    "elapsed": 0.017790006939321756
+  },
+  {
+    "name": "ura_adapt._collect_target_rollouts",
+    "offset": 8.336961665656418,
+    "elapsed": 1.1105442252010107
+  },
+  {
+    "name": "ura_adapt._eval_target_wm_nse",
+    "offset": 9.447522475849837,
+    "elapsed": 0.39532200898975134
+  },
+  {
+    "name": "ura_adapt._calibrate_wm_on_target",
+    "offset": 9.843355522025377,
+    "elapsed": 0.8830621410161257
+  },
+  {
+    "name": "ura_adapt._eval_target_wm_nse",
+    "offset": 10.726429791655391,
+    "elapsed": 0.26120449136942625
+  },
+  {
+    "name": "ura_adapt._imagination_policy_and_critic_update",
+    "offset": 10.987637521699071,
+    "elapsed": 3.132459581363946
+  },
+  {
+    "name": "ura_adapt._collect_target_rollouts",
+    "offset": 14.120231021661311,
+    "elapsed": 1.086677740328014
+  },
+  {
+    "name": "ura_adapt._eval_target_wm_nse",
+    "offset": 15.206935993861407,
+    "elapsed": 0.31230176286771894
+  },
+  {
+    "name": "ura_adapt._calibrate_wm_on_target",
+    "offset": 15.519692135974765,
+    "elapsed": 0.5770301348529756
+  },
+  {
+    "name": "ura_adapt._eval_target_wm_nse",
+    "offset": 16.096730549819767,
+    "elapsed": 0.025211358908563852
+  },
+  {
+    "name": "ura_adapt._imagination_policy_and_critic_update",
+    "offset": 16.121945078019053,
+    "elapsed": 2.1572187896817923
+  },
+  {
+    "name": "ura_adapt._collect_target_rollouts",
+    "offset": 18.279237222857773,
+    "elapsed": 1.0946681550703943
+  },
+  {
+    "name": "ura_adapt._eval_target_wm_nse",
+    "offset": 19.37392238387838,
+    "elapsed": 0.026390724815428257
+  },
+  {
+    "name": "ura_adapt._calibrate_wm_on_target",
+    "offset": 19.400703775696456,
+    "elapsed": 0.5782599053345621
+  },
+  {
+    "name": "ura_adapt._eval_target_wm_nse",
+    "offset": 19.978975079022348,
+    "elapsed": 0.02519757766276598
+  },
+  {
+    "name": "ura_adapt._imagination_policy_and_critic_update",
+    "offset": 20.004178758710623,
+    "elapsed": 2.154616412241012
+  },
+  {
+    "name": "ura_adapt._collect_target_rollouts",
+    "offset": 22.158896405715495,
+    "elapsed": 1.1008308879099786
+  },
+  {
+    "name": "ura_adapt._eval_target_wm_nse",
+    "offset": 23.259734934661537,
+    "elapsed": 0.0299950260668993
+  },
+  {
+    "name": "ura_adapt._calibrate_wm_on_target",
+    "offset": 23.29001807793975,
+    "elapsed": 0.5757871679961681
+  },
+  {
+    "name": "ura_adapt._eval_target_wm_nse",
+    "offset": 23.86580865783617,
+    "elapsed": 0.025184521917253733
+  },
+  {
+    "name": "ura_adapt._imagination_policy_and_critic_update",
+    "offset": 23.890995556022972,
+    "elapsed": 2.1568348896689713
+  },
+  {
+    "name": "ura_adapt._collect_target_rollouts",
+    "offset": 26.047879992052913,
+    "elapsed": 1.0786421657539904
+  },
+  {
+    "name": "ura_adapt._eval_target_wm_nse",
+    "offset": 27.126538808923215,
+    "elapsed": 0.026915088761597872
+  },
+  {
+    "name": "ura_adapt._calibrate_wm_on_target",
+    "offset": 27.15389725798741,
+    "elapsed": 0.5773878898471594
+  },
+  {
+    "name": "ura_adapt._eval_target_wm_nse",
+    "offset": 27.731288206763566,
+    "elapsed": 0.025293373968452215
+  },
+  {
+    "name": "ura_adapt._imagination_policy_and_critic_update",
+    "offset": 27.756589774042368,
+    "elapsed": 2.156158529687673
+  },
+  {
+    "name": "ura_adapt._collect_target_rollouts",
+    "offset": 29.9128445237875,
+    "elapsed": 1.0898416810669005
+  },
+  {
+    "name": "ura_adapt._eval_target_wm_nse",
+    "offset": 31.002697622869164,
+    "elapsed": 0.025705399923026562
+  },
+  {
+    "name": "ura_adapt._calibrate_wm_on_target",
+    "offset": 31.028788366820663,
+    "elapsed": 0.5771748251281679
+  },
+  {
+    "name": "ura_adapt._eval_target_wm_nse",
+    "offset": 31.605967131908983,
+    "elapsed": 0.02524118684232235
+  },
+  {
+    "name": "ura_adapt._imagination_policy_and_critic_update",
+    "offset": 31.631211097817868,
+    "elapsed": 2.165765916928649
+  },
+  {
+    "name": "BlackBoxTargetEnv.__init__",
+    "offset": 33.80037529906258,
+    "elapsed": 0.516462342813611
+  },
+  {
+    "name": "BlackBoxTargetEnv._capture_step",
+    "offset": 34.332120839040726,
+    "elapsed": 0.01820378378033638
+  },
+  {
+    "name": "ura_adapt.evaluate_policy_on_suite",
+    "offset": 33.800356979016215,
+    "elapsed": 1.5789366089738905
+  }
+]

@@ -3,7 +3,6 @@
 from functools import lru_cache
 
 import torch
-import warp as wp
 
 
 _FACTOR = r"""
@@ -107,6 +106,8 @@ def compile_kernels(device):
 
 class Factors:
     def __init__(self, m, d):
+        import warp as wp
+
         self.m, self.d = m, d
         columns = wp.to_torch(m.M_colind)
         self.direction, self.integrate = compile_kernels(columns.device)
@@ -116,6 +117,8 @@ class Factors:
             columns.numel(), dtype=columns.dtype, device=columns.device)
 
     def solve(self, ctx, active, init):
+        import warp as wp
+
         m, d = self.m, self.d
         tol, inertia = wp.to_torch(m.opt.tolerance), wp.to_torch(m.stat.meaninertia)
         inputs = (ctx.h, ctx.grad, ctx.state_changed_count, ctx.grad_dot, ctx.improvement)
@@ -125,6 +128,8 @@ class Factors:
             *map(wp.to_torch, outputs), int(init)])
 
     def implicit(self, matrix, acc):
+        import warp as wp
+
         d = self.d
         self.integrate(grid=(d.nworld, 1, 1), block=(32, 1, 1), args=[
             self.lookup, wp.to_torch(matrix), matrix.shape[1], wp.to_torch(d.efc.Ma), wp.to_torch(acc)])

@@ -456,14 +456,34 @@ def evaluate_policy_on_suite(
     return evaluate_blackbox(env, suite_label, actor, "canonical")
 
 
+def _prepare_cuda(cfg):
+    device = torch.empty(0, device=cfg.device).device
+    if not _bf16.supported(device):
+        return
+    # Only compile stateless CUDA sources here. Initialize Warp and touch model
+    # buffers on the main thread, with the simulator and its stream in place.
+    try:
+        if cfg.collect_num_envs in (1, 2) and os.getenv("URA_SMALL_STEP", "0") == "1":
+            from ura.bench import _descent, _small_step
+
+            _descent.compile_kernels(device)
+            _small_step._compile(device)
+        if cfg.use_bf16 and cfg.policy_type == "external_pm":
+            _bf16.compile_ops(device)
+            _rotations.compile_rotation(device)
+    except (OSError, RuntimeError):
+        # Normal preparation retries with the final layout and handles fallback.
+        return
+
+
 def _load_pretrained(cfg):
-    """Overlap the first CUDA allocation with CPU-only Adam dependency imports."""
+    """Overlap CUDA initialization and kernel compilation with CPU-only Adam dependency imports."""
     if (torch.device(cfg.device).type == "cuda" and not torch.cuda.is_initialized()
             and os.getenv("URA_OVERLAP_SETUP", "1") == "1"):
         from concurrent.futures import ThreadPoolExecutor
 
         with ThreadPoolExecutor(max_workers=1) as worker:
-            init = worker.submit(torch.empty, 0, device=cfg.device)
+            init = worker.submit(_prepare_cuda, cfg)
             from partymimic.adam_v2 import adam_v2_constants  # noqa: F401
             from partymimic.kinematics import Kinematics  # noqa: F401
             init.result()
