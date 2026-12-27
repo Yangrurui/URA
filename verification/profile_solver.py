@@ -3,6 +3,7 @@
 import json
 from collections import Counter, defaultdict
 from contextlib import ExitStack
+from importlib.util import find_spec
 from pathlib import Path
 from statistics import median
 from unittest.mock import patch
@@ -13,7 +14,6 @@ import warp as wp
 from mujoco_warp._src import forward as dynamics
 
 from scripts.run_ura_adapt import main
-from ura.bench import _drive, _small_step
 from ura.bench.mismatch_env import BlackBoxTargetEnv
 
 
@@ -36,7 +36,9 @@ def instrument(sim, capture, env, action):
     counters = [wp.to_torch(x) for x in (data.solver_niter, data.nefc, data.nacon, data.overflow)]
     points, rows, timing = [], [], []
     integrate = sim.step
-    optimized = _small_step.AdamStep.step
+    # Run this same profiler against the frozen checkout, which lacks the
+    # specialized modules. Keep old-package imports entirely independent.
+    fast = find_spec("ura.bench._small_step") is not None
 
     def step(instance=None):
         points.clear()
@@ -49,22 +51,29 @@ def instrument(sim, capture, env, action):
         timing.append(points.copy())
         rows.append(torch.cat(counters))
 
-    smooth, tree = dynamics.smooth, _small_step.BodyTree
+    smooth = dynamics.smooth
     # Each interval ends on entry to the next phase, including intervening housekeeping.
     phases = (
         (smooth, "kinematics"), (smooth, "com_pos"), (smooth, "crb"),
         (dynamics.collision_driver, "collision"), (dynamics.constraint, "make_constraint"),
-        (tree, "com_pos"), (tree, "crb"), (tree, "rne"),
-        (_drive.Drive, "forces"), (_drive.Drive, "fwd_acceleration"), (_drive.Drive, "implicit"),
         (smooth, "transmission"), (smooth, "com_vel"), (smooth, "rne"),
         (dynamics, "fwd_actuation"), (dynamics, "fwd_acceleration"),
-        (dynamics.solver, "solve"), (_small_step.AdamStep, "solve"), (dynamics, "implicit"),
+        (dynamics.solver, "solve"), (dynamics, "implicit"),
     )
+    if fast:
+        from ura.bench._body_tree import BodyTree
+        from ura.bench._drive import Drive
+        from ura.bench._small_step import AdamStep
+
+        optimized = AdamStep.step
+        phases += ((BodyTree, "com_pos"), (BodyTree, "crb"), (BodyTree, "rne"),
+                   (Drive, "forces"), (Drive, "fwd_acceleration"), (Drive, "implicit"), (AdamStep, "solve"))
     with ExitStack() as patches:
         for module, name in phases:
             patches.enter_context(patch.object(module, name, marked(getattr(module, name), points, name)))
         patches.enter_context(patch.object(sim, "step", step))
-        patches.enter_context(patch.object(_small_step.AdamStep, "step", step))
+        if fast:
+            patches.enter_context(patch.object(AdamStep, "step", step))
         capture(env, action)
     assert len(timing) == env._decimation
     return timing, rows
