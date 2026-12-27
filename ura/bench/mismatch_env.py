@@ -37,6 +37,7 @@ from ..interfaces import (
     mat_to_quat,
     mv3,
     native_to_canonical,
+    quat_to_mat,
     world_tuple_to_wav_state,
 )
 from ..morphology import RobotMorphology, build_morphology
@@ -593,12 +594,27 @@ class BlackBoxTargetEnv:
         self._a_prev_native.copy_(a_pm)
         self._sim_env._obs = None
 
+    def _step_state(self):
+        """Read the current free joint. Derived body frames lag by a physics tick."""
+        sim = self._sim_env
+        if self._dynamics is None:
+            return sim.state()
+        # The same normalized wxyz convention as TrackingSim, using the active
+        # rotation kernel. Retain both frame transforms and the native joint map.
+        robot, data = sim.robot, sim.sim.data
+        pose = data.qpos[:, robot.indexing.free_joint_q_adr]
+        vel = data.qvel[:, robot.indexing.free_joint_v_adr]
+        pos = pose[:, :3] - sim.scene.env_origins
+        rot = quat_to_mat(pose[:, 3:7])
+        return (pos, rot, vel[:, :3], mv3(rot, vel[:, 3:6]),
+                robot.data.joint_pos, robot.data.joint_vel)
+
     def _readout(self):
         f1 = torch.minimum(self._sim_env.f + 1, self._clip_end)
         self._sim_env.f.copy_(f1)
         self._ep_step += 1
 
-        S1 = self._sim_env.state()
+        S1 = self._step_state()
         p1 = S1[0]
         term = self._mdp.termination(S1, f1)
         bad = ~(torch.isfinite(p1).all(-1) & torch.isfinite(S1[4]).all(-1)) | (p1.abs() > 1e3).any(-1)
