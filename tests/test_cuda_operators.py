@@ -72,14 +72,18 @@ def test_packed_projection_keeps_per_branch_reductions(kernels, length, parts, s
     rng = torch.Generator(device="cuda").manual_seed(seed)
     width = 1024 if parts == 2 else 256
     matrix = torch.randn((parts * width, 256), device="cuda", generator=rng).bfloat16()
-    x = torch.randn((32, length, 256), device="cuda", generator=rng, requires_grad=True)
+    x = torch.randn((32, length, 256), device="cuda", generator=rng, dtype=torch.bfloat16, requires_grad=True)
     if not leaf:
         x = x.clone()
+    norm = RMSNorm(256).cuda().requires_grad_(False)
+    norm.weight.normal_(generator=rng)
     with torch.autocast("cuda", dtype=torch.bfloat16):
-        expected = tuple(torch.nn.functional.linear(x, w) for w in matrix.chunk(parts))
+        h = norm(x)
+        expected = tuple(torch.nn.functional.linear(h, w) for w in matrix.chunk(parts))
+    norm._rms_op = kernels[0]
     with torch.autocast("cuda", dtype=torch.bfloat16):
-        actual = _bf16.project(x, matrix, parts)
-    assert actual[0].grad_fn.name().endswith("_ProjectionBackward") == (not leaf)
+        actual = norm(x, matrix, parts)
+    assert actual[0].grad_fn.name().endswith("_RMSBackward")
     torch.testing.assert_close(actual, expected, rtol=0, atol=0)
     grad = torch.randn((32, length, parts * width), device="cuda", generator=rng).bfloat16()
     grads = grad.chunk(parts, -1)

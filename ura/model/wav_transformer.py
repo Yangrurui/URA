@@ -98,14 +98,17 @@ class RMSNorm(nn.Module):
         self._rms_op = None
         self.weight = nn.Parameter(torch.ones(dim))
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, matrix=None, parts=1):
         if self._rms_op is not None:
-            fused = _bf16.norm(self._rms_op, x, self.weight, self.eps)
+            fused = _bf16.norm(self._rms_op, x, self.weight, self.eps, matrix, parts)
             if fused is not None:
                 return fused
         norm_sq = x.float().pow(2).mean(dim=-1, keepdim=True)
         out = x * torch.rsqrt(norm_sq + self.eps).to(x.dtype)
-        return out * self.weight
+        out = out * self.weight
+        if matrix is None:
+            return out
+        return tuple(F.linear(out, w) for w in matrix.chunk(parts))
 
 
 def _rope_tables(positions, head_size, theta):
@@ -135,9 +138,9 @@ class SwiGLU(nn.Module):
         self.w_down = nn.Linear(d_ff, d_model, bias=False)
         self.register_buffer("_gate_up", None, persistent=False)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        if self._gate_up is not None:
-            gate, up = _bf16.project(x, self._gate_up, 2)
+    def forward(self, x: torch.Tensor, norm=None) -> torch.Tensor:
+        if norm is not None:
+            gate, up = norm(x, self._gate_up, 2)
             return self.w_down(F.silu(gate) * up)
         return self.w_down(F.silu(self.w_gate(x)) * self.w_up(x))
 
@@ -157,13 +160,15 @@ class RoleSubLayer(nn.Module):
         self.ffn = SwiGLU(d_model, d_ff)
 
     def qkv(self, x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        h = self.norm1(x)
         if self._qkv is not None:
-            return _bf16.project(h, self._qkv, 3)
+            return self.norm1(x, self._qkv, 3)
+        h = self.norm1(x)
         return self.w_q(h), self.w_k(h), self.w_v(h)
 
     def out_and_ffn(self, x: torch.Tensor, attn_out: torch.Tensor) -> torch.Tensor:
         x = x + self.w_o(attn_out)
+        if self.ffn._gate_up is not None:
+            return x + self.ffn(x, self.norm2)
         x = x + self.ffn(self.norm2(x))
         return x
 

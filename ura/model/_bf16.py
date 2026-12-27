@@ -27,8 +27,9 @@ __device__ float row_sum(const float (&x)[8]) {
 """
 
 _RMS_SOURCE = r"""
-__global__ void rms(const bf *x, const float *weight, float *y, float *inv,
-                    const float *dy, bf *dx, bf *dn, float eps, int backward) {
+__global__ void rms(const bf *x, const float *weight, void *y, float *inv,
+                    const void *dy, bf *dx, bf *dn, float eps, int backward,
+                    int parts, const bf *db, const bf *dc) {
     int row = blockIdx.x * blockDim.y + threadIdx.y;
     int offset = row * 256;
     float v[8], g[8], part[8];
@@ -37,7 +38,10 @@ __global__ void rms(const bf *x, const float *weight, float *y, float *inv,
         int k = 4*threadIdx.x + 128*(i/4) + i%4;
         v[i] = fp(x[offset+k]);
         if (backward) {
-            g[i] = fp(cast(dy[offset+k] * weight[k]));
+            int j = offset+k;
+            float d = parts == 1 ? ((const float *)dy)[j] : fp(((const bf *)dy)[j]) + fp(db[j]);
+            if (parts == 3) d += fp(dc[j]);
+            g[i] = fp(cast(d * weight[k]));
             part[i] = fp(cast(g[i] * v[i]));
         } else {
             part[i] = v[i] * v[i];
@@ -55,7 +59,9 @@ __global__ void rms(const bf *x, const float *weight, float *y, float *inv,
             dx[offset+k] = cast(g[i] * rounded);
             dn[offset+k] = cast(scale * (2.0f*v[i]));
         } else {
-            y[offset+k] = fp(cast(v[i] * rounded)) * weight[k];
+            float h = fp(cast(v[i] * rounded)) * weight[k];
+            if (parts == 1) ((float *)y)[offset+k] = h;
+            else ((bf *)y)[offset+k] = cast(h);
         }
     }
 }
@@ -87,22 +93,32 @@ def _launch(op, grid, block, args):
 
 class _RMS(torch.autograd.Function):
     @staticmethod
-    def forward(ctx, x, norm_input, weight, eps, op):
-        y = torch.empty_like(x, dtype=torch.float32)
-        inv = y.new_empty(x.numel() // 256)
+    def forward(ctx, x, norm_input, weight, eps, op, matrix, parts):
+        y = torch.empty_like(x, dtype=torch.float32 if matrix is None else torch.bfloat16)
+        inv = weight.new_empty(x.numel() // 256)
         grid = (len(inv) // 4, 1, 1)
-        _launch(op, grid, (32, 4, 1), [x, weight, y, inv, y, x, x, float(eps), 0])
-        ctx.save_for_backward(x, weight, inv)
+        _launch(op, grid, (32, 4, 1), [x, weight, y, inv, y, x, x, float(eps), 0, parts, x, x])
+        ctx.save_for_backward(x, weight, inv, matrix)
         ctx.op, ctx.grid = op, grid
+        if matrix is not None:
+            return torch.nn.functional.linear(y, matrix).chunk(parts, -1)
         return y
 
     @staticmethod
     @torch.autograd.function.once_differentiable
-    def backward(ctx, grad):
-        x, weight, inv = ctx.saved_tensors
+    def backward(ctx, *grads):
+        x, weight, inv, matrix = ctx.saved_tensors
+        # Each branch has a separate BF16 GEMM. Accumulate the resulting
+        # adjoints in FP32 in reverse order, inside the normalization kernel.
+        if matrix is None:
+            inputs = [grads[0].contiguous()]
+        else:
+            branches = zip(grads, matrix.chunk(len(grads)), strict=True)
+            inputs = [g.reshape(-1, w.shape[0]) @ w for g, w in reversed(tuple(branches))]
+        a, b, c = inputs + [x] * (3 - len(inputs))
         dx, dn = torch.empty_like(x), torch.empty_like(x)
-        _launch(ctx.op, ctx.grid, (32, 4, 1), [x, weight, grad, inv, grad.contiguous(), dx, dn, 0.0, 1])
-        return dx, dn, None, None, None
+        _launch(ctx.op, ctx.grid, (32, 4, 1), [x, weight, x, inv, a, dx, dn, 0.0, 1, len(inputs), b, c])
+        return dx, dn, None, None, None, None, None
 
 
 def _rotate(op, x, cos, sin, backward):
@@ -165,16 +181,22 @@ def prepare(wav):
     return True
 
 
-def norm(op, x, weight, eps):
+def norm(op, x, weight, eps, matrix=None, parts=1):
     device, kernel = op
     rows = x.numel() // 256
+    if matrix is not None and (parts not in (2, 3) or matrix.requires_grad or matrix.dtype != torch.bfloat16
+                               or matrix.device != device or matrix.ndim != 2 or matrix.shape[1] != 256
+                               or not matrix.shape[0] or matrix.shape[0] % parts):
+        return None
+    if matrix is None and parts != 1:
+        return None
     if (x.shape[-1] == 256 and rows >= 32 and rows % 4 == 0 and x.numel() < 2**31
             and x.dtype == torch.bfloat16 and x.device == device and x.is_contiguous()
             and weight.dtype == torch.float32 and weight.device == device and weight.shape == (256,)
             and weight.is_contiguous() and not weight.requires_grad):
         # The residual has accumulated when the two BF16 adjoints arrive.
         # Autograd must add each contribution to it separately, in order.
-        return _RMS.apply(x, x, weight, eps, kernel)
+        return _RMS.apply(x, x, weight, eps, kernel, matrix, parts)
     return None
 
 
@@ -188,31 +210,3 @@ def rotate(op, x, positions):
                and not t.requires_grad for t in positions):
         return None
     return _RoPE.apply(x, positions[0].bfloat16(), positions[1].bfloat16(), kernel)
-
-
-class _Projection(torch.autograd.Function):
-    """Fuse columns in forward. Preserve the individual GEMM reductions in backward."""
-
-    @staticmethod
-    def forward(ctx, x, matrix, parts):
-        ctx.save_for_backward(matrix)
-        return torch.nn.functional.linear(x.bfloat16(), matrix).chunk(parts, -1)
-
-    @staticmethod
-    @torch.autograd.function.once_differentiable
-    def backward(ctx, *grads):
-        matrix, = ctx.saved_tensors
-        blocks = matrix.chunk(len(grads))
-        dx = None
-        for grad, w in reversed(tuple(zip(grads, blocks))):
-            result = (grad.reshape(-1, w.shape[0]) @ w).float()
-            dx = result if dx is None else dx + result
-        return dx.view(*grad.shape[:-1], matrix.shape[1]), None, None
-
-
-def project(x, matrix, parts):
-    # Autocast may share one cast node across all branches for trainable
-    # leaves. That path accumulates BF16 adjoints before promoting to FP32.
-    if x.dtype != torch.float32 or (x.requires_grad and x.is_leaf):
-        return tuple(torch.nn.functional.linear(x, w) for w in matrix.chunk(parts))
-    return _Projection.apply(x, matrix, parts)
