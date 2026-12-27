@@ -1,0 +1,37 @@
+{
+  "steps": 999,
+  "physics_steps": 3996,
+  "clips": 10,
+  "torque_values": 999000,
+  "fallen": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    false,
+    false,
+    false
+  ],
+  "mismatches": {
+    "alive": 0,
+    "action": 0,
+    "torque": 0,
+    "target": 0,
+    "_target_hist": 0,
+    "_backlash_state": 0,
+    "_a_prev_native": 0,
+    "_ep_step": 0,
+    "obs_proprio": 0,
+    "base_state_est": 0,
+    "pm_obs": 0,
+    "pm_goal": 0,
+    "frame_idx": 0,
+    "done": 0,
+    "fell": 0,
+    "wav_state": 0,
+    "final_fall": 0
+  }
+}
