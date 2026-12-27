@@ -162,6 +162,19 @@ def command_age(delay: int, substep: int, decimation: int) -> int:
     return min(3, max(0, (delay - substep + decimation - 1) // decimation))
 
 
+class AdamGeometry:
+    """Nominal geometry only. No simulator, actuator tables, clips or mutable episode state."""
+
+    def __init__(self, device):
+        from partymimic.adam_v2.adam_v2_constants import SPEC
+        from partymimic.kinematics import Kinematics
+
+        self.device = torch.device(device)
+        self.morph = build_morphology("adam_v2", device=device)
+        self.fk = DifferentiableFK(self.morph, device=device)
+        self.kin = Kinematics(SPEC, device)
+
+
 class BlackBoxTargetEnv:
     """Black-box Hardware-Mismatch Target Environment wrapping PartyMimic TrackingSim.
 
@@ -177,11 +190,12 @@ class BlackBoxTargetEnv:
         estimator_mode: str = "clean",  # "clean" | "low" (0.05/0.03) | "high" (0.15/0.10)
         end_hold_frames: int = 0,
         seed: int = 0,
+        *,
+        geometry: AdamGeometry | None = None,
     ):
         from partymimic.adam_v2.adam_v2_constants import SPEC as robot
         from partymimic.dr import XiLayout
         from partymimic.env import DECIMATION, PHYSICS_DT, TrackingSim, make_sim
-        from partymimic.kinematics import Kinematics
         from partymimic.mdp import MDP, RewardCfg
 
         self.device = device
@@ -196,11 +210,14 @@ class BlackBoxTargetEnv:
         self._rng = torch.Generator(device=device)
         self._rng.manual_seed(seed)
 
-        self.morph: RobotMorphology = build_morphology("adam_v2", device=device)
-        self.fk: DifferentiableFK = DifferentiableFK(self.morph, device=device)
+        geometry = geometry or AdamGeometry(device)
+        if geometry.device != torch.device(device):
+            raise ValueError("Adam geometry and simulator must share a device")
+        self.morph = geometry.morph
+        self.fk = geometry.fk
 
         self._robot_spec = robot
-        self._kin = Kinematics(robot, device)
+        self._kin = geometry.kin
         self._motion = build_sliced_motion_lib(self.clips, self._kin, device, end_hold_frames=end_hold_frames)
         self._slots = torch.as_tensor(self.morph.native_to_slot, device=device)
         columns = self._build_reference()

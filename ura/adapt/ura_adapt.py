@@ -27,7 +27,7 @@ from ura.bench.collector import rollout_plan
 from ura.bench.evaluation import evaluate_blackbox
 from ura.bench.clips import ClipSpec, get_suite_clips
 from ura.bench.metrics import SuiteMetrics
-from ura.bench.mismatch_env import BlackBoxTargetEnv
+from ura.bench.mismatch_env import AdamGeometry, BlackBoxTargetEnv
 from ura.fk import DifferentiableFK
 from ura.interfaces import WAVState, compute_state_delta
 from ura.model import _bf16
@@ -422,6 +422,8 @@ def evaluate_policy_on_suite(
     device: str = "cuda:0",
     estimator_mode: str = "clean",
     use_bf16: bool = True,
+    *,
+    geometry: Optional[AdamGeometry] = None,
 ) -> SuiteMetrics:
     """Evaluate a frozen policy deterministically on all clips in a suite using SPEC.md §7.3 metrics."""
     num_clips = len(clips)
@@ -432,6 +434,7 @@ def evaluate_policy_on_suite(
         device=device,
         estimator_mode=estimator_mode,
         seed=0,
+        geometry=geometry,
     )
     if policy_type == "external_pm":
         with _rotations.using(getattr(wav, "_rotations", None)):
@@ -487,6 +490,7 @@ def run_ura_adaptation(cfg: AdaptConfig) -> Dict[str, object]:
     # 3. Initialize target policy (external PartyMimic 250k tracker OR URA internal actor)
     total_budget = cfg.max_target_steps
     width, rounds = rollout_plan(total_budget, cfg.num_rounds, cfg.collect_num_envs)
+    geometry = AdamGeometry(device)
     target_env = BlackBoxTargetEnv(
         clips=adapt_clips,
         profile=cfg.suite,
@@ -494,9 +498,10 @@ def run_ura_adaptation(cfg: AdaptConfig) -> Dict[str, object]:
         device=device,
         estimator_mode=cfg.estimator_mode,
         seed=cfg.seed,
+        geometry=geometry,
     )
     morph = target_env.morph
-    fk = DifferentiableFK(morph, device=device)
+    fk = geometry.fk
 
     bridge: Optional[PartyMimicExternalBridge] = None
     if cfg.policy_type == "external_pm":
@@ -518,7 +523,7 @@ def run_ura_adaptation(cfg: AdaptConfig) -> Dict[str, object]:
     for sname, sclips in eval_suite_clips.items():
         sm = evaluate_policy_on_suite(
             sclips, sname, cfg.suite, cfg.policy_type, bridge, wav,
-            device=device, estimator_mode=cfg.estimator_mode, use_bf16=cfg.use_bf16,
+            device=device, estimator_mode=cfg.estimator_mode, use_bf16=cfg.use_bf16, geometry=geometry,
         )
         before_metrics[sname] = sm.summary_dict()
         print(
@@ -632,7 +637,7 @@ def run_ura_adaptation(cfg: AdaptConfig) -> Dict[str, object]:
     for sname, sclips in eval_suite_clips.items():
         sm = evaluate_policy_on_suite(
             sclips, sname, cfg.suite, cfg.policy_type, bridge, wav,
-            device=device, estimator_mode=cfg.estimator_mode, use_bf16=cfg.use_bf16,
+            device=device, estimator_mode=cfg.estimator_mode, use_bf16=cfg.use_bf16, geometry=geometry,
         )
         after_metrics[sname] = sm.summary_dict()
         after_per_clip[sname] = [ep.to_dict() for ep in sm.per_clip]
