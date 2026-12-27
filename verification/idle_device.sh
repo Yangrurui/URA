@@ -3,11 +3,14 @@
 check_device() {
     local gpu=$1
     [[ $gpu =~ ^[0-9]+$ ]] || return 1
-    local mem util apps attempt
+    local mem util apps attempt sample
     # Utilization is a trailing sample and can outlive the previous process.
     for attempt in 1 2; do
-        IFS=, read -r mem util < <(nvidia-smi -i "$gpu" --query-gpu=memory.used,utilization.gpu --format=csv,noheader,nounits)
-        apps=$(nvidia-smi -i "$gpu" --query-compute-apps=pid --format=csv,noheader)
+        sample=$(nvidia-smi -i "$gpu" --query-gpu=memory.used,utilization.gpu --format=csv,noheader,nounits) || return 1
+        [[ $sample =~ ^[[:space:]]*([0-9]+),[[:space:]]*([0-9]+)[[:space:]]*$ ]] || return 1
+        mem=$((10#${BASH_REMATCH[1]}))
+        util=$((10#${BASH_REMATCH[2]}))
+        apps=$(nvidia-smi -i "$gpu" --query-compute-apps=pid --format=csv,noheader) || return 1
         if [[ -n $apps ]] || (( mem > 120 || util <= 5 || attempt == 2 )); then break; fi
         sleep 1
     done
