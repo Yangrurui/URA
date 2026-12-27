@@ -99,11 +99,5 @@ class BodyTree:
         self.reduce(self.d.cinert, self.d.crb)
 
     def rne(self):
-        import warp as wp
-        from mujoco_warp._src import smooth
-
-        m, d = self.m, self.d
         self.spatial()
-        self.reduce(d.cfrc_int, d.cfrc_int)
-        wp.launch(smooth._qfrc_bias, dim=(d.nworld, m.nv), inputs=[m.dof_bodyid, d.cdof, d.cfrc_int],
-                  outputs=[d.qfrc_bias])
+        self.reduce(self.d.cfrc_int, self.d.cfrc_int)

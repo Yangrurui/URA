@@ -22,13 +22,22 @@ def body_reductions(step):
             lambda: smooth.com_pos(m, d), step.tree.com_pos)
     compare(dict(crb=d.crb), lambda: smooth.crb(m, d), step.tree.crb)
     randomize(d.cvel, d.cdof_dot, d.qvel, d.cacc, d.cfrc_int)
+    randomize(d.qfrc_applied, d.xfrc_applied, d.qfrc_passive, d.qfrc_actuator)
 
     def reference():
         smooth.com_vel(m, d)
         smooth.rne(m, d)
+        wp.launch(forward._qfrc_smooth(False), dim=(d.nworld, m.nv), inputs=[
+            m.body_treeid, m.dof_bodyid, d.qfrc_applied, d.tree_awake, d.qfrc_bias, d.qfrc_passive, d.qfrc_actuator,
+        ], outputs=[d.qfrc_smooth])
+        forward.xfrc_accumulate(m, d, d.qfrc_smooth)
 
-    compare(dict(vel=d.cvel, rate=d.cdof_dot, acc=d.cacc, cfrc=d.cfrc_int, bias=d.qfrc_bias),
-            reference, step.tree.rne)
+    def candidate():
+        step.tree.rne()
+        step.drive.fwd_acceleration()
+
+    compare(dict(vel=d.cvel, rate=d.cdof_dot, acc=d.cacc, cfrc=d.cfrc_int,
+                 bias=d.qfrc_bias, generalized=d.qfrc_smooth), reference, candidate)
 
 
 def reference_contacts(m, d):

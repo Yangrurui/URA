@@ -79,6 +79,33 @@ def _drive(
     actuator[w, j] = _limit(torque, joint_range[w % joint_range.shape[0], j - 5])
 
 
+@wp.kernel(enable_backward=False)
+def _generalized(
+    body: wp.array[int], ancestor: wp.array2d[int], root: wp.array[int],
+    cdof: wp.array2d[wp.spatial_vector], internal: wp.array2d[wp.spatial_vector],
+    external: wp.array2d[wp.spatial_vector], pos: wp.array2d[wp.vec3], com: wp.array2d[wp.vec3],
+    passive: wp.array2d[float], actuator: wp.array2d[float], applied: wp.array2d[float],
+    bias: wp.array2d[float], smooth: wp.array2d[float],
+):
+    w, j = wp.tid()
+    axis = cdof[w, j]
+    b = body[j]
+    force = wp.dot(axis, internal[w, b])
+    bias[w, j] = force
+    value = passive[w, j] - force + actuator[w, j] + applied[w, j]
+    # External wrenches are linear first, whereas cdof is angular first.
+    angular = wp.spatial_top(axis)
+    jac = wp.spatial_vector(wp.spatial_bottom(axis), angular)
+    load = float(0.0)
+    for i in range(b, 28):
+        wrench = external[w, i]
+        if wrench == wp.spatial_vector() or ancestor[i, j] == 0:
+            continue
+        arm = pos[w, i] - com[w, root[i]]
+        load += wp.dot(jac, wrench) + wp.dot(wp.cross(angular, arm), wp.spatial_top(wrench))
+    smooth[w, j] = value + load
+
+
 class Drive:
     def __init__(self, m, d, factors):
         self.m, self.d = m, d
@@ -117,7 +144,7 @@ class Drive:
         # integration solves a different matrix. Skip only the unused factor
         # and its private qLD, qLDiagInv and qacc_smooth scratch buffers.
         m, d = self.m, self.d
-        wp.launch(forward._qfrc_smooth(False), dim=(d.nworld, m.nv), inputs=[
-            m.body_treeid, m.dof_bodyid, d.qfrc_applied, d.tree_awake, d.qfrc_bias, d.qfrc_passive, d.qfrc_actuator,
-        ], outputs=[d.qfrc_smooth])
-        forward.xfrc_accumulate(m, d, d.qfrc_smooth)
+        wp.launch(_generalized, dim=(d.nworld, m.nv), inputs=[
+            m.dof_bodyid, m.body_isdofancestor, m.body_rootid, d.cdof, d.cfrc_int,
+            d.xfrc_applied, d.xipos, d.subtree_com, d.qfrc_passive, d.qfrc_actuator, d.qfrc_applied,
+        ], outputs=[d.qfrc_bias, d.qfrc_smooth])
