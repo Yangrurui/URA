@@ -1,0 +1,206 @@
+{
+  "intervals": {
+    "span_ms": 1.9347197265625,
+    "occupied_ms": 1.245802734375,
+    "gaps_ms": 0.6889169921875
+  },
+  "kernels": 632,
+  "median_us": 1.28,
+  "kernel_ms": 1.1872880000000001,
+  "under_2us": {
+    "n": 520,
+    "ms": 0.6339969999999999
+  },
+  "families": {
+    "other": {
+      "n": 428,
+      "ms": 0.9603
+    },
+    "pointwise": {
+      "n": 172,
+      "ms": 0.1785
+    },
+    "gemm": {
+      "n": 9,
+      "ms": 0.0173
+    },
+    "cat": {
+      "n": 9,
+      "ms": 0.0124
+    },
+    "reduce": {
+      "n": 7,
+      "ms": 0.0112
+    },
+    "copy/cast": {
+      "n": 7,
+      "ms": 0.0076
+    }
+  },
+  "scopes": {
+    "unmapped": {
+      "n": 629,
+      "ms": 1.1832
+    },
+    "control": {
+      "n": 3,
+      "ms": 0.0041
+    }
+  },
+  "operators": {
+    "unmapped": {
+      "n": 629,
+      "ms": 1.1832
+    },
+    "aten::gather": {
+      "n": 1,
+      "ms": 0.0015
+    },
+    "aten::div": {
+      "n": 1,
+      "ms": 0.0013
+    },
+    "aten::clamp": {
+      "n": 1,
+      "ms": 0.0012
+    }
+  },
+  "transfers": {
+    "Memset (Unknown)": {
+      "n": 52,
+      "ms": 0.0442
+    },
+    "Memcpy DtoD (Device -> Device)": {
+      "n": 15,
+      "ms": 0.0143
+    }
+  },
+  "runtime": {
+    "cudaGraphLaunch": {
+      "n": 1,
+      "ms": 0.8294
+    },
+    "cudaDeviceSynchronize": {
+      "n": 2,
+      "ms": 0.8211
+    },
+    "cudaMemcpyAsync": {
+      "n": 15,
+      "ms": 0.0675
+    },
+    "cudaLaunchKernel": {
+      "n": 3,
+      "ms": 0.041
+    },
+    "cudaStreamIsCapturing": {
+      "n": 1,
+      "ms": 0.0008
+    },
+    "cudaDriverGetVersion": {
+      "n": 1,
+      "ms": 0.0001
+    }
+  },
+  "top_kernels": {
+    "_tile_cholesky_factorize_solve_block__locals__kernel_388edffc_cuda_kernel_forward": {
+      "n": 8,
+      "ms": 0.0751
+    },
+    "_efc_contact_jac_dense__locals__kernel_209c10d2_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0626
+    },
+    "_crb_accumulate_073a11b8_cuda_kernel_forward": {
+      "n": 40,
+      "ms": 0.0546
+    },
+    "_kinematics_branch_95f8028e_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0502
+    },
+    "_subtree_com_acc_350f0560_cuda_kernel_forward": {
+      "n": 40,
+      "ms": 0.0501
+    },
+    "_cfrc_backward_72237d38_cuda_kernel_forward": {
+      "n": 40,
+      "ms": 0.05
+    },
+    "mul_m_kernel__locals___mul_m_ff3bc617_cuda_kernel_forward": {
+      "n": 8,
+      "ms": 0.0308
+    },
+    "_update_gradient_JTDAJ_dense_tiled__locals__kernel_56c6d813_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0307
+    },
+    "_comvel_branch_0f933c58_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0302
+    },
+    "_update_gradient_cholesky__locals__kernel_d941ad5e_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0286
+    },
+    "_linesearch_iterative_kernel__locals__kernel_cdd7fc06_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0262
+    },
+    "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})": {
+      "n": 26,
+      "ms": 0.0261
+    },
+    "_cacc_branch_ffe1d6c4_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0218
+    },
+    "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const*, long)#1}>(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>, at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const*, long)#1} const&, bool)::{lambda(int)#1}>(long, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const*, long)#1}>(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>, at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const*, long)#1} const&, bool)::{lambda(int)#1})": {
+      "n": 15,
+      "ms": 0.0213
+    },
+    "_primitive_narrowphase__locals__primitive_narrowphase_f7909f21_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0205
+    },
+    "memcpy32_post": {
+      "n": 23,
+      "ms": 0.0202
+    },
+    "_friction_dof__locals__kernel_b5c3d339_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0168
+    },
+    "_transmission_1c4157e8_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0143
+    },
+    "_M_13671fca_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.014
+    },
+    "_efc_contact_update__locals__kernel_2d4d3d06_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0136
+    },
+    "_apply_ft_1667a928_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0127
+    },
+    "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)": {
+      "n": 13,
+      "ms": 0.0123
+    },
+    "_update_constraint_init_qfrc_constraint_dense__locals__kernel_4d31aa3f_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0113
+    },
+    "_actuator_force_311863ad_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0111
+    },
+    "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<float> >(at::TensorIteratorBase&, at::native::CUDAFunctor_add<float> const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<float> >(at::TensorIteratorBase&, at::native::CUDAFunctor_add<float> const&)::{lambda(int)#1})": {
+      "n": 10,
+      "ms": 0.0101
+    }
+  }
+}
