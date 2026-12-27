@@ -178,13 +178,13 @@ def _layout(m, d):
         (wp.int32, (n, 384), (e.state,)),
         (wp.int32, (n,), (d.nefc, d.solver_niter)),
         (wp.float32, (n, 279), (d.M,)),
-        (wp.float32, (n, 31), (d.qacc, d.qacc_warmstart, d.qfrc_constraint, d.qfrc_smooth, e.Ma)),
+        (wp.float32, (n, 31), (d.qvel, d.qacc, d.qacc_warmstart, d.qfrc_constraint, d.qfrc_smooth, e.Ma)),
     )
     if not all(x.is_contiguous and x.dtype == dtype and x.shape == shape
                for dtype, shape, fields in arrays for x in fields):
         return False
     if not all(x.is_contiguous and x.dtype == wp.float32 and x.ndim == 1 and x.size
-               for x in (m.stat.meaninertia, m.opt.tolerance)):
+               for x in (m.stat.meaninertia, m.opt.tolerance, m.opt.timestep)):
         return False
     return _mass_layout(m)
 

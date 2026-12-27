@@ -6,7 +6,7 @@ from pathlib import Path
 
 import torch
 import warp as wp
-from mujoco_warp._src import smooth, solver, support, types
+from mujoco_warp._src import forward, smooth, solver, support, types
 
 from ura.bench import _small_step
 from ura.bench.clips import get_suite_clips
@@ -156,7 +156,7 @@ def newton_direction(step, ctx, iteration, init):
 
 def implicit_direction(step, iteration):
     m, d = step.m, step.d
-    randomize(d.efc.Ma)
+    randomize(d.efc.Ma, d.qpos, d.qvel, d.qacc, d.qacc_warmstart)
     matrix = step.drive.matrix
     mass = wp.to_torch(matrix)
     mass.uniform_(-0.02, 0.02)
@@ -167,8 +167,10 @@ def implicit_direction(step, iteration):
 
     def reference():
         smooth.factor_solve_i(m, d, matrix, d.qLD, d.qLDiagInv, acc, d.efc.Ma)
+        forward._advance(m, d, acc)
 
-    compare(dict(implicit_acc=acc), reference, lambda: step.factors.implicit(matrix, acc))
+    compare(dict(implicit_acc=acc, vel=d.qvel, pos=d.qpos, warm=d.qacc_warmstart,
+                 time=d.time, overflow=d.overflow), reference, step.drive.implicit)
 
 
 def check(width):

@@ -96,7 +96,14 @@ class Drive:
     def implicit(self):
         m, d = self.m, self.d
         self.factors.implicit(self.matrix, self.acc)
-        forward._advance(m, d, self.acc)
+        # Motors have neither activation nor control history. The solve has
+        # updated velocity and warm start, leaving integration and overflow checks.
+        wp.launch(forward._next_position, dim=(d.nworld, m.njnt), inputs=[
+            m.opt.timestep, m.jnt_type, m.jnt_qposadr, m.jnt_dofadr, d.qpos, d.qvel, 1.0], outputs=[d.qpos])
+        wp.launch(forward._next_time_builder(bool(m.opt.warn_overflow)), dim=d.nworld, inputs=[
+            m.opt.timestep, m.is_sparse, d.nefc, d.time, d.efc.J_rownnz, d.efc.J_rowadr,
+            d.nworld, d.naconmax, d.njmax, d.njmax_nnz, d.nacon, d.ncollision,
+        ], outputs=[d.time, d.overflow])
 
     def fwd_acceleration(self):
         # Warm-started Newton reads qacc_warmstart, never qacc_smooth. Implicit

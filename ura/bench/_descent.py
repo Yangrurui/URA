@@ -83,7 +83,8 @@ extern "C" __global__ void direction(const float *h, const float *grad,
 
 _IMPLICIT = r"""
 extern "C" __global__ void implicit(const int *lookup, const float *mass, int stride,
-                                    const float *ma, float *acc) {
+                                    const float *ma, float *acc, const float *dt, int nt,
+                                    float *vel, const float *qacc, float *warmstart) {
     const int j=threadIdx.x, w=blockIdx.x;
     float col[31];
     #pragma unroll
@@ -92,7 +93,12 @@ extern "C" __global__ void implicit(const int *lookup, const float *mass, int st
         col[i]=k<0 ? 0.f : mass[w*stride+k];
     }
     float x=factor_solve(col,j<31 ? ma[w*31+j] : 0.f);
-    if (j<31) acc[w*31+j]=x;
+    if (j>=31) return;
+    int slot=w*31+j;
+    acc[slot]=x;
+    vel[slot]=fmaf(x,dt[w%nt],vel[slot]);
+    // Warm start uses the constraint solution, not the damped acceleration.
+    warmstart[slot]=qacc[slot];
 }
 """
 
@@ -131,5 +137,7 @@ class Factors:
         import warp as wp
 
         d = self.d
+        dt = wp.to_torch(self.m.opt.timestep)
         self.integrate(grid=(d.nworld, 1, 1), block=(32, 1, 1), args=[
-            self.lookup, wp.to_torch(matrix), matrix.shape[1], wp.to_torch(d.efc.Ma), wp.to_torch(acc)])
+            self.lookup, wp.to_torch(matrix), matrix.shape[1], wp.to_torch(d.efc.Ma), wp.to_torch(acc),
+            dt, dt.numel(), wp.to_torch(d.qvel), wp.to_torch(d.qacc), wp.to_torch(d.qacc_warmstart)])
