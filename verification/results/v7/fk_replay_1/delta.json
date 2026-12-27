@@ -1,0 +1,21 @@
+{
+  "rounds": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "wav_state_dict": {
+    "total": 163,
+    "mismatched": 11,
+    "max_abs": 0.002248775213956833
+  },
+  "pm_pi_state_dict": {
+    "total": 26,
+    "mismatched": 10,
+    "max_abs": 0.0005997493863105774
+  },
+  "passed": false
+}

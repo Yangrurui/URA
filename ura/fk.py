@@ -113,6 +113,7 @@ class DifferentiableFK(nn.Module):
         if len(roots) != 1 or roots[0] != self._active_order[0]:
             raise ValueError("Tracked bodies must share a single free root")
         links = self._active_order[1:]
+        self._root_branches = sum(parent_idx[i] == roots[0] for i in links)
         self._has_jnt_p = tuple(bool(np.any(x)) for x in jnt_p)
         hinges = [i for i in links if slot_idx[i] >= 0]
         offsets = [m.qpos0[m.jnt_qposadr[m.body_jntadr[i + 1]]] for i in hinges]
@@ -136,13 +137,39 @@ class DifferentiableFK(nn.Module):
         The order of gradient accumulation at a branch matters for long mixed-
         precision rollouts. Keep each parent in the graph as a separate tensor.
         """
+        return self._propagate(pos, quat_to_mat(quat), vel, ang, q, qd)
+
+    def trajectory_row(self, state):
+        """Keep the root's adjoint edges at this timestep, even when link FK is deferred.
+
+        Root position is consumed by each child and the tracked root separately.
+        Combining those contributions before the recurrent gradient changes FP32
+        addition order. The views preserve independent edges without copying data.
+        """
+        v, w = state.world_lin_vel(), state.world_ang_vel()
+        rotation = state.rot_mat()
+        p = state.root_pos
+        branches = tuple(p.view_as(p) for _ in range(self._root_branches))
+        fields = (p, rotation, v, w, state.q, state.qd)
+        return tuple(x.view_as(x) for x in fields) + branches
+
+    def trajectory_bodies(self, fields):
+        # For 32-way Adam rollouts larger products change the cuBLAS rounding.
+        chunks = zip(*(x.split(512) for x in fields), strict=True)
+        results = (self._propagate(*chunk) for chunk in chunks)
+        return tuple(map(torch.cat, zip(*results, strict=True)))
+
+    def _propagate(self, pos, rotation, vel, ang, q, qd, *branches):
         root = self._active_order[0]
-        nodes = {root: (pos, quat_to_mat(quat), vel, ang)}
+        nodes = {root: (pos, rotation, vel, ang)}
+        parents = iter(branches)
         axes = self.axes.index_select(0, self._hinges)
         angles = self._hinge_angles(q)
         rotations = iter(axis_angle_to_mat(axes, angles).unbind(-3))
         for i in self._active_order[1:]:
             p, rotation, v, w = nodes[self.parent_idx[i]]
+            if branches and self.parent_idx[i] == root:
+                p = next(parents)
             basis = mm3(rotation, self.off_R[i])
             slot = self.slot_idx[i]
             world = mm3(basis, next(rotations)) if slot >= 0 else basis

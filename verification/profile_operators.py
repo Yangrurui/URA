@@ -48,13 +48,14 @@ def annotations():
     with ExitStack() as patches:
         for owner, name in (
             (adapt, "imagine"), (adapt, "critic_loss"), (adapt, "prediction_loss"),
-            (imag, "_step_reward"), (imag, "integrate_state"), (imag, "history_groups"),
+            (imag, "_score"), (imag, "integrate_state"), (imag, "history_groups"),
             (imag, "compute_tracking_reward_and_done"), (Reference, "window"),
             (WAVTransformer, "forward_wm_step"), (WAVTransformer, "forward_value"),
             (WAVTransformer, "encode_wm_context"), (WAVTransformer, "predict_delta_from_cache"),
             (adapt.PartyMimicExternalBridge, "forward_canonical"),
             (adapt.PartyMimicExternalBridge, "bc_anchor_loss"),
             (adapt.DifferentiableFK, "forward_state_with_vel"),
+            (adapt.DifferentiableFK, "trajectory_bodies"), (adapt.DifferentiableFK, "trajectory_row"),
             (torch.Tensor, "backward"),
         ):
             patches.enter_context(patch.object(owner, name, mark(getattr(owner, name), name)))

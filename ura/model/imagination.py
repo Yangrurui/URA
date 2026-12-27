@@ -36,15 +36,15 @@ def _base_noise(base, cfg, scale):
     return base + noise
 
 
-def _step_reward(fk, ref, morph, frame, shift, state, action, prior, cfg, forcing):
-    bp, bq, _, bv, bw = fk.forward_state_with_vel(state)
+def _score(bodies, ref, morph, frame, shift, q, action, prior, cfg, forcing):
+    bp, bq, _, bv, bw = bodies
     return compute_tracking_reward_and_done(
         bp,
         bq,
         bv,
         bw,
         *ref.targets(frame, shift),
-        state.q,
+        q,
         morph.q_lo_slot,
         morph.q_hi_slot,
         action,
@@ -54,6 +54,17 @@ def _step_reward(fk, ref, morph, frame, shift, state, action, prior, cfg, forcin
         cfg,
         forcing,
     )[:2]
+
+
+def _trajectory_reward(fk, ref, morph, frames, shift, rows, cfg, forcing):
+    """Score all steps together. Only the state and action recur in time."""
+    horizon, width = frames.shape
+    *fields, q, actions, priors = map(torch.cat, zip(*rows, strict=True))
+    bodies = fk.trajectory_bodies(fields)
+    if shift is not None:
+        shift = shift.repeat(horizon, 1, 1)
+    rewards, dones = _score(bodies, ref, morph, frames.flatten(), shift, q, actions, priors, cfg, forcing)
+    return rewards.view(horizon, width), dones.view(horizon, width)
 
 
 def imagine(wav, env, fk, starts, cfg, reward_cfg, bridge=None, *, pretraining=False):
@@ -79,6 +90,8 @@ def imagine(wav, env, fk, starts, cfg, reward_cfg, bridge=None, *, pretraining=F
         pm_history = starts["pm_obs_hist"]
     rewards, dones, inputs, penalties, estimates = [], [], [], [], []
 
+    batch_scores = bridge is not None and start.is_cuda and len(start) == 32
+    rows = []
     for t in range(horizon):
         window = ref.window(frames[t], end, state, morph, shift, forcing)
         old, recent = history_groups(obs, actions)
@@ -114,14 +127,25 @@ def imagine(wav, env, fk, starts, cfg, reward_cfg, bridge=None, *, pretraining=F
                 estimates.append(wav.forward_value(*features).float())
         state = integrate_state(state, out["delta"].float(), mask)
         scored = action if pretraining else command
-        reward, done = _step_reward(fk, ref, morph, frames[t + 1], shift, state, scored, previous, reward_cfg, forcing)
-        rewards.append(reward)
-        dones.append(done)
+        if batch_scores:
+            fields = fk.trajectory_row(state)
+            # Keep the joint-limit and action-rate adjoints separate from FK.
+            rows.append(fields + tuple(x.view_as(x) for x in (state.q, scored, previous)))
+        else:
+            bodies = fk.forward_state_with_vel(state)
+            reward, done = _score(bodies, ref, morph, frames[t + 1], shift, state.q, scored, previous, reward_cfg, forcing)
+            rewards.append(reward)
+            dones.append(done)
         previous = scored
         obs = torch.cat((obs[:, 1:], state.proprio_obs()[:, None]), 1)
         actions = torch.cat((actions[:, 1:], action[:, None]), 1)
 
-    rewards, dones = torch.stack(rewards), torch.stack(dones)
+    if batch_scores:
+        rewards, dones = _trajectory_reward(
+            fk, ref, morph, frames[1:], shift, rows, reward_cfg, forcing,
+        )
+    else:
+        rewards, dones = torch.stack(rewards), torch.stack(dones)
     terminal = next_values = critic = None
     if use_value:
         window = ref.window(frames[-1], end, state, morph, shift, forcing)
