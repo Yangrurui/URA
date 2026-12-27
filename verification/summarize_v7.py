@@ -102,12 +102,12 @@ def compare(pairs):
     )
 
 
-def operators(folder):
-    meta = read(f"v7/{folder}/samples")
+def operators(folder, release="v7"):
+    meta = read(f"{release}/{folder}/samples")
     assert meta["mode"] == "graph" and meta["counts"] == dict(control=6000, calibration=150, actor=180)
     stats = {}
     for stage, name in (("actor", "graph_actor"), ("calibration", "graph_calibration"), ("control", "control")):
-        trace = read(f"v7/{folder}/{name}.operators")
+        trace = read(f"{release}/{folder}/{name}.operators")
         stats[stage] = dict(kernels=trace["kernels"], under_2us=trace["under_2us"]["n"],
                             kernel_ms=trace["kernel_ms"], median_us=trace["median_us"])
         if stage in meta["samples_ms"]:
