@@ -1,0 +1,99 @@
+"""Validate recorded control commands, torque, physics time, readouts and partial resets."""
+
+import argparse
+import json
+from pathlib import Path
+
+import torch
+
+from compare_aged import baseline
+from compare_control import assert_snapshot
+from ura.bench.clips import get_suite_clips
+from ura.bench.mismatch_env import BlackBoxTargetEnv
+
+
+def instrument(env):
+    # Graph capture only runs Python once. Copy every tick to a separate device
+    # slot and verify it *after* each replay, including the very first replay.
+    control = env._control
+    assert control is not None and env._graph_control is control
+    ticks = torch.zeros((), device=env.device, dtype=torch.long)
+    samples = []
+
+    def measured(qpos, qvel, target, *args):
+        torque = control(qpos, qvel, target, *args)
+        ticks.add_(1)
+        samples.append((qpos[:].clone(), qvel[:].clone(), target.clone(), torque.clone()))
+        return torque
+
+    env._graph_control = env._control = measured
+    return ticks, samples
+
+
+def check_torques(sim, samples, targets):
+    """Replay each live motor input against the stock per-actuator implementation."""
+    data = sim.sim.data
+    restore = [x[:].clone() for x in (data.qpos, data.qvel, data.ctrl)]
+    try:
+        for (qpos, qvel, target, tau), expected in zip(samples, targets, strict=True):
+            torch.testing.assert_close(target, expected, rtol=0, atol=0)
+            data.qpos[:] = qpos
+            data.qvel[:] = qvel
+            sim.robot.set_joint_position_target(expected)
+            sim.scene.write_data_to_sim()
+            torch.testing.assert_close(data.ctrl[:], tau, rtol=0, atol=0)
+    finally:
+        data.qpos[:], data.qvel[:], data.ctrl[:] = restore
+
+
+@torch.no_grad()
+def check(path, profile, width, steps):
+    torch.manual_seed(42)
+    clips = get_suite_clips("all_20")[:2]
+    env = BlackBoxTargetEnv(clips, profile, width, end_hold_frames=0)
+    sim = env._sim_env
+    data = sim.sim.data
+    ticks, samples = instrument(env)
+    targets = []
+    live = env.reset()
+    other = baseline(path, env, targets)
+    resets = 0
+    for i in range(steps):
+        if i % 35 == 9:
+            ids = torch.arange(0, width, 2, device=env.device)
+            offsets = torch.full_like(ids, 10**6)
+            live = env.reset(start_offsets=offsets, env_ids=ids)
+            other = baseline(path, env, targets)
+            resets += 1
+        previous, saved = live, live.clone()
+        before = data.time[:].clone()
+        action = torch.randn((width, 25), device=env.device) * (i % 3)
+        if env._step_graph is None:
+            samples.clear()
+        targets.clear()
+        live = env.step(action)
+        stock = other.step(action)
+        assert ticks.item() == env._decimation * (i + 1)
+        assert len(samples) == len(targets) == env._decimation
+        for _ in range(env._decimation):
+            before.add_(env._physics_dt)
+        torch.testing.assert_close(data.time[:], before, rtol=0, atol=0)
+        assert_snapshot(previous, saved)
+        assert_snapshot(live, stock)
+        for key in ("_target_hist", "_backlash_state", "_a_prev_native", "_ep_step"):
+            torch.testing.assert_close(getattr(env, key), getattr(other, key), rtol=0, atol=0)
+        check_torques(sim, samples, targets)
+    assert env._step_graph is not None
+    return dict(steps=steps, width=width, physics_ticks=ticks.item(), resets=resets, torques=ticks.item() * width * 25)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("original", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--steps", type=int, default=128)
+    args = parser.parse_args()
+    results = {name: check(args.original, name, width, args.steps) for name, width in
+               (("suite_a_worn", 2), ("suite_b_aged", 10))}
+    args.output.write_text(json.dumps(results, indent=2) + "\n")
+    print(results)

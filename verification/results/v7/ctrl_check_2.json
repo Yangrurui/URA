@@ -1,0 +1,16 @@
+{
+  "suite_a_worn": {
+    "steps": 500,
+    "width": 2,
+    "physics_ticks": 2000,
+    "resets": 15,
+    "torques": 100000
+  },
+  "suite_b_aged": {
+    "steps": 500,
+    "width": 10,
+    "physics_ticks": 2000,
+    "resets": 15,
+    "torques": 500000
+  }
+}

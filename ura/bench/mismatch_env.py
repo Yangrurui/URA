@@ -252,12 +252,18 @@ class BlackBoxTargetEnv:
         # Apply hidden hardware mismatch directly onto MuJoCo-Warp tensors (strictly private!)
         self._apply_hidden_mismatch()
         self._control, self._motors = vector_control(self._sim_env)
-        self._readout_graph = None
+        self._readout_graph = self._step_graph = None
         self._warmups = 0
         self._replay_readout = (
             torch.device(device).type == "cuda" and estimator_mode == "clean" and not self._sim_env.pipe.stateful
             and os.getenv("URA_CUDA_GRAPHS", "1") == "1"
         )
+
+        sim = self._sim_env.sim
+        self._graph_control = self._control if (
+            self._replay_readout and sim.use_cuda_graph and not sim.nan_guard.enabled
+            and os.getenv("URA_CONTROL_GRAPH", "1") == "1"
+        ) else None
 
     def _apply_hidden_mismatch(self) -> None:
         prof = self._profile
@@ -338,7 +344,10 @@ class BlackBoxTargetEnv:
             q_cmd - dz,
             torch.where(diff < -dz, q_cmd + dz, self._backlash_state),
         )
-        self._backlash_state = new_pos
+        if torch.is_grad_enabled():
+            self._backlash_state = new_pos
+        else:
+            self._backlash_state.copy_(new_pos)
         return new_pos
 
     def _sample_estimator_noise(self, env_ids: torch.Tensor) -> None:
@@ -447,6 +456,70 @@ class BlackBoxTargetEnv:
         else:
             raise ValueError(f"Unknown action_space: {action_space!r}")
 
+        if not self._replay_readout or torch.is_grad_enabled():
+            self._step_graph = None
+            self._advance(a_pm)
+            return self._readout()
+        if self._warmups < 3:
+            self._warmups += 1
+            self._advance(a_pm)
+            return self._readout()
+        if (self._control is not None and self._control is self._graph_control
+                and a_pm.shape == self._a_prev_native.shape and a_pm.dtype == self._a_prev_native.dtype):
+            return self._replay_step(a_pm)
+        self._advance(a_pm)
+        if self._readout_graph is None:
+            with capture(torch.cuda.Stream(device=self.device)) as graph:
+                self._snapshot = self._readout()
+            self._readout_graph = graph
+        self._readout_graph.replay()
+        return self._snapshot.clone()
+
+    def _replay_step(self, action):
+        if self._step_graph is None:
+            self._capture_step(action)
+        else:
+            self._step_action.copy_(action)
+        self._sim_env._obs = None
+        self._step_graph.replay()
+        return self._step_snapshot.clone()
+
+    def _capture_step(self, action):
+        """Capture all four integrations on Torch's stream, including Warp solver loops."""
+        import warp as wp
+
+        sim = self._sim_env.sim
+        self._step_action = action.clone()
+        stream = torch.cuda.Stream(device=self.device)
+        warp_stream = wp.stream_from_torch(stream)
+        # Nested graph launches cannot record the conditional solver nodes.
+        # Only this instance changes, and only during capture.
+        previous = sim.use_cuda_graph
+        sim.use_cuda_graph = False
+        try:
+            with wp.ScopedStream(warp_stream, sync_enter=False, sync_exit=False), capture(stream) as graph:
+                with wp.ScopedCapture(stream=warp_stream, external=True, capture_mode=wp.CaptureMode.GLOBAL) as kernels:
+                    self._advance(self._step_action, capturing=True)
+                    self._step_snapshot = self._readout()
+        finally:
+            sim.use_cuda_graph = previous
+        self._warp_kernels = kernels.graph
+        self._step_graph = graph
+
+    def _set_control(self, target, capturing):
+        if self._control is None:
+            self._sim_env.robot.set_joint_position_target(target)
+            self._sim_env.scene.write_data_to_sim()
+            return
+        data = self._sim_env.sim.data
+        torque = self._control(data.qpos, data.qvel, target, None, None, None, 0, *self._motors)
+        # Index before copying so a TorchArray cannot switch streams mid-capture.
+        if capturing:
+            data.ctrl[:, :].copy_(torque)
+        else:
+            data.ctrl[:, :] = torque
+
+    def _advance(self, a_pm, capturing=False):
         target_new = self.morph.default_q_native.unsqueeze(0) + self.morph.action_scale_native.unsqueeze(0) * a_pm
         delay = int(self._profile.action_delay_substeps)
         dec = self._decimation
@@ -455,35 +528,20 @@ class BlackBoxTargetEnv:
             age = command_age(delay, sub, dec)
             t_sub = self._target_hist[:, age - 1] if age else target_new
             t_eff = self._apply_backlash(t_sub)
-            if self._control is not None:
-                data = self._sim_env.sim.data
-                data.ctrl[:, :] = self._control(data.qpos, data.qvel, t_eff, None, None, None, 0, *self._motors)
-            else:
-                self._sim_env.robot.set_joint_position_target(t_eff)
-                self._sim_env.scene.write_data_to_sim()
+            self._set_control(t_eff, capturing)
             self._sim_env.sim.step()
             self._sim_env.scene.update(self._physics_dt)
 
-        self._target_hist = torch.cat((target_new[:, None], self._target_hist[:, :-1]), dim=1)
+        history = torch.cat((target_new[:, None], self._target_hist[:, :-1]), dim=1)
+        if torch.is_grad_enabled():
+            self._target_hist = history
+        else:
+            self._target_hist.copy_(history)
 
         self._sim_env.a_prev2.copy_(self._sim_env.a_prev)
         self._sim_env.a_prev.copy_(a_pm)
         self._a_prev_native.copy_(a_pm)
         self._sim_env._obs = None
-        if not self._replay_readout or torch.is_grad_enabled():
-            return self._readout()
-        if self._warmups < 3:
-            self._warmups += 1
-            return self._readout()
-        if self._readout_graph is None:
-            # Capture only the pure Torch readout. Warp and the physics clock
-            # stay on their own streams and are never advanced by capture.
-            with capture(torch.cuda.Stream(device=self.device)) as graph:
-                self._snapshot = self._readout()
-            self._readout_graph = graph
-        self._readout_graph.replay()
-        # Replay overwrites every output. Callers retain pre-step observations.
-        return self._snapshot.clone()
 
     def _readout(self):
         f1 = torch.minimum(self._sim_env.f + 1, self._clip_end)
