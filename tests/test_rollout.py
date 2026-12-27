@@ -221,6 +221,32 @@ def test_graph_capture_defers_warp_finalizers_and_restores_gc(enabled, fail):
         restore()
 
 
+def _first_cuda_backward(_rank):
+    # Running eager first would initialize the worker and hide capture failures.
+    replay = BackwardReplay(enabled=True)
+    replay.warmup_steps = 0
+    weight = torch.nn.Parameter(torch.eye(8, device="cuda"))
+    before = torch.cuda.get_rng_state()
+
+    def backward(batch):
+        prediction = batch["x"] @ weight
+        prediction.sum().backward()
+        return prediction.detach()
+
+    x = torch.arange(32, device="cuda", dtype=torch.float32).reshape(4, 8)
+    for inputs in (x, x.flip(1), x + 1):
+        weight.grad = None
+        result = replay(backward, {"x": inputs}, [weight])
+        assert replay.graph is not None and torch.equal(result, inputs)
+        assert torch.equal(weight.grad, inputs.sum(0)[:, None].expand_as(weight))
+        assert torch.equal(before, torch.cuda.get_rng_state())
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA stream capture")
+def test_first_backward_captures_without_eager_or_random_draws():
+    torch.multiprocessing.spawn(_first_cuda_backward, nprocs=1)
+
+
 def replay_updates(samples, enabled, warmup_steps=2):
     replay = BackwardReplay(enabled)
     replay.warmup_steps = warmup_steps

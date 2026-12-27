@@ -1,0 +1,576 @@
+....................................................................     [100%]
+=============================== warnings summary ===============================
+speed7/tests/test_cuda_operators.py::test_rms_residual_adjoint
+  /root/PartyMimic/.venv/lib/python3.13/site-packages/torch/cuda/__init__.py:1164: UserWarning: Attempting to run cuBLAS, but there was no current CUDA context! Attempting to set the primary context... (Triggered internally at /pytorch/aten/src/ATen/cuda/CublasHandlePool.cpp:270.)
+    return torch._C._cuda_getCurrentBlasHandle()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================ Hypothesis Statistics =============================
+speed7/tests/test_algebra.py::test_history_order_and_offsets:
+
+  - during generate phase (0.03 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_algebra.py::test_injective_action_mapping_and_adjoint:
+
+  - during generate phase (0.03 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_algebra.py::test_state_delta_roundtrip_on_active_slots:
+
+  - during generate phase (0.08 seconds):
+    - Typical runtimes: ~ 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_algebra.py::test_advantage_preserves_original_rounding:
+
+  - during generate phase (0.48 seconds):
+    - Typical runtimes: ~ 0-4 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_algebra.py::test_ppo_reference_recomputes_all_reward_fields_in_one_batch:
+
+  - during generate phase (0.01 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_algebra.py::test_advantage_scan_matches_scalar_recurrence:
+
+  - during generate phase (0.08 seconds):
+    - Typical runtimes: ~ 0-2 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_algebra.py::test_first_clip_end_and_td_lambda:
+
+  - during generate phase (0.12 seconds):
+    - Typical runtimes: ~ 0-4 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_algebra.py::test_delay_and_backlash_model:
+
+  - during generate phase (0.03 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_algebra.py::test_per_clip_velocity_never_crosses_gaps:
+
+  - during generate phase (0.04 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 17 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_algebra.py::test_explicit_training_paths_exclude_holdout:
+
+  - during generate phase (0.01 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 40 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+speed7/tests/test_algebra.py::test_local_global_scores_and_no_invented_alive_samples:
+
+  - during generate phase (0.06 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_algebra.py::test_reset_cannot_cross_into_a_neighbour:
+
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_algebra.py::test_valid_score_requires_one_alive_prefix_and_active_joints:
+
+  - during generate phase (0.09 seconds):
+    - Typical runtimes: ~ 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_buffers.py::test_budget_cuts_close_episodes_without_resetting_live_lanes:
+
+  - during generate phase (0.29 seconds):
+    - Typical runtimes: ~ 0-13 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 15 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_buffers.py::test_evaluation_pose_owns_snapshot_and_excludes_estimator_drift:
+
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 48 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+speed7/tests/test_buffers.py::test_short_diagnostics_preserve_training_rng_and_valid_horizons:
+
+  - during generate phase (0.11 seconds):
+    - Typical runtimes: ~ 0-3 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_buffers.py::test_rounds_never_execute_an_extra_physics_step:
+
+  - during generate phase (0.01 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_buffers.py::test_ring_matches_chronological_oracle:
+
+  - during generate phase (0.09 seconds):
+    - Typical runtimes: ~ 0-2 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 5 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_buffers.py::test_exact_horizon_and_cache_invalidation:
+
+  - during generate phase (0.10 seconds):
+    - Typical runtimes: ~ 1-2 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_buffers.py::test_buffer_owns_snapshots_when_a_logger_reuses_its_inputs:
+
+  - during generate phase (0.04 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_buffers.py::test_stats_match_independent_episodes:
+
+  - during generate phase (0.56 seconds):
+    - Typical runtimes: ~ 0-29 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 34 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_buffers.py::test_reset_only_changes_selected_history_lanes:
+
+  - during generate phase (0.04 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 5 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_buffers.py::test_blackbox_stable_order_and_no_cpu_alias:
+
+  - during generate phase (0.31 seconds):
+    - Typical runtimes: ~ 0-15 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 15 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_cuda_operators.py::test_rms_residual_adjoint:
+
+  - during generate phase (0.47 seconds):
+    - Typical runtimes: ~ 1ms, of which < 1ms in data generation
+    - 32 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=32
+
+
+speed7/tests/test_cuda_operators.py::test_rotary_strided_inputs:
+
+  - during generate phase (0.05 seconds):
+    - Typical runtimes: ~ 1-2 ms, of which < 1ms in data generation
+    - 24 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=24
+
+
+speed7/tests/test_cuda_operators.py::test_packed_projection_keeps_per_branch_reductions:
+
+  - during generate phase (0.11 seconds):
+    - Typical runtimes: ~ 2ms, of which < 1ms in data generation
+    - 45 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=45
+
+
+speed7/tests/test_cuda_operators.py::test_packed_gate_and_two_adjoints:
+
+  - during generate phase (0.09 seconds):
+    - Typical runtimes: ~ 1ms, of which < 1ms in data generation
+    - 48 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=48
+
+
+speed7/tests/test_cuda_operators.py::test_rotation_values_and_adjoint:
+
+  - during generate phase (0.55 seconds):
+    - Typical runtimes: ~ 7-8 ms, of which < 1ms in data generation
+    - 64 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=64
+
+
+speed7/tests/test_graph_control.py::test_only_passive_observers_can_skip_sensor_writes:
+
+  - during generate phase (0.01 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 11 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+speed7/tests/test_graph_control.py::test_reject_corrupt_actuator_tables:
+
+  - during generate phase (0.03 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_graph_control.py::test_velocity_sign_limits_and_delayed_view:
+
+  - during generate phase (0.04 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 24 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=24
+
+
+speed7/tests/test_history.py::test_rotation_discards_other_morphologies:
+
+  - during generate phase (0.14 seconds):
+    - Typical runtimes: ~ 1-5 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_history.py::test_every_actor_step_restores_gradients:
+
+  - during generate phase (0.11 seconds):
+    - Typical runtimes: ~ 9-24 ms, of which < 1ms in data generation
+    - 7 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+speed7/tests/test_history.py::test_ragged_eval_counts_transitions_including_first_fall:
+
+  - during generate phase (0.05 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 8 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_history.py::test_reference_window_stays_in_clip:
+
+  - during generate phase (0.09 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 6 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_history.py::test_actor_reward_and_terminal_value_share_anchor:
+
+  - during generate phase (0.09 seconds):
+    - Typical runtimes: ~ 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_history.py::test_unseen_resets_and_partial_final_batches:
+
+  - during generate phase (0.25 seconds):
+    - Typical runtimes: ~ 0-9 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 15 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_history.py::test_final_round_must_be_in_correct_table_cell:
+
+  - during generate phase (0.01 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_history.py::test_multiccd_margins_and_gaps:
+
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_inputs.py::test_only_validated_xml_replaces_a_model:
+
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: ~ 0-12 ms, of which < 1ms in data generation
+    - 6 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+speed7/tests/test_inputs.py::test_specialist_bc_default_never_overrides_an_explicit_value:
+
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 24 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+speed7/tests/test_inputs.py::test_motion_layouts_preserve_half_open_slice_and_joint_order:
+
+  - during generate phase (0.07 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_inputs.py::test_incomplete_video_keeps_the_last_good_file:
+
+  - during generate phase (0.36 seconds):
+    - Typical runtimes: ~ 5-7 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_inputs.py::test_motion_packing_keeps_one_velocity_neighbor_inside_source:
+
+  - during generate phase (0.03 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_rollout.py::test_history_adjoint_matches_recorded_indexing:
+
+  - during generate phase (0.04 seconds):
+    - Typical runtimes: ~ 1ms, of which < 1ms in data generation
+    - 24 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=24
+
+
+speed7/tests/test_rollout.py::test_value_update_batch_order:
+
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_rollout.py::test_log_means_preserve_python_scalar_order:
+
+  - during generate phase (0.03 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 7 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_rollout.py::test_joint_backward_uses_pre_update_targets_and_preserves_each_loss:
+
+  - during generate phase (0.47 seconds):
+    - Typical runtimes: ~ 4-309 ms, of which < 1ms in data generation
+    - 12 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=12
+
+
+speed7/tests/test_rollout.py::test_actual_actor_critic_and_terminal_query_share_anchor:
+
+  - during generate phase (0.21 seconds):
+    - Typical runtimes: ~ 2-7 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_rollout.py::test_open_loop_does_not_observe_future_labels_or_call_auxiliary_head:
+
+  - during generate phase (0.48 seconds):
+    - Typical runtimes: ~ 10-46 ms, of which < 1ms in data generation
+    - 16 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=16
+
+
+speed7/tests/test_rollout.py::test_graph_capture_defers_warp_finalizers_and_restores_gc:
+
+  - during generate phase (0.00 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 4 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+speed7/tests/test_rollout.py::test_cached_goal_encoding_keeps_batch_shape_and_clip_boundaries:
+
+  - during generate phase (0.09 seconds):
+    - Typical runtimes: ~ 0-2 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 11 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_rollout.py::test_graph_replay_has_fresh_inputs_gradients_and_randomness[0]:
+
+  - during generate phase (0.11 seconds):
+    - Typical runtimes: ~ 6-39 ms, of which < 1ms in data generation
+    - 6 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=6
+
+
+speed7/tests/test_rollout.py::test_graph_replay_has_fresh_inputs_gradients_and_randomness[1]:
+
+  - during generate phase (0.06 seconds):
+    - Typical runtimes: ~ 7-12 ms, of which < 1ms in data generation
+    - 6 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=6
+
+
+speed7/tests/test_rollout.py::test_graph_replay_has_fresh_inputs_gradients_and_randomness[2]:
+
+  - during generate phase (0.06 seconds):
+    - Typical runtimes: ~ 7-14 ms, of which < 1ms in data generation
+    - 6 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=6
+
+
+speed7/tests/test_structure.py::test_rotation_epoch_count_on_every_resume_boundary:
+
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_structure.py::test_learning_rate_continuity_and_plateau:
+
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_structure.py::test_nominal_mode_skips_even_the_first_dynamics_draw:
+
+  - during generate phase (0.15 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_structure.py::test_shuffled_training_schedule_is_balanced_and_covers_when_possible:
+
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+speed7/tests/test_structure.py::test_checkpoint_roundtrip_and_reject_missing_keys:
+
+  - during generate phase (0.25 seconds):
+    - Typical runtimes: ~ 17-43 ms, of which < 1ms in data generation
+    - 8 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=8
+
+
+speed7/tests/test_structure.py::test_morphology_cache_tracks_real_mask_and_frozen_weights:
+
+  - during generate phase (0.14 seconds):
+    - Typical runtimes: ~ 6-15 ms, of which < 1ms in data generation
+    - 15 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=15
+
+
+speed7/tests/test_structure.py::test_injective_hinges_preserve_small_gradients:
+
+  - during generate phase (0.03 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 24 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=24
+
+
+speed7/tests/test_structure.py::test_fk_pivot_offset_fixed_links_and_autograd_against_mujoco:
+
+  - during generate phase (0.11 seconds):
+    - Typical runtimes: ~ 4-5 ms, of which < 1ms in data generation
+    - 25 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=25
+
+
+68 passed, 1 warning in 12.73s

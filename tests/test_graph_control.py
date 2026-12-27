@@ -1,13 +1,43 @@
-"""Guard the native table layout and the two velocity breakpoints on each motor."""
+"""Guard motor layout, breakpoints and the conditions for skipping passive sensors."""
 
+import os
+import sys
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import pytest
 import torch
 from hypothesis import given, settings, strategies as st
 
 from ura import actuators
+from ura.bench.mismatch_env import BlackBoxTargetEnv
 from ura.model import _bf16
+
+
+@given(st.sampled_from(["passive", "stateful", "imu", "randomize", "contact", "plugin",
+                       "unknown", "callback", "configured", "custom", "disabled"]))
+def test_only_passive_observers_can_skip_sensor_writes(mode):
+    class BuiltinSensor:
+        cfg = object() if mode == "configured" else None
+
+    class CustomSensor(BuiltinSensor):
+        pass
+
+    callback = SimpleNamespace(sensor=object() if mode == "callback" else None)
+    sensor = CustomSensor() if mode == "custom" else BuiltinSensor()
+    env = SimpleNamespace(
+        pipe=SimpleNamespace(stateful=mode == "stateful"),
+        spec=SimpleNamespace(sensing=SimpleNamespace(imu=object() if mode == "imu" else None)),
+        randomize=mode == "randomize",
+        w_contact=mode == "contact",
+        sim=SimpleNamespace(mj_model=SimpleNamespace(nplugin=int(mode == "plugin")),
+                            wp_model=SimpleNamespace(callback=None if mode == "unknown" else callback)),
+        scene=SimpleNamespace(sensors={"channel": sensor}),
+    )
+    module = SimpleNamespace(BuiltinSensor=BuiltinSensor)
+    switch = {"URA_SKIP_UNUSED_SENSORS": "0" if mode == "disabled" else "1"}
+    with patch.dict(sys.modules, {"mjlab.sensor.builtin_sensor": module}), patch.dict(os.environ, switch):
+        assert BlackBoxTargetEnv._skip_unused_sensors(SimpleNamespace(_sim_env=env)) == (mode == "passive")
 
 
 def tables(n, device):
