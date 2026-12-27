@@ -598,6 +598,41 @@ def optimized_paths():
     yield dict(witness, claim=claim.sexpr())
 
 
+def small_world():
+    w, row, col, k, n = z.Ints("world row col tile_index active_rows")
+    tile = [0 <= w, w < 2, 0 <= n, n <= 384, 0 <= k, k * 16 < n,
+            0 <= row, row < 16, 0 <= col, col < 31]
+    offset = ((384 * w + k * 16 + row) * 32 + col)
+    yield check("last Jacobian tile stays in its world", tile,
+                z.And(384 * 32 * w <= offset, offset < 384 * 32 * (w + 1)))
+    yield check("padding lanes of last tile are all active", tile, k * 16 + row < n, counterexample=True)
+    pivot = [1 <= k, k <= 30, 0 <= col, col < k]
+    yield check("back solve reads a stored transpose entry", pivot, z.And(k < 31, col < 30, k * 33 + col < 1056))
+    a, b = z.Ints("other_row other_col")
+    upper = [0 <= row, row <= col, col < 31, 0 <= a, a <= b, b < 31]
+    yield check("upper Hessian cells never alias", upper + [32 * row + col == 32 * a + b],
+                z.And(row == a, col == b))
+
+    # One decrement per newly converged world, independent of which atomic wins.
+    live, live2, stop, stop2 = z.Bools("live0 live1 stop0 stop1")
+    old = z.If(live, 1, 0) + z.If(live2, 1, 0)
+    active = old - z.If(z.And(live, stop), 1, 0) - z.If(z.And(live2, stop2), 1, 0)
+    pending = z.Or(z.And(live, z.Not(stop)), z.And(live2, z.Not(stop2)))
+    yield check("Newton loop exits exactly when neither world is pending", [],
+                z.And(active >= 0, (active > 0) == pending))
+
+    fp = z.Float32()
+    x, y, c = z.FPs("left right base", fp)
+    args = [x == z.FPVal(1 + 2**-23, fp), y == z.FPVal(1 - 2**-23, fp), c == z.FPVal(-1, fp)]
+    separate = z.fpAdd(z.RNE(), z.fpMul(z.RNE(), x, y), c)
+    yield check("incremental Hessian products can always use fused add", args,
+                separate == z.fpFMA(z.RNE(), x, y, c), counterexample=True)
+    args = [x == z.FPVal(2**24, fp), y == z.FPVal(1, fp), c == z.FPVal(-(2**24), fp)]
+    claim = z.fpAdd(z.RNE(), z.fpAdd(z.RNE(), x, y), c) == z.fpAdd(z.RNE(), z.fpAdd(z.RNE(), x, c), y)
+    result = check("row append order cannot change FP32 sums", args, claim, counterexample=True)
+    yield dict(result, claim=claim.sexpr())
+
+
 def finite_checks():
     # Saturate Boolean reachability, including the residual connection. Every
     # longer path in this seven-node graph contains a removable cycle.
@@ -637,7 +672,7 @@ def main():
     args = parser.parse_args()
     groups = (indexing, budgets, algebra, storage_and_evaluation, consensus, geometry, trajectory, numerical,
               schedules, initialization, training_adjoint, partial_results, episode_suffix, reset_and_scoring,
-              joint_backward, optimized_paths)
+              joint_backward, optimized_paths, small_world)
     checks = [dict(item, group=group.__name__) for group in groups for item in group()]
     assert len({x["name"] for x in checks}) == len(checks)
     report = {"z3_version": z.get_version_string(), "finite": finite_checks(), "obligations": checks}
