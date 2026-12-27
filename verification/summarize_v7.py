@@ -93,7 +93,7 @@ def compare(pairs):
         a, b = (median(pairs[i][side]["seconds"] for i in draw) for side in (0, 1))
         speeds.append(a / b)
         for key, values in differences.items():
-            sampled[key].append(sum(values[i] for i in draw) / len(draw))
+            sampled[key].append(math.fsum(values[i] for i in draw) / len(draw))
     return dict(
         ratio_of_medians=median(x["seconds"] for x, _ in pairs) / median(y["seconds"] for _, y in pairs),
         median_ratio=median(ratios), ratio_range=[min(ratios), max(ratios)], ci95_ratio_of_medians=interval(speeds),
@@ -140,9 +140,9 @@ def verify_training():
 
 def stages(stem):
     data = read(stem + "/stages")
-    seconds = {k: sum(d) for k, d in data.items()}
+    seconds = {k: math.fsum(d) for k, d in data.items()}
     total = read(stem + "/adapt_report")["total_wall_s"]
-    return dict(**seconds, other=total-sum(seconds.values()), total=total)
+    return dict(**seconds, other=total-math.fsum(seconds.values()), total=total)
 
 
 def stage_samples():
