@@ -137,11 +137,13 @@ class SwiGLU(nn.Module):
         self.w_up = nn.Linear(d_model, d_ff, bias=False)
         self.w_down = nn.Linear(d_ff, d_model, bias=False)
         self.register_buffer("_gate_up", None, persistent=False)
+        self._gate_op = None
 
     def forward(self, x: torch.Tensor, norm=None) -> torch.Tensor:
         if norm is not None:
             gate, up = norm(x, self._gate_up, 2)
-            return self.w_down(F.silu(gate) * up)
+            fused = _bf16.gate(self._gate_op, gate, up)
+            return self.w_down(fused if fused is not None else F.silu(gate) * up)
         return self.w_down(F.silu(self.w_gate(x)) * self.w_up(x))
 
 

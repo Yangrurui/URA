@@ -98,6 +98,17 @@ def rotation(kernels):
     return compile_rotation(kernels[0][0])
 
 
+@settings(max_examples=48)
+@given(st.sampled_from([32, 128, 256, 320]), st.integers(0, 65535), st.sampled_from([0.01, 1, 4, 16, 50]))
+def test_packed_gate_and_two_adjoints(kernels, rows, seed, scale):
+    rng = torch.Generator(device="cuda").manual_seed(seed)
+    x = (torch.randn((rows, 2048), generator=rng, device="cuda") * scale).bfloat16().requires_grad_()
+    gate, up = x.chunk(2, -1)
+    grad = torch.randn((rows, 2052), generator=rng, device="cuda").bfloat16()[:, :1024]
+    actual = _bf16.gate(kernels[2], gate, up)
+    check(x, actual, torch.nn.functional.silu(gate) * up, grad)
+
+
 @settings(max_examples=64)
 @example(49, 1)
 @given(st.integers(1, 1025), st.integers(0, 65535))

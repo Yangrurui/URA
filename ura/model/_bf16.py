@@ -84,6 +84,24 @@ __global__ void rotate(const bf *x, const bf *c, const bf *s, bf *y, int heads, 
 """
 
 
+_GATE = r"""
+__global__ void gate(const bf *x, const bf *u, const bf *grad, bf *a, bf *b,
+                     int stride, int backward) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    int j = (i / 1024)*stride + i%1024;
+    float v = fp(x[j]), up = fp(u[j]), den = 1.0f + expf(-v);
+    float h = fp(cast(v / den));
+    if (!backward) {
+        a[i] = cast(h * up);
+        return;
+    }
+    float d = fp(grad[i]), sig = 1.0f / den;
+    a[i] = cast(fp(cast(d * up)) * sig * fmaf(v, 1.0f - sig, 1.0f));
+    b[i] = cast(d * h);
+}
+"""
+
+
 def _launch(op, grid, block, args):
     # A fresh autograd worker can have no current driver context.
     with torch.cuda.device(args[0].device):
@@ -144,11 +162,44 @@ class _RoPE(torch.autograd.Function):
         return _rotate(ctx.op, grad, *ctx.saved_tensors, True), None, None, None
 
 
+class _Gate(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, x, u, op):
+        ctx.save_for_backward(x, u)
+        ctx.grid, ctx.op = (x.numel() // 256, 1, 1), op
+        y = x.new_empty(x.shape)
+        _launch(op, ctx.grid, (256, 1, 1), [x, u, y, y, y, x.stride(0), 0])
+        return y
+
+    @staticmethod
+    @torch.autograd.function.once_differentiable
+    def backward(ctx, grad):
+        x, u = ctx.saved_tensors
+        dx, du = x.new_empty(x.shape), u.new_empty(u.shape)
+        _launch(ctx.op, ctx.grid, (256, 1, 1), [x, u, grad.contiguous(), dx, du, x.stride(0), 1])
+        return dx, du, None
+
+
+def gate(binding, x, u):
+    if binding is None or x.dtype != torch.bfloat16 or x.shape[-1] != 1024:
+        return None
+    device, op = binding
+    if (x.device != device or u.device != device or u.dtype != x.dtype or u.shape != x.shape
+            or not 0 < x.numel() < 2**30):
+        return None
+    # The packed projection returns two adjacent views with a shared row stride.
+    a, b = x.reshape(-1, 1024), u.reshape(-1, 1024)
+    if a.stride() != b.stride() or a.stride(1) != 1 or len(a) * a.stride(0) >= 2**31:
+        return None
+    return _Gate.apply(a, b, op).view_as(x)
+
+
 def compile_ops(device):
     with torch.cuda.device(device):
         common = dict(header_code=_COMMON, nvcc_options=["--fmad=false"])
         return (torch.cuda._compile_kernel(_RMS_SOURCE, "rms", **common),
-                torch.cuda._compile_kernel(_ROPE, "rotate", **common))
+                torch.cuda._compile_kernel(_ROPE, "rotate", **common),
+                torch.cuda._compile_kernel(_GATE, "gate", **common))
 
 
 def supported(device):
@@ -162,13 +213,13 @@ def supported(device):
 def prepare(wav):
     """Opt in only the local adaptation model and the validated runtime."""
     from ura._rotations import compile_rotation
-    from .wav_transformer import MoTLayer, RMSNorm
+    from .wav_transformer import MoTLayer, RMSNorm, SwiGLU
 
     device = wav.pos_old.device
     if not supported(device):
         return False
     try:
-        rms, rope = compile_ops(device)
+        rms, rope, activation = compile_ops(device)
         wav._rotations = compile_rotation(device)
     except (OSError, RuntimeError) as exc:
         warnings.warn(f"NVRTC unavailable, using PyTorch operators: {exc}", RuntimeWarning, stacklevel=2)
@@ -178,6 +229,8 @@ def prepare(wav):
             layer._rms_op = device, rms
         if isinstance(layer, MoTLayer):
             layer._rope_op = device, rope
+        if isinstance(layer, SwiGLU):
+            layer._gate_op = device, activation
     return True
 
 
