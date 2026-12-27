@@ -14,7 +14,7 @@ from ura.adapt.ura_adapt import AdaptConfig, _imagination_policy_and_critic_upda
 from ura.interfaces import WAVState, history_groups
 from ura.model import WAVConfig, WAVTransformer
 from ura.graph import BackwardReplay, capture
-from ura.model.imagination import critic_loss, imagine
+from ura.model.imagination import _pm_targets, critic_loss, encode_pm_motion, imagine
 from ura.model.rewards import RewardConfig
 from ura.model.rollout import open_loop, prediction_loss
 from ura.reference import Reference
@@ -78,7 +78,8 @@ def test_joint_backward_uses_pre_update_targets_and_preserves_each_loss(targets,
         actor.requires_grad_(action)
         head.requires_grad_(value)
 
-    def imagine_once(model, env, fk, batch, *args):
+    def imagine_once(model, env, fk, batch, *args, motion=None):
+        assert motion is None
         objective = -(actor - batch["target"]).square()
         critic = ([(torch.ones_like(actor),)], actor.detach().clone()[None]) if use_value else None
         return objective, actor.new_zeros(()), critic
@@ -239,6 +240,38 @@ def replay_updates(samples, enabled, warmup_steps=2):
         optimizer.step()
         history.append(torch.cat((loss[None], weight.detach(), weight.grad)))
     return torch.stack(history), replay, backward, weight
+
+
+@given(st.lists(st.integers(1, 64), min_size=1, max_size=6))
+def test_cached_goal_encoding_keeps_batch_shape_and_clip_boundaries(lengths):
+    n = sum(lengths)
+    ref = SimpleNamespace(ends=torch.tensor(lengths).cumsum(0) - 1, joints=torch.zeros(n, 31))
+    rows = torch.arange(n, dtype=torch.float32)
+    points = rows[:, None].expand(-1, 3).clone()
+    rotations = torch.eye(3).expand(n, -1, -1).clone()
+    data = dict(root_pos=points, root_R=rotations, root_lin_vel_w=points, root_ang_vel_w=points,
+                q_slot=rows[:, None].expand(-1, 31), qd_slot=ref.joints)
+    env = SimpleNamespace(reference=ref, get_reference_frames=lambda frames: {k: v[frames] for k, v in data.items()})
+
+    def encode(x):
+        assert x.shape == (32, 65)
+        return x[:, :3] + x[:, -28:-25]
+
+    pi = SimpleNamespace(encode=encode, xattn=False)
+    bridge = SimpleNamespace(pi=pi, pi_init=pi, native_to_slot=torch.arange(25))
+    rot, goals, z = encode_pm_motion(env, bridge, 32)
+    assert goals.shape == (n, 65)
+    assert torch.equal(rot, rotations)
+    for end, length in zip(ref.ends, lengths):
+        clip = torch.arange(end - length + 1, end + 1)
+        frames = torch.stack([clip, (clip + 1).clamp_max(end)])
+        _, goal = _pm_targets(env, frames, bridge.native_to_slot)
+        torch.testing.assert_close(goals[clip], goal[0], rtol=0, atol=0)
+        assert (goals[end, :3] == 0).all()
+    assert torch.equal(z, goals[:, :3] + goals[:, -28:-25])
+    assert encode_pm_motion(env, bridge, 16) is None
+    pi.xattn = True
+    assert encode_pm_motion(env, bridge, 32) is None
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA stream capture")

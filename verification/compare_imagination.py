@@ -48,9 +48,11 @@ def inputs(args, cfg):
 
 def update(code, model, cfg, data, seed):
     env, fk, bridge, batch = data
+    kwargs = {}
     if code is imagination:
         model.prepare_frozen_context()
-        adapt._bf16.prepare(model)
+        if adapt._bf16.prepare(model):
+            kwargs["motion"] = code.encode_pm_motion(env, bridge, cfg.imag_batch_size)
     model.requires_grad_(False)
     bridge.zero_grad(set_to_none=True)
     torch.manual_seed(seed)
@@ -66,7 +68,7 @@ def update(code, model, cfg, data, seed):
 
     reward = adapt.RewardConfig(sigma_pos=cfg.sigma_pos, sigma_rot=cfg.sigma_rot)
     with patch.object(code, "integrate_state", observe):
-        obj, bc, critic = code.imagine(model, env, fk, batch, cfg, reward, bridge)
+        obj, bc, critic = code.imagine(model, env, fk, batch, cfg, reward, bridge, **kwargs)
     loss = -obj.mean() / obj.abs().mean().detach().clamp(min=1.0) + cfg.alpha_bc * bc
     loss.backward()
     fields.update(objective=obj.detach(), bc=bc.detach(), target=critic[1])

@@ -207,14 +207,16 @@ class PartyMimicExternalBridge(nn.Module):
         pm_obs_hist: torch.Tensor,
         pm_goal: torch.Tensor,
         use_init_policy: bool = False,
+        *,
+        latent: Optional[torch.Tensor] = None,
     ) -> torch.Tensor:
         """Run PartyMimic Policy on (B, 10, 87) obs history and (B, 65) goal -> (B, 25) native action."""
         pol = self.pi_init if use_init_policy else self.pi
         if use_init_policy:
             with torch.no_grad():
-                return pol(pm_obs_hist, pm_goal)
+                return pol(pm_obs_hist, pm_goal, z=latent)
         with torch.no_grad():
-            z = pol.encode(pm_goal)
+            z = pol.encode(pm_goal) if latent is None else latent
         return pol(pm_obs_hist, pm_goal, z=z)
 
     def forward_canonical(
@@ -222,9 +224,11 @@ class PartyMimicExternalBridge(nn.Module):
         pm_obs_hist: torch.Tensor,
         pm_goal: torch.Tensor,
         use_init_policy: bool = False,
+        *,
+        latent: Optional[torch.Tensor] = None,
     ) -> Tuple[torch.Tensor, torch.Tensor]:
         """Return (a_canon (B, 31), a_native (B, 25)) with full differentiability through dec."""
-        a_native = self.forward_native(pm_obs_hist, pm_goal, use_init_policy=use_init_policy)
+        a_native = self.forward_native(pm_obs_hist, pm_goal, use_init_policy=use_init_policy, latent=latent)
         a_canon = self.native_to_canonical_action(a_native)
         return a_canon, a_native
 
@@ -233,12 +237,14 @@ class PartyMimicExternalBridge(nn.Module):
         pm_obs_hist: torch.Tensor,
         pm_goal: torch.Tensor,
         a_canon_live: Optional[torch.Tensor] = None,
+        *,
+        latent: Optional[torch.Tensor] = None,
     ) -> torch.Tensor:
         """TD3+BC behavior-cloning anchor toward initial frozen policy pi_init (in canonical rad^2)."""
         if a_canon_live is None:
-            a_canon_live, _ = self.forward_canonical(pm_obs_hist, pm_goal, use_init_policy=False)
+            a_canon_live, _ = self.forward_canonical(pm_obs_hist, pm_goal, latent=latent)
         with torch.no_grad():
-            a_canon_init, _ = self.forward_canonical(pm_obs_hist, pm_goal, use_init_policy=True)
+            a_canon_init, _ = self.forward_canonical(pm_obs_hist, pm_goal, use_init_policy=True, latent=latent)
         diff = (a_canon_live - a_canon_init) * self.slot_mask
         active_cnt = self.slot_mask.sum().clamp(min=1.0)
         return (diff * diff).sum(dim=-1).mean() / active_cnt

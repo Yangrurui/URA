@@ -28,6 +28,22 @@ def _pm_targets(env, frames, slots):
     return rot[:-1], goals
 
 
+@torch.no_grad()
+def encode_pm_motion(env, bridge, width):
+    """Encode immutable goals in the same row groups used by the frozen motion encoder."""
+    if width != 32 or bridge.pi.xattn or bridge.pi_init.xattn:
+        return None
+    ends = env.reference.ends
+    count = len(env.reference.joints)
+    frame = torch.arange(count, device=ends.device)
+    following = torch.minimum(frame + 1, ends[torch.searchsorted(ends, frame)])
+    rotations, goals = _pm_targets(env, torch.stack((frame, following)), bridge.native_to_slot)
+    padded = F.pad(goals[0], (0, 0, 0, -count % width))
+    # Joining rows changes the FP32 GEMM kernel even for a frozen encoder.
+    latent = torch.cat([bridge.pi.encode(x) for x in padded.split(width)])[:count]
+    return rotations[0], goals[0], latent
+
+
 def _base_noise(base, cfg, scale):
     if cfg.imag_height_noise <= 0 and cfg.imag_vel_noise <= 0:
         return base
@@ -103,15 +119,15 @@ class _FrozenRollout(torch.nn.Module):
         return torch.func.functional_call(self, params, args)
 
 
-def imagine(wav, env, fk, starts, cfg, reward_cfg, bridge=None, *, pretraining=False):
-    args = env, fk, starts, cfg, reward_cfg, bridge, pretraining
+def imagine(wav, env, fk, starts, cfg, reward_cfg, bridge=None, *, pretraining=False, motion=None):
+    args = env, fk, starts, cfg, reward_cfg, bridge, pretraining, motion
     if not pretraining and bridge is not None and cfg.use_bf16 and starts["state_0"].is_cuda:
         with _rotations.using(getattr(wav, "_rotations", None)):
             return _FrozenRollout(wav).run(*args)
     return _unroll(wav, *args)
 
 
-def _unroll(wav, env, fk, starts, cfg, reward_cfg, bridge, pretraining):
+def _unroll(wav, env, fk, starts, cfg, reward_cfg, bridge, pretraining, motion):
     """Batch fixed goals, preserving the per-step gradient order of state, reward and history."""
     morph, ref = env.morph, env.reference
     scale, mask = morph.length_scale, morph.slot_mask
@@ -129,8 +145,12 @@ def _unroll(wav, env, fk, starts, cfg, reward_cfg, bridge, pretraining):
         shift = ref.anchor(start, state)
     obs, actions = starts["obs_hist"], starts["act_hist"]
     previous = starts["a_prev_0"]
-    if bridge is not None:
+    latents = None
+    if motion is not None:
+        rotations, goals, latents = (x[frames[:-1]] for x in motion)
+    elif bridge is not None:
         rotations, goals = _pm_targets(env, frames, bridge.native_to_slot)
+    if bridge is not None:
         pm_history = starts["pm_obs_hist"]
     rewards, dones, inputs, penalties, estimates = [], [], [], [], []
 
@@ -155,9 +175,10 @@ def _unroll(wav, env, fk, starts, cfg, reward_cfg, bridge, pretraining):
             if t:
                 pm_obs = bridge.reconstruct_pm_obs(state, previous, rotations[t])
                 pm_history = torch.cat((pm_history[:, 1:], pm_obs[:, None]), 1)
-            command, _ = bridge.forward_canonical(pm_history, goals[t])
+            z = latents[t] if latents is not None else None
+            command, _ = bridge.forward_canonical(pm_history, goals[t], latent=z)
             if cfg.alpha_bc > 0:
-                penalties.append(bridge.bc_anchor_loss(pm_history, goals[t], command))
+                penalties.append(bridge.bc_anchor_loss(pm_history, goals[t], command, latent=z))
         action = command
         if cfg.imag_action_noise > 0:
             action = (command + torch.randn_like(command) * cfg.imag_action_noise) * mask

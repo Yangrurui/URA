@@ -33,7 +33,7 @@ from ura.interfaces import WAVState, compute_state_delta
 from ura.model import _bf16
 from ura.model import DEFAULT_ADAM_V2_CKPT, PartyMimicExternalBridge, RewardConfig, WAVTransformer
 from ura.graph import BackwardReplay, ForwardReplay
-from ura.model.imagination import critic_loss, imagine
+from ura.model.imagination import critic_loss, encode_pm_motion, imagine
 from ura.model.rollout import open_loop, prediction_loss, prediction_metrics
 
 
@@ -302,6 +302,7 @@ def _imagination_policy_and_critic_update(
     fk: DifferentiableFK,
     cfg: AdaptConfig,
     replay=None,
+    motion=None,
 ) -> Dict[str, float]:
     """Stage 2: T=32 differentiable imagination BPTT policy update + TD(lambda=0.95) critic update."""
     rew_cfg = RewardConfig(sigma_pos=cfg.sigma_pos, sigma_rot=cfg.sigma_rot)
@@ -313,7 +314,7 @@ def _imagination_policy_and_critic_update(
         bridge = None
 
     def backward(starts):
-        objective, bc, critic = imagine(wav, ref_env, fk, starts, cfg, rew_cfg, bridge)
+        objective, bc, critic = imagine(wav, ref_env, fk, starts, cfg, rew_cfg, bridge, motion=motion)
         loss = -objective.mean()
         if cfg.alpha_bc > 0:
             loss = loss / objective.abs().mean().detach().clamp(min=1.0) + cfg.alpha_bc * bc
@@ -505,10 +506,14 @@ def run_ura_adaptation(cfg: AdaptConfig) -> Dict[str, object]:
     fk = geometry.fk
 
     bridge: Optional[PartyMimicExternalBridge] = None
+    motion = None
     if cfg.policy_type == "external_pm":
         bridge = PartyMimicExternalBridge(ckpt_path=cfg.pm_ckpt, morph=morph, device=device)
         bridge.configure_trainable(train_decoder_only=True)
         actor_params = bridge.trainable_parameters()
+        # The initial policy is a fresh deep copy and both encoders stay frozen.
+        if fused and cfg.policy_steps_per_round:
+            motion = encode_pm_motion(target_env, bridge, cfg.imag_batch_size)
     else:
         actor_params = list(wav.action_parameters())
 
@@ -607,7 +612,7 @@ def run_ura_adaptation(cfg: AdaptConfig) -> Dict[str, object]:
 
         # ---- Stage 2: Differentiable Imagination Policy & Critic Update ----
         pol_log = _imagination_policy_and_critic_update(
-            wav, bridge, opt_actor, opt_critic, buf, target_env, fk, cfg, replay=policy
+            wav, bridge, opt_actor, opt_critic, buf, target_env, fk, cfg, replay=policy, motion=motion
         )
 
         r_time = time.perf_counter() - t_r0
