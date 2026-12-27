@@ -65,7 +65,8 @@ def ordered_changes(enabled, env):
 
     with patch.object(wp, "launch", ordered):
         yield
-    assert len(hits) == 12, len(hits)
+    # Two reference loops, one candidate loop and its unrolled prefix.
+    assert len(hits) == env._decimation * (3 + env._dynamics.prefix), len(hits)
 
 
 def capture_solver(snapshots):

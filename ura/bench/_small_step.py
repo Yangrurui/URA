@@ -251,6 +251,9 @@ class AdamStep:
         self.factors = _descent.Factors(model, data)
         self.drive = Drive(model, data, self.factors)
         self.mass, self.update = kernels
+        # Measured crossover for one and two worlds. The convergence masks
+        # also protect the straight-line prefix if every world finishes early.
+        self.prefix = min(model.opt.iterations, {1: 2, 2: 3}[data.nworld])
         # The generic simulator normally compiles only the variant with in-line Jv.
         opt = model.opt
         line = solver._linesearch_iterative_kernel(opt.ls_iterations, opt.cone, False, False, True)
@@ -306,6 +309,8 @@ class AdamStep:
         self.multiply(ctx, init=True)
         self.constraints(ctx, init=True)
         self.factors.solve(ctx, self.active, init=True)
+        for _ in range(self.prefix):
+            self.iteration(ctx)
         wp.capture_while(self.active, while_body=self.iteration, ctx=ctx)
         wp.launch(solver._qfrc_constraint_from_grad, dim=(d.nworld, m.nv),
                   inputs=[d.qfrc_smooth, d.efc.Ma, ctx.grad, ctx.grad_scale], outputs=[d.qfrc_constraint])
