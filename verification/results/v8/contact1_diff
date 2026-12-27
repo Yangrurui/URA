@@ -1,0 +1,16 @@
+[
+  {
+    "width": 1,
+    "samples": 100,
+    "contact_cases": 28,
+    "atol": 0,
+    "rtol": 0
+  },
+  {
+    "width": 2,
+    "samples": 100,
+    "contact_cases": 28,
+    "atol": 0,
+    "rtol": 0
+  }
+]

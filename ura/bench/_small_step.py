@@ -188,9 +188,11 @@ class AdamStep:
     def __init__(self, model, data, kernels):
         import warp as wp
         from mujoco_warp._src import solver, types
+        from ._contact import Contacts
 
         self.m, self.d = model, data
         self.tree = BodyTree(model, data)
+        self.contacts = Contacts(model, data)
         self.mass, self.update = kernels
         # The generic simulator normally compiles only the variant with in-line Jv.
         opt = model.opt
@@ -271,7 +273,7 @@ class AdamStep:
         self.tree.crb()
         if m.opt.run_collision_detection:
             forward.collision_driver.collision(m, d)
-        forward.constraint.make_constraint(m, d)
+        self.contacts.assemble()
         smooth.transmission(m, d)
         d.sensordata.zero_()
         d.energy.zero_()
