@@ -16,6 +16,8 @@ case "$1" in
         entry="$src/scripts/run_ura_adapt.py"
         if [[ -n ${URA_OPERATOR_PROFILE:-} ]]; then
             entry="$checks/profile_operators.py"
+        elif [[ -n ${URA_PHYSICS_PROFILE:-} ]]; then
+            entry="$checks/profile_physics.py"
         elif [[ -n ${URA_TAPE_MODE:-} ]]; then
             entry="$checks/round_tape.py"
         fi
