@@ -36,9 +36,9 @@ BLOCK_MASK_7X7: Tuple[Tuple[int, ...], ...] = (
 )
 
 from ura.interfaces import (
-    HISTORY_OLD_INDICES as H_OLD_INDICES,
+    HISTORY_OLD_INDICES as H_OLD_INDICES,  # noqa: F401 - historical public alias
     HISTORY_OLD_OFFSETS as H_OLD_OFFSETS,
-    HISTORY_RECENT_INDICES as H_RECENT_INDICES,
+    HISTORY_RECENT_INDICES as H_RECENT_INDICES,  # noqa: F401 - historical public alias
     HISTORY_RECENT_OFFSETS as H_RECENT_OFFSETS,
 )
 
@@ -54,10 +54,7 @@ def extract_history_slices(hist_50: torch.Tensor) -> Tuple[torch.Tensor, torch.T
     """
     if hist_50.shape[-2] != 50:
         raise ValueError(f"Expected 50-step history, got shape {tuple(hist_50.shape)}")
-    old_idx = list(H_OLD_INDICES)
-    h_old = hist_50[..., old_idx, :]
-    h_recent = hist_50[..., 40:50, :]
-    return h_old, h_recent
+    return hist_50[..., :40:5, :], hist_50[..., 40:, :]
 
 
 @dataclass
@@ -104,21 +101,18 @@ class RMSNorm(nn.Module):
         return out * self.weight
 
 
-def _apply_rope(x: torch.Tensor, positions: torch.Tensor, theta: float = 10000.0) -> torch.Tensor:
-    """Apply rotary positional embedding to x of shape (B, n_heads, L, d_head).
+def _rope_tables(positions, head_size, theta):
+    half = head_size // 2
+    freq = 1.0 / theta ** (torch.arange(half, device=positions.device, dtype=torch.float32) / half)
+    angles = positions[:, None] * freq
+    return angles.cos(), angles.sin()
 
-    Args:
-        x: (B, H, L, Dh)
-        positions: (L,) float/int tensor of signed temporal offsets (0 = identity rotation).
-    """
-    dh = x.shape[-1]
-    assert dh % 2 == 0
-    device = x.device
-    half = dh // 2
-    inv_freq = 1.0 / (theta ** (torch.arange(0, half, device=device, dtype=torch.float32) / half))
-    angles = positions.to(device=device, dtype=torch.float32)[:, None] * inv_freq[None, :]  # (L, Dh/2)
-    cos = angles.cos()[None, None, :, :].to(x.dtype)
-    sin = angles.sin()[None, None, :, :].to(x.dtype)
+
+def _apply_rope(x, positions, theta=10000.0):
+    """Rotate pairs by signed offsets, sharing the tables across heads and layers."""
+    if torch.is_tensor(positions):
+        positions = _rope_tables(positions.to(x.device), x.shape[-1], theta)
+    cos, sin = (entry.to(x.dtype) for entry in positions)
     x_even = x[..., 0::2]
     x_odd = x[..., 1::2]
     out_even = x_even * cos - x_odd * sin
@@ -173,13 +167,7 @@ class MoTLayer(nn.Module):
         self.act = RoleSubLayer(cfg.d_model, cfg.d_ff, eps=cfg.eps)
 
     def _get_role(self, role: str) -> RoleSubLayer:
-        if role == "ctx":
-            return self.ctx
-        if role == "wm":
-            return self.wm
-        if role == "act":
-            return self.act
-        raise KeyError(f"Unknown role: {role}")
+        return {"ctx": self.ctx, "wm": self.wm, "act": self.act}[role]
 
     def _split_heads(self, t: torch.Tensor) -> torch.Tensor:
         B, L, D = t.shape
@@ -226,10 +214,7 @@ class MoTLayer(nn.Module):
         K = torch.cat(ks, dim=2)
         V = torch.cat(vs, dim=2)
 
-        # Additive float mask avoids any edge-case issues with boolean masks across PyTorch/cuDNN backends
-        float_mask = torch.zeros(attn_mask.shape, device=Q.device, dtype=Q.dtype)
-        float_mask.masked_fill_(~attn_mask, float("-inf"))
-        attn = F.scaled_dot_product_attention(Q, K, V, attn_mask=float_mask)
+        attn = F.scaled_dot_product_attention(Q, K, V, attn_mask=attn_mask)
         attn_merged = self._merge_heads(attn)  # (B, L_tot, D)
 
         outs = []
@@ -413,6 +398,14 @@ class AuxSysIDDecoder(nn.Module):
 class WAVTransformer(nn.Module):
     """Unified World-Action-Value (WAV) Mixture-of-Transformers model (~14.5M params)."""
 
+    @classmethod
+    def from_checkpoint(cls, checkpoint, device):
+        """Accept either serialized config form and require an exact state-dict match."""
+        cfg = checkpoint.get("wav_cfg", {})
+        model = cls(WAVConfig(**cfg) if isinstance(cfg, dict) else cfg).to(device)
+        model.load_state_dict(checkpoint["state_dict"], strict=True)
+        return model
+
     def __init__(self, cfg: Optional[WAVConfig] = None):
         super().__init__()
         self.cfg = cfg if cfg is not None else WAVConfig()
@@ -471,28 +464,22 @@ class WAVTransformer(nn.Module):
         n_qs = 1
         group_sizes = (n_m, n_old, n_rec, n_s, n_r, n_qa, n_qs)
 
-        self.register_buffer("full_mask", self._expand_block_mask(BLOCK_MASK_7X7, group_sizes))
-
-        # Actor-only subgraph: groups (0: M, 2: H_recent, 4: R, 5: Q_a)
-        actor_idxs = (0, 2, 4, 5)
-        actor_block = tuple(tuple(BLOCK_MASK_7X7[r][k] for k in actor_idxs) for r in actor_idxs)
-        actor_sizes = tuple(group_sizes[i] for i in actor_idxs)
-        self.register_buffer("actor_mask", self._expand_block_mask(actor_block, actor_sizes))
-
-        # WM context subgraph: groups (0: M, 1: H_old, 2: H_recent, 3: S)
-        wm_ctx_idxs = (0, 1, 2, 3)
-        wm_ctx_block = tuple(tuple(BLOCK_MASK_7X7[r][k] for k in wm_ctx_idxs) for r in wm_ctx_idxs)
-        wm_ctx_sizes = tuple(group_sizes[i] for i in wm_ctx_idxs)
-        self.register_buffer("wm_ctx_mask", self._expand_block_mask(wm_ctx_block, wm_ctx_sizes))
-
-        # WM joint subgraph (without KV split): groups (0: M, 1: H_old, 2: H_recent, 3: S, 6: Q_s)
-        wm_full_idxs = (0, 1, 2, 3, 6)
-        wm_full_block = tuple(tuple(BLOCK_MASK_7X7[r][k] for k in wm_full_idxs) for r in wm_full_idxs)
-        wm_full_sizes = tuple(group_sizes[i] for i in wm_full_idxs)
-        self.register_buffer("wm_full_mask", self._expand_block_mask(wm_full_block, wm_full_sizes))
+        graphs = {
+            "full_mask": range(7),
+            "actor_mask": (0, 2, 4, 5),
+            "wm_ctx_mask": (0, 1, 2, 3),
+            "wm_full_mask": (0, 1, 2, 3, 6),
+        }
+        for name, ids in graphs.items():
+            block = tuple(tuple(BLOCK_MASK_7X7[i][j] for j in ids) for i in ids)
+            self.register_buffer(name, self._expand_block_mask(block, tuple(group_sizes[i] for i in ids)))
 
         self.register_buffer("pos_old", torch.tensor(H_OLD_OFFSETS, dtype=torch.float32))
         self.register_buffer("pos_recent", torch.tensor(H_RECENT_OFFSETS, dtype=torch.float32))
+
+    def _rope(self, positions):
+        # Keep token groups separate. Packing changes BF16 GEMM reduction order.
+        return _rope_tables(positions, self.cfg.d_model // self.cfg.n_heads, self.cfg.rope_theta)
 
     @staticmethod
     def _expand_block_mask(
@@ -527,6 +514,12 @@ class WAVTransformer(nn.Module):
         yield from self.dynamics_head.parameters()
         for layer in self.layers:
             yield from layer.wm.parameters()
+
+    def calibration_parameters(self, train_context=True):
+        """Preserve optimizer order and exclude the privileged SysID head."""
+        if train_context:
+            yield from self.context_parameters()
+        yield from self.world_model_parameters()
 
     def action_parameters(self):
         yield from self.glob_act_proj.parameters()
@@ -617,7 +610,7 @@ class WAVTransformer(nn.Module):
 
         xs = (M_ctx, t_rec, t_ref, t_qa)
         roles = ("ctx", "ctx", "act", "act")
-        rope = (None, self.pos_recent, None, None)
+        rope = (None, self._rope(self.pos_recent), None, None)
 
         for layer in self.layers:
             xs, _ = layer.forward_groups(xs, roles, rope, self.actor_mask, return_kv=False)
@@ -646,7 +639,7 @@ class WAVTransformer(nn.Module):
 
         xs = (M_ctx, t_old, t_rec, t_s)
         roles = ("ctx", "ctx", "ctx", "wm")
-        rope = (None, self.pos_old, self.pos_recent, None)
+        rope = (None, self._rope(self.pos_old), self._rope(self.pos_recent), None)
 
         kv_cache = []
         for layer in self.layers:

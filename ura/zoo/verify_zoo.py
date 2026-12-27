@@ -22,14 +22,15 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
-# Force CPU only
-os.environ["CUDA_VISIBLE_DEVICES"] = ""
+# CPU-only command. Importing verification helpers must not hide the caller’s GPUs.
+if __name__ == "__main__":
+    os.environ["CUDA_VISIBLE_DEVICES"] = ""
 
 import mujoco
 import numpy as np
 import torch
 
-URA_ROOT = "/root/URA-repro"
+URA_ROOT = str(Path(__file__).resolve().parents[2])
 if URA_ROOT not in sys.path:
     sys.path.insert(0, URA_ROOT)
 
@@ -53,11 +54,9 @@ VERIFY_REPORT_PATH = ZOO_DATA_ROOT / "verify_report.json"
 
 def _load_sample_g1_segment(num_frames: int = 120) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Load a 120-frame (2.4s) 50 Hz walking segment from LAFAN34 for PD tracking verification."""
-    d = np.load(G1_LAFAN34_NPZ, allow_pickle=True)
-    # Use a steady locomotion window starting 50 frames into clip 0
-    s = int(d["clip_starts"][0]) + 50
-    e = s + num_frames
-    qpos = d["qpos"][s:e].astype(np.float32)
+    with np.load(G1_LAFAN34_NPZ, allow_pickle=True) as d:
+        start = int(d["clip_starts"][0]) + 50
+        qpos = d["qpos"][start:start + num_frames].astype(np.float32)
     g1_morph = build_zoo_morphology("unitree_g1", device="cpu")
     q_slot = native_to_canonical(
         torch.tensor(qpos[:, 7 : 7 + g1_morph.num_native_joints], dtype=torch.float32),

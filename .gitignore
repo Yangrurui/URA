@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.hypothesis/
+.ruff_cache/
+.coverage*
+/MUJOCO_LOG.TXT
+/videos/
+/URA-*.zip
+/URA-*.patch
+/URA-checksums.sha256

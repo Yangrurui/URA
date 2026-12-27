@@ -16,7 +16,6 @@ import torch
 import torch.nn as nn
 
 from .interfaces import (
-    NUM_SLOTS,
     NUM_TRACKED_BODIES,
     WAVState,
     axis_angle_to_mat,
@@ -53,6 +52,8 @@ class DifferentiableFK(nn.Module):
         mj_to_local: dict[int, int] = {}
 
         for b in range(1, m.nbody):
+            if m.body_jntnum[b] > 1:
+                raise ValueError(f"Multiple joints on body {m.body(b).name} require separate links")
             name = m.body(b).name
             local_i = len(body_names)
             mj_to_local[b] = local_i
@@ -75,7 +76,7 @@ class DifferentiableFK(nn.Module):
                     is_root.append(True)
                     axes.append(np.array([0.0, 0.0, 1.0], dtype=np.float64))
                     jnt_p.append(np.zeros(3, dtype=np.float64))
-                else:
+                elif m.jnt_type[jid] == mujoco.mjtJoint.mjJNT_HINGE:
                     jname = m.joint(jid).name
                     slot_idx.append(native_to_slot_by_name[jname])
                     is_root.append(False)
@@ -83,6 +84,8 @@ class DifferentiableFK(nn.Module):
                     ax = ax / max(float(np.linalg.norm(ax)), 1e-8)
                     axes.append(ax)
                     jnt_p.append(m.jnt_pos[jid].copy())
+                else:
+                    raise ValueError(f"Expected a free root or hinge at {name}")
 
         self.body_names = tuple(body_names)
         self.parent_idx = tuple(parent_idx)
@@ -106,132 +109,82 @@ class DifferentiableFK(nn.Module):
         off_R = quat_to_mat(torch.tensor(np.array(off_q), dtype=torch.float32, device=device))
         self.register_buffer("off_R", off_R)
         self.register_buffer("jnt_p", torch.tensor(np.array(jnt_p), dtype=torch.float32, device=device))
-        self._has_jnt_p = tuple(bool(np.linalg.norm(jp) > 1e-8) for jp in jnt_p)
+        roots = [i for i in self._active_order if is_root[i]]
+        if len(roots) != 1 or roots[0] != self._active_order[0]:
+            raise ValueError("Tracked bodies must share a single free root")
+        links = self._active_order[1:]
+        self._has_jnt_p = tuple(bool(np.any(x)) for x in jnt_p)
+        hinges = [i for i in links if slot_idx[i] >= 0]
+        offsets = [m.qpos0[m.jnt_qposadr[m.body_jntadr[i + 1]]] for i in hinges]
+        self.register_buffer("_qref", self.axes.new_tensor(offsets), persistent=False)
+        self.register_buffer("_hinges", torch.tensor(hinges, dtype=torch.long, device=device), persistent=False)
+        slots = [slot_idx[i] for i in hinges]
+        self._slot_order = tuple(slots)
+        self.register_buffer("_slots", torch.tensor(slots, dtype=torch.long, device=device), persistent=False)
 
-    def forward(
-        self,
-        root_pos: torch.Tensor,
-        root_quat: torch.Tensor,
-        q_slot: torch.Tensor,
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        """Compute world positions, quaternions (wxyz), and rotation matrices of 14 tracked bodies.
+    def _hinge_angles(self, q):
+        # CUDA index_select backward can round subnormal gradients to zero.
+        # Slots are injective, so no accumulation is needed for the adjoint.
+        if not q.requires_grad or not self._slot_order:
+            return q.index_select(-1, self._slots) - self._qref
+        slots = q.unbind(-1)
+        return torch.stack([slots[i] for i in self._slot_order], -1) - self._qref
 
-        Args:
-            root_pos: (..., 3)
-            root_quat: (..., 4) wxyz
-            q_slot: (..., 31) canonical joint angles (rad)
-        Returns:
-            body_pos_w:  (..., 14, 3)
-            body_quat_w: (..., 14, 4) wxyz
-            body_rot_w:  (..., 14, 3, 3)
+    def _tree(self, pos, quat, q, vel=None, ang=None, qd=None):
+        """Batch independent hinge rotations, then propagate links in MJCF order.
+
+        The order of gradient accumulation at a branch matters for long mixed-
+        precision rollouts. Keep each parent in the graph as a separate tensor.
         """
-        R_root = quat_to_mat(root_quat)
-        pos_list: list[torch.Tensor | None] = [None] * self.num_bodies
-        rot_list: list[torch.Tensor | None] = [None] * self.num_bodies
+        root = self._active_order[0]
+        nodes = {root: (pos, quat_to_mat(quat), vel, ang)}
+        axes = self.axes.index_select(0, self._hinges)
+        angles = self._hinge_angles(q)
+        rotations = iter(axis_angle_to_mat(axes, angles).unbind(-3))
+        for i in self._active_order[1:]:
+            p, rotation, v, w = nodes[self.parent_idx[i]]
+            basis = mm3(rotation, self.off_R[i])
+            slot = self.slot_idx[i]
+            world = mm3(basis, next(rotations)) if slot >= 0 else basis
+            spin = w
+            if qd is not None and slot >= 0:
+                spin = w + mv3(basis, self.axes[i]) * qd[..., slot:slot + 1]
+            arm = self.off_p[i]
+            if self._has_jnt_p[i]:
+                arm = arm + mv3(self.off_R[i], self.jnt_p[i])
+            arm = mv3(rotation, arm)
+            point = p + arm
+            speed = v + torch.linalg.cross(w, arm) if qd is not None else None
+            if self._has_jnt_p[i]:
+                radius = -mv3(world, self.jnt_p[i])
+                point = point + radius
+                if qd is not None:
+                    speed = speed + torch.linalg.cross(spin, radius)
+            nodes[i] = point, world, speed, spin
 
-        for i in self._active_order:
-            if self.is_root[i]:
-                pos_list[i] = root_pos
-                rot_list[i] = R_root
-                continue
-            p_par = pos_list[self.parent_idx[i]]
-            R_par = rot_list[self.parent_idx[i]]
-            assert p_par is not None and R_par is not None
-            R_base = mm3(R_par, self.off_R[i])
-            s = self.slot_idx[i]
-            if s >= 0:
-                R_jnt = axis_angle_to_mat(self.axes[i], q_slot[..., s])
-                R_i = mm3(R_base, R_jnt)
-                if self._has_jnt_p[i]:
-                    # Pivot around jnt_pos in body frame
-                    dp_local = self.off_p[i] + mv3(self.off_R[i], self.jnt_p[i] - mv3(R_jnt, self.jnt_p[i]))
-                    p_i = p_par + mv3(R_par, dp_local)
-                else:
-                    p_i = p_par + mv3(R_par, self.off_p[i])
-            else:
-                R_i = R_base
-                p_i = p_par + mv3(R_par, self.off_p[i])
-            pos_list[i] = p_i
-            rot_list[i] = R_i
+        def tracked(column, dim=-2):
+            return torch.stack([nodes[i][column] for i in self.tracked_idx], dim=dim)
 
-        body_pos = torch.stack([pos_list[i] for i in self.tracked_idx], dim=-2)
-        body_rot = torch.stack([rot_list[i] for i in self.tracked_idx], dim=-3)
-        body_quat = mat_to_quat(body_rot)
-        return body_pos, body_quat, body_rot
+        points, world_R = tracked(0), tracked(1, -3)
+        poses = points, mat_to_quat(world_R), world_R
+        if qd is None:
+            return poses
+        return (*poses, tracked(2), tracked(3))
 
-    def forward_with_vel(
-        self,
-        root_pos: torch.Tensor,
-        root_quat: torch.Tensor,
-        root_lin_vel_w: torch.Tensor,
-        root_ang_vel_w: torch.Tensor,
-        q_slot: torch.Tensor,
-        qd_slot: torch.Tensor,
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
-        """Compute world poses AND analytic linear/angular velocities of the 14 tracked bodies.
+    def forward(self, root_pos: torch.Tensor, root_quat: torch.Tensor, q_slot: torch.Tensor):
+        """World positions, wxyz quaternions and rotation matrices for all 14 bodies."""
+        return self._tree(root_pos, root_quat, q_slot)
 
-        Returns:
-            body_pos_w:     (..., 14, 3)
-            body_quat_w:    (..., 14, 4) wxyz
-            body_rot_w:     (..., 14, 3, 3)
-            body_lin_vel_w: (..., 14, 3)
-            body_ang_vel_w: (..., 14, 3)
-        """
-        R_root = quat_to_mat(root_quat)
-        pos_list: list[torch.Tensor | None] = [None] * self.num_bodies
-        rot_list: list[torch.Tensor | None] = [None] * self.num_bodies
-        vel_list: list[torch.Tensor | None] = [None] * self.num_bodies
-        ang_list: list[torch.Tensor | None] = [None] * self.num_bodies
+    def forward_with_vel(self, root_pos, root_quat, root_lin_vel_w, root_ang_vel_w, q_slot, qd_slot):
+        """World poses plus analytic world-frame linear and angular velocities."""
+        return self._tree(root_pos, root_quat, q_slot, root_lin_vel_w, root_ang_vel_w, qd_slot)
 
-        for i in self._active_order:
-            if self.is_root[i]:
-                pos_list[i] = root_pos
-                rot_list[i] = R_root
-                vel_list[i] = root_lin_vel_w
-                ang_list[i] = root_ang_vel_w
-                continue
-            pi = self.parent_idx[i]
-            p_par, R_par = pos_list[pi], rot_list[pi]
-            v_par, w_par = vel_list[pi], ang_list[pi]
-            assert p_par is not None and R_par is not None and v_par is not None and w_par is not None
-
-            R_base = mm3(R_par, self.off_R[i])
-            s = self.slot_idx[i]
-            if s >= 0:
-                R_jnt = axis_angle_to_mat(self.axes[i], q_slot[..., s])
-                R_i = mm3(R_base, R_jnt)
-                axis_w = mv3(R_base, self.axes[i])
-                w_rel = axis_w * qd_slot[..., s : s + 1]
-                w_i = w_par + w_rel
-                if self._has_jnt_p[i]:
-                    pivot_w = p_par + mv3(R_par, self.off_p[i] + mv3(self.off_R[i], self.jnt_p[i]))
-                    r_par_to_piv = pivot_w - p_par
-                    v_piv = v_par + torch.cross(w_par, r_par_to_piv, dim=-1)
-                    r_piv_to_body = -mv3(R_i, self.jnt_p[i])
-                    p_i = pivot_w + r_piv_to_body
-                    v_i = v_piv + torch.cross(w_i, r_piv_to_body, dim=-1)
-                else:
-                    r_w = mv3(R_par, self.off_p[i])
-                    p_i = p_par + r_w
-                    v_i = v_par + torch.cross(w_par, r_w, dim=-1)
-            else:
-                R_i = R_base
-                r_w = mv3(R_par, self.off_p[i])
-                p_i = p_par + r_w
-                v_i = v_par + torch.cross(w_par, r_w, dim=-1)
-                w_i = w_par
-
-            pos_list[i] = p_i
-            rot_list[i] = R_i
-            vel_list[i] = v_i
-            ang_list[i] = w_i
-
-        body_pos = torch.stack([pos_list[i] for i in self.tracked_idx], dim=-2)
-        body_rot = torch.stack([rot_list[i] for i in self.tracked_idx], dim=-3)
-        body_quat = mat_to_quat(body_rot)
-        body_vel = torch.stack([vel_list[i] for i in self.tracked_idx], dim=-2)
-        body_ang = torch.stack([ang_list[i] for i in self.tracked_idx], dim=-2)
-        return body_pos, body_quat, body_rot, body_vel, body_ang
+    @torch.no_grad()
+    def reference_trajectory(self, *fields, chunk_size=32768):
+        """Limit peak memory when precomputing long clips."""
+        chunks = zip(*(x.split(chunk_size) for x in fields), strict=True)
+        batches = (self.forward_with_vel(*chunk) for chunk in chunks)
+        return tuple(map(torch.cat, zip(*batches, strict=True)))
 
     def forward_state(self, state: WAVState) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         return self.forward(state.root_pos, state.root_quat, state.q)

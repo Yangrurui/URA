@@ -15,22 +15,22 @@ Each procedural variant varies:
 from __future__ import annotations
 
 import json
-import math
 import sys
-import traceback
 from pathlib import Path
 from typing import Any
 
 import mujoco
 import numpy as np
 
-URA_ROOT = "/root/URA-repro"
+URA_ROOT = str(Path(__file__).resolve().parents[2])
 if URA_ROOT not in sys.path:
     sys.path.insert(0, URA_ROOT)
 
 from ura.zoo.harvest_commercial import (
     COMMERCIAL_MANIFEST,
     ZOO_DATA_ROOT,
+    _resolve_mesh_paths,
+    _validated_xml,
     compute_nominal_specs_for_slot,
     test_pd_stand,
 )
@@ -213,23 +213,9 @@ def generate_variant(
     mass_scale = target_mass / base_mass
 
     spec = mujoco.MjSpec.from_file(base_xml)
-    # Ensure absolute mesh paths (needed especially if base was adam_v2 or unitree_g1)
-    xml_dir = Path(base_xml).resolve().parent
-    base_meshdir = (xml_dir / spec.meshdir).resolve() if spec.meshdir else xml_dir
-    spec.meshdir = ""
-    spec.strippath = False
-    for mesh in spec.meshes:
-        if mesh.file:
-            cand = (base_meshdir / mesh.file).resolve()
-            if not cand.exists():
-                cand = (xml_dir / mesh.file).resolve()
-            mesh.file = str(cand)
-    for tex in spec.textures:
-        if tex.file:
-            cand = (xml_dir / tex.file).resolve()
-            if cand.exists():
-                tex.file = str(cand)
+    # Procedural variants resolve textures relative to the base XML.
     spec.texturedir = ""
+    _resolve_mesh_paths(spec, base_xml)
 
     # Remove sensors/keyframes/equalities/planes if any
     for s in list(spec.sensors):
@@ -321,16 +307,11 @@ def generate_variant(
         act.ctrlrange = [-tau, tau]
         act.gear = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 
-    out_dir = PROCEDURAL_DIR / variant_id
-    out_dir.mkdir(parents=True, exist_ok=True)
-    out_xml = out_dir / f"{variant_id}.xml"
-    out_xml.write_text(spec.to_xml(), encoding="utf-8")
-
-    # Verify load + standing PD
-    m_final = mujoco.MjModel.from_xml_path(str(out_xml))
-    assert int(m_final.body_jntnum.max()) <= 1
-    pd_res = test_pd_stand(str(out_xml), nominal_specs, actual_height)
-    assert pd_res["pd_ok"], f"PD stand check failed for {variant_id}: {pd_res}"
+    out_xml = PROCEDURAL_DIR / variant_id / f"{variant_id}.xml"
+    with _validated_xml(out_xml, spec) as (_, draft):
+        pd_res = test_pd_stand(draft, nominal_specs, actual_height)
+        if not pd_res["pd_ok"]:
+            raise ValueError(f"PD stand check failed for {variant_id}: {pd_res}")
 
     axis_signs = {jn: int(base_entry["axis_signs"].get(jn, 1)) for jn in kept_j2slot}
     return {

@@ -11,7 +11,7 @@ Contract V1 (strictly aligned with SPEC.md and ura-core):
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from typing import Sequence
 
 import torch
@@ -356,45 +356,20 @@ class WAVState:
         q, qd, p, quat, v_h, w_b = vec.split((NUM_SLOTS, NUM_SLOTS, 3, 4, 3, 3), dim=-1)
         return WAVState(q=q, qd=qd, root_pos=p, root_quat=quat, root_lin_vel=v_h, root_ang_vel=w_b)
 
+    def _map(self, fn) -> WAVState:
+        return WAVState(*(fn(getattr(self, f.name)) for f in fields(self)))
+
     def clone(self) -> WAVState:
-        return WAVState(
-            q=self.q.clone(),
-            qd=self.qd.clone(),
-            root_pos=self.root_pos.clone(),
-            root_quat=self.root_quat.clone(),
-            root_lin_vel=self.root_lin_vel.clone(),
-            root_ang_vel=self.root_ang_vel.clone(),
-        )
+        return self._map(torch.clone)
 
     def detach(self) -> WAVState:
-        return WAVState(
-            q=self.q.detach(),
-            qd=self.qd.detach(),
-            root_pos=self.root_pos.detach(),
-            root_quat=self.root_quat.detach(),
-            root_lin_vel=self.root_lin_vel.detach(),
-            root_ang_vel=self.root_ang_vel.detach(),
-        )
+        return self._map(torch.Tensor.detach)
 
     def to(self, device: torch.device | str) -> WAVState:
-        return WAVState(
-            q=self.q.to(device),
-            qd=self.qd.to(device),
-            root_pos=self.root_pos.to(device),
-            root_quat=self.root_quat.to(device),
-            root_lin_vel=self.root_lin_vel.to(device),
-            root_ang_vel=self.root_ang_vel.to(device),
-        )
+        return self._map(lambda tensor: tensor.to(device))
 
     def __getitem__(self, idx) -> WAVState:
-        return WAVState(
-            q=self.q[idx],
-            qd=self.qd[idx],
-            root_pos=self.root_pos[idx],
-            root_quat=self.root_quat[idx],
-            root_lin_vel=self.root_lin_vel[idx],
-            root_ang_vel=self.root_ang_vel[idx],
-        )
+        return self._map(lambda tensor: tensor[idx])
 
 
 def compute_state_delta(
@@ -560,14 +535,16 @@ def build_history_tokens(
     assert obs_hist_50.shape[-2] == 50 and obs_hist_50.shape[-1] == OBS_DIM, obs_hist_50.shape
     assert act_hist_50.shape[-2] == 50 and act_hist_50.shape[-1] == NUM_SLOTS, act_hist_50.shape
     dev = obs_hist_50.device
-    full = torch.cat((obs_hist_50, act_hist_50), dim=-1)  # (..., 50, 99)
-    old_idx = torch.tensor(HISTORY_OLD_INDICES, dtype=torch.long, device=dev)
-    rec_idx = torch.tensor(HISTORY_RECENT_INDICES, dtype=torch.long, device=dev)
-    h_old = torch.index_select(full, -2, old_idx)
-    h_recent = torch.index_select(full, -2, rec_idx)
-    old_off = torch.tensor(HISTORY_OLD_OFFSETS, dtype=torch.long, device=dev)
-    rec_off = torch.tensor(HISTORY_RECENT_OFFSETS, dtype=torch.long, device=dev)
-    return h_old, h_recent, old_off, rec_off
+    old, recent = history_groups(obs_hist_50, act_hist_50)
+    return old, recent, torch.arange(-49, -9, 5, device=dev), torch.arange(-9, 1, device=dev)
+
+
+def history_groups(obs, actions):
+    """Keep the original index_select adjoint for small mixed-precision gradients."""
+    full = torch.cat((obs, actions), -1)
+    old = torch.arange(0, 40, 5, device=full.device)
+    recent = torch.arange(40, 50, device=full.device)
+    return full.index_select(-2, old), full.index_select(-2, recent)
 
 
 def sample_ref_offsets(
@@ -577,7 +554,7 @@ def sample_ref_offsets(
     deterministic_far: int = 15,
 ) -> torch.Tensor:
     """Return (batch_size, 6) integer frame offsets {0, 1, 2, 3, 4, u} with u ~ U{5..33}."""
-    fixed = torch.tensor(REF_FIXED_OFFSETS, dtype=torch.long, device=device).unsqueeze(0).expand(batch_size, -1)
+    fixed = torch.arange(len(REF_FIXED_OFFSETS), device=device).unsqueeze(0).expand(batch_size, -1)
     if deterministic:
         far = torch.full((batch_size, 1), deterministic_far, dtype=torch.long, device=device)
     else:

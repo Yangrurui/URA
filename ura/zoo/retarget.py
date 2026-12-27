@@ -17,16 +17,14 @@ from __future__ import annotations
 import glob
 import os
 from dataclasses import dataclass
-from typing import Any, Sequence
+from typing import Sequence
 
 import numpy as np
 import torch
 
 from ura.interfaces import (
     CONTROL_DT,
-    NUM_SLOTS,
     canonical_to_native,
-    mat_to_quat,
     native_to_canonical,
     quat_normalize,
     quat_to_mat,
@@ -89,18 +87,21 @@ def _compute_world_ang_vel(root_quat: torch.Tensor, dt: float) -> torch.Tensor:
     return torch.cat((w, w[-1:]), dim=0)
 
 
-def _finite_diff_per_clip(
-    x: torch.Tensor,
-    clip_starts: torch.Tensor,
-    clip_ends: torch.Tensor,
-    dt: float,
-) -> torch.Tensor:
-    dx = torch.zeros_like(x)
-    for cs, ce in zip(clip_starts.tolist(), clip_ends.tolist()):
-        if ce > cs:
-            dx[cs:ce] = (x[cs + 1 : ce + 1] - x[cs:ce]) / dt
-            dx[ce] = dx[ce - 1]
-    return dx
+def _within_clips(diff, starts, ends):
+    """Copy the preceding derivative at inclusive ends. Gaps and singletons have zero velocity."""
+    if not len(starts):
+        return torch.zeros_like(diff)
+    frame = torch.arange(len(diff), device=diff.device)
+    clip = torch.searchsorted(ends, frame).clamp_max(len(ends) - 1)
+    lo, hi = starts[clip], ends[clip]
+    valid = (frame >= lo) & (frame <= hi) & (hi > lo)
+    index = (frame - (frame == hi).long()).clamp_min(0)
+    return torch.where(valid.view(-1, *([1] * (diff.ndim - 1))), diff[index], 0.)
+
+
+def _finite_diff_per_clip(x, clip_starts, clip_ends, dt):
+    diff = x.diff(dim=0, append=x[-1:]) / dt
+    return _within_clips(diff, clip_starts, clip_ends)
 
 
 def retarget_clip_to_robot(
@@ -181,31 +182,13 @@ def retarget_clip_to_robot(
     qd_native = canonical_to_native(qd_slot, tgt_morph.native_to_slot)
     root_lin_vel_w = _finite_diff_per_clip(rp_tgt, c_starts, c_ends, dt)
 
-    root_ang_vel_w = torch.zeros_like(rp_tgt)
-    for cs, ce in zip(c_starts.tolist(), c_ends.tolist()):
-        root_ang_vel_w[cs : ce + 1] = _compute_world_ang_vel(rq_src[cs : ce + 1], dt)
+    root_ang_vel_w = _within_clips(_compute_world_ang_vel(rq_src, dt), c_starts, c_ends)
 
     # 4. Exact 14-tracked-body FK + ground clearance check
     if compute_fk:
         fk = build_zoo_fk(target_robot_id, device=device)
-        with torch.no_grad():
-            bps, bqs, bRs, bvs, bws = [], [], [], [], []
-            for s in range(0, T, 32768):
-                e = min(s + 32768, T)
-                bp, bq, bR, bv, bw = fk.forward_with_vel(
-                    rp_tgt[s:e],
-                    rq_src[s:e],
-                    root_lin_vel_w[s:e],
-                    root_ang_vel_w[s:e],
-                    q_tgt[s:e],
-                    qd_slot[s:e],
-                )
-                bps.append(bp); bqs.append(bq); bRs.append(bR); bvs.append(bv); bws.append(bw)
-            body_pos_w = torch.cat(bps, dim=0)
-            body_quat_w = torch.cat(bqs, dim=0)
-            body_rot_w = torch.cat(bRs, dim=0)
-            body_lin_vel_w = torch.cat(bvs, dim=0)
-            body_ang_vel_w = torch.cat(bws, dim=0)
+        outputs = fk.reference_trajectory(rp_tgt, rq_src, root_lin_vel_w, root_ang_vel_w, q_tgt, qd_slot)
+        body_pos_w, body_quat_w, body_rot_w, body_lin_vel_w, body_ang_vel_w = outputs
     else:
         body_pos_w = torch.zeros(T, 14, 3, device=device)
         body_quat_w = torch.zeros(T, 14, 4, device=device)
@@ -234,29 +217,43 @@ def retarget_clip_to_robot(
     )
 
 
+def _motion_slices(qpos, starts, ends, windows):
+    """Pack local [lo, hi) windows. Keep one successor from the same source clip for forward differences."""
+    parts, lengths = [], []
+    for index, lo, hi in windows:
+        offset, last = int(starts[index]), int(ends[index])
+        first, stop = offset + lo, min(offset + hi, last + 1)
+        if lo < 0 or stop - first < 2:
+            raise ValueError("A motion slice must contain at least two frames from a single clip")
+        parts.append(qpos[first:min(stop + 1, last + 1)])
+        lengths.append(stop - first)
+    boundaries = np.cumsum([0, *map(len, parts)])
+    return np.concatenate(parts), boundaries[:-1], boundaries[1:] - 1, boundaries[:-1] + lengths - 1
+
+
 def load_and_retarget_lafan34(
     target_robot_id: str,
     max_clips: int | None = None,
     device: torch.device | str = "cpu",
     compute_fk: bool = True,
     npz_path: str = G1_LAFAN34_NPZ,
+    *,
+    clip_slices=None,
 ) -> RetargetedClip:
-    """Load Unitree G1 LAFAN34 (50 Hz) and retarget to any robot in the zoo."""
-    d = np.load(npz_path, allow_pickle=True)
-    c_starts = d["clip_starts"].astype(np.int64)
-    c_ends = d["clip_ends"].astype(np.int64) - 1  # inclusive
-    if max_clips is not None and max_clips < len(c_starts):
-        c_starts = c_starts[:max_clips]
-        c_ends = c_ends[:max_clips]
-        end_frame = int(c_ends[-1]) + 1
-    else:
-        end_frame = int(d["qpos"].shape[0])
-
-    qpos = torch.tensor(d["qpos"][:end_frame], dtype=torch.float32, device=device)
+    """Load G1 LAFAN34, optionally packing (clip, first, stop) slices before transferring frames."""
+    with np.load(npz_path, allow_pickle=True) as d:
+        c_starts = d["clip_starts"][:max_clips].astype(np.int64)
+        c_ends = d["clip_ends"][:max_clips].astype(np.int64) - 1
+        if not len(c_ends):
+            raise ValueError("At least one LAFAN clip is required")
+        raw = d["qpos"][:c_ends[-1]+1]
+        if clip_slices is not None:
+            raw, c_starts, c_ends, visible_ends = _motion_slices(raw, c_starts, c_ends, clip_slices)
+        qpos = torch.tensor(raw, dtype=torch.float32, device=device)
     g1_morph = build_zoo_morphology("unitree_g1", device=device)
     q_slot_src = native_to_canonical(qpos[:, 7 : 7 + g1_morph.num_native_joints], g1_morph.native_to_slot)
 
-    return retarget_clip_to_robot(
+    result = retarget_clip_to_robot(
         root_pos_src=qpos[:, 0:3],
         root_quat_src=qpos[:, 3:7],
         q_slot_src=q_slot_src,
@@ -268,6 +265,22 @@ def load_and_retarget_lafan34(
         device=device,
         compute_fk=compute_fk,
     )
+    if clip_slices is not None:
+        result.clip_ends = torch.as_tensor(visible_ends, device=device)
+    return result
+
+
+def _adam_paths(paths, root, excluded, limit, seed):
+    candidates = sorted(glob.glob(os.path.join(root, "*.npz"))) if paths is None else list(paths)
+    if excluded:
+        candidates = [p for p in candidates if os.path.basename(p) not in excluded
+                      and os.path.basename(os.path.realpath(p)) not in excluded]
+    if not candidates:
+        raise ValueError("No Adam training clips remain after evaluation exclusion")
+    if paths is None and 0 < limit < len(candidates):
+        ids = np.random.default_rng(seed).choice(len(candidates), size=limit, replace=False)
+        return [candidates[i] for i in sorted(ids)]
+    return candidates
 
 
 def load_and_retarget_adam_clips(
@@ -281,31 +294,20 @@ def load_and_retarget_adam_clips(
     clips_root: str = ADAM_CLIPS_ROOT,
 ) -> RetargetedClip:
     """Load Adam V2 50 Hz clips (strictly excluding 20 held-out eval clips) and retarget to any zoo robot."""
-    if clip_paths is None:
-        all_files = sorted(glob.glob(os.path.join(clips_root, "*.npz")))
-        if exclude_eval:
-            from ura.train.pretrain_envs import get_excluded_eval_filenames
-            excluded = get_excluded_eval_filenames()
-            all_files = [f for f in all_files if os.path.basename(f) not in excluded]
-        if max_clips > 0 and len(all_files) > max_clips:
-            rng = np.random.default_rng(seed)
-            idx = sorted(rng.choice(len(all_files), size=max_clips, replace=False).tolist())
-            clip_paths = [all_files[i] for i in idx]
-        else:
-            clip_paths = all_files
+    from ura.train.pretrain_envs import get_excluded_eval_filenames
 
+    excluded = get_excluded_eval_filenames() if exclude_eval else set()
+    clip_paths = _adam_paths(clip_paths, clips_root, excluded, max_clips, seed)
     adam_morph = build_zoo_morphology("adam_v2", device=device)
-    adam_name_to_idx = {n: i for i, n in enumerate(adam_morph.native_joint_names)}
-
     rps, rqs, qss = [], [], []
     c_starts, c_ends = [], []
     offset = 0
     for cp in clip_paths:
-        c = np.load(cp, allow_pickle=True)
-        bp = np.asarray(c["base_pos_w"], dtype=np.float32)
-        bq = np.asarray(c["base_quat_w"], dtype=np.float32)
-        jp = np.asarray(c["joint_pos"], dtype=np.float32)
-        jnames = [str(x) for x in c["joint_names"]]
+        with np.load(cp, allow_pickle=True) as c:
+            bp = np.asarray(c["base_pos_w"], dtype=np.float32)
+            bq = np.asarray(c["base_quat_w"], dtype=np.float32)
+            jp = np.asarray(c["joint_pos"], dtype=np.float32)
+            jnames = [str(x) for x in c["joint_names"]]
         # Align clip joint order to adam_v2 native joint order
         perm = [jnames.index(n) for n in adam_morph.native_joint_names]
         jp_aligned = torch.tensor(jp[:, perm], dtype=torch.float32, device=device)
