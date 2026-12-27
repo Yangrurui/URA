@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Render 4 publication-grade split-screen comparison MP4 videos from real verified URA checkpoints.
 
-Strictly read-only with respect to models, code, and datasets; outputs only to
-/root/autodl-tmp/URA-repro-data/videos/.
+Inputs are read-only. Set URA_RENDER_DIR to direct the videos to a separate run.
 """
 from __future__ import annotations
 
 import json
 import math
 import os
+from contextlib import ExitStack, closing
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import subprocess
 import sys
 import time
@@ -23,32 +25,33 @@ import numpy as np
 import torch
 from PIL import Image, ImageDraw, ImageFont
 
-sys.path.insert(0, "/root/URA-repro")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, "/root/PartyMimic/src")
 
 import warp as wp
 
 wp.config.log_level = wp.LOG_WARNING
 
-from scripts.run_step3_unseen_policy import UnseenTargetEnv
-from ura.bench.clips import HARD_DANCE_CLIPS, AGILE_CLIPS, HELD_OUT_CLIPS
-def get_clip_by_id(cid):
-    for c in (*HARD_DANCE_CLIPS, *AGILE_CLIPS, *HELD_OUT_CLIPS):
-        if c.clip_id == cid: return c
-    raise KeyError(cid)
+from scripts.run_step3_unseen_policy import UnseenTargetEnv, trace_unseen
+from ura.bench.evaluation import trace_blackbox
+from ura.bench.clips import SUITES
 from ura.bench.metrics import (
     EpisodeMetrics,
     compute_episode_metrics,
-    rot_z,
-    yaw_angle_from_quat,
+    tracking_errors,
 )
 from ura.bench.mismatch_env import PARTYMIMIC_CKPT_250K, BlackBoxTargetEnv
-from ura.interfaces import NUM_SLOTS, WAVState, mat_to_quat, mv3
-from ura.model import PartyMimicExternalBridge, WAVConfig, WAVTransformer
+from ura.interfaces import canonical_to_native
+from ura.model import PartyMimicExternalBridge, WAVTransformer
 from ura.zoo.registry import get_robot_entry
 
-OUT_DIR = "/root/autodl-tmp/URA-repro-data/videos"
+OUT_DIR = os.getenv("URA_RENDER_DIR", "/root/autodl-tmp/URA-repro-data/videos")
 FFMPEG_BIN = imageio_ffmpeg.get_ffmpeg_exe()
+
+
+def get_clip_by_id(cid):
+    return {clip.clip_id: clip for clip in SUITES["all_20"]}[cid]
+
 
 # 14 canonical body skeleton edges:
 # 0:pelvis, 1:torso, 2:L_sh, 3:R_sh, 4:L_el, 5:R_el, 6:L_wr, 7:R_wr,
@@ -104,47 +107,40 @@ def _compute_aligned_and_running_metrics(
     alive: torch.Tensor,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, float]:
     """Compute frame-0 aligned reference positions and smooth cumulative per-step metrics."""
-    T = r_bp.shape[0]
-    r_yaw = yaw_angle_from_quat(r_quat)
-    ref_yaw = yaw_angle_from_quat(ref_quat)
-    dyaw0 = r_yaw[0] - ref_yaw[0]
-    R_align = rot_z(dyaw0)
+    aligned, global_err, local_err, yaw, _ = tracking_errors(r_bp, ref_bp, r_quat, ref_quat)
+    global_cm = (global_err.mean(-1) * 100).numpy()
+    local_cm = (local_err[:, 1:].mean(-1) * 100).numpy()
+    active = alive.numpy()
+    counts = active.cumsum().clip(min=1)
 
-    ref_p0_xy = torch.tensor([ref_bp[0, 0, 0].item(), ref_bp[0, 0, 1].item(), 0.0], dtype=r_bp.dtype)
-    r_p0_xy = torch.tensor([r_bp[0, 0, 0].item(), r_bp[0, 0, 1].item(), 0.0], dtype=r_bp.dtype)
-    ref_bp_aligned = r_p0_xy[None, None, :] + mv3(R_align[None, None, :, :], ref_bp - ref_p0_xy[None, None, :])
+    def running(values):
+        return np.where(active, values, 0).cumsum(dtype=np.float64) / counts
 
-    global_err_tb = torch.linalg.norm(r_bp - ref_bp_aligned, dim=-1)  # (T, 14)
-    inst_g_cm = (global_err_tb.mean(dim=-1) * 100.0).numpy()
+    return aligned.double().numpy(), running(local_cm), running(global_cm), global_cm, float(yaw[0])
 
-    R_r_inv = rot_z(-r_yaw)
-    R_ref_inv = rot_z(-ref_yaw)
-    r_local = mv3(R_r_inv.unsqueeze(1), r_bp - r_bp[:, 0:1, :])
-    ref_local = mv3(R_ref_inv.unsqueeze(1), ref_bp - ref_bp[:, 0:1, :])
-    local_err_tb = torch.linalg.norm(r_local - ref_local, dim=-1)
-    inst_l_cm = (local_err_tb[:, 1:].mean(dim=-1) * 100.0).numpy()
 
-    alive_np = alive.numpy().astype(bool)
-    cum_l = np.zeros(T, dtype=np.float64)
-    cum_g = np.zeros(T, dtype=np.float64)
-    sum_l = 0.0
-    sum_g = 0.0
-    cnt = 0
-    for t in range(T):
-        if alive_np[t]:
-            sum_l += float(inst_l_cm[t])
-            sum_g += float(inst_g_cm[t])
-            cnt += 1
-        denom = max(cnt, 1)
-        cum_l[t] = sum_l / denom
-        cum_g[t] = sum_g / denom
-
-    return (
-        ref_bp_aligned.numpy().astype(np.float64),
-        cum_l,
-        cum_g,
-        inst_g_cm,
-        float(r_yaw[0].item()),
+def _video_trace(env, trace, lane, suite, label, color, ref_quat):
+    """Use the scored trajectory. Freeze a fallen robot while reference time advances."""
+    length = trace.lengths[lane] - 1
+    ref, morph = env.reference, env.morph
+    position, rotation, joints, frame, mask = (torch.stack(c)[:, lane] for c in zip(*trace.snapshots))
+    steps = int(mask.sum())
+    ticks = torch.arange(length, device=env.device)
+    indices = ticks.clamp_max(steps-1)
+    pos, quat, q = position[indices], rotation[indices], joints[indices]
+    qpos = torch.cat((pos, quat, canonical_to_native(q, morph.native_to_slot)), -1)
+    frames = frame[0] + ticks
+    bp, _, _ = env.fk(pos, quat, q)
+    columns = bp, ref.positions[frames], quat, ref_quat[frames], q, ref.joints[frames], ticks < steps
+    data = tuple(x.cpu() for x in columns)
+    fell = bool(trace.fell[lane])
+    metrics = compute_episode_metrics(trace.names[lane], suite, *data, fell, morph.length_scale,
+                                      morph.slot_mask.cpu(), length)
+    aligned, local, global_err, instant, yaw = _compute_aligned_and_running_metrics(*data[:4], data[-1])
+    return RolloutTrace(
+        label=label, accent_rgb=color, qpos=qpos.cpu().double().numpy(), r_bp=data[0].double().numpy(),
+        ref_bp_aligned=aligned, alive=data[-1].numpy(), cum_mpjpe_cm=local, cum_g_mpjpe_cm=global_err,
+        inst_g_err_cm=instant, init_yaw_rad=yaw, fell=fell, fall_step=steps if fell else None, metrics=metrics,
     )
 
 
@@ -179,140 +175,13 @@ def rollout_adam_v2(
     policy = bridge.pi
     policy.eval()
 
-    Hh = 10
-    clip_ids = torch.zeros(1, dtype=torch.long, device=device)
-    out = env.reset(clip_indices=clip_ids)
-    obs_hist = out.pm_obs.unsqueeze(1).repeat(1, Hh, 1)
-
-    full_steps = env.get_reference_clip_length(0) - 1
-    qpos_list = []
-    r_bp_list, ref_bp_list = [], []
-    r_qr_list, ref_qr_list = [], []
-    r_q_list, ref_q_list = [], []
-    alive_list = []
-
-    done_prev = False
-    fell_flag = False
-    fall_step: Optional[int] = None
-
-    for t in range(full_steps):
-        alive_now = not done_prev
-        r_bp, ref_bp, r_qr, ref_qr, r_q, ref_q = env.eval_mocap_pose()
-        S = env._sim_env.state()
-        p_w, R_w, _, _, q_nat, _ = S
-        quat_w = mat_to_quat(R_w)
-        qp = torch.cat((p_w[0], quat_w[0], q_nat[0]), dim=-1).cpu().numpy()
-
-        qpos_list.append(qp)
-        r_bp_list.append(r_bp[0].cpu())
-        ref_bp_list.append(ref_bp[0].cpu())
-        r_qr_list.append(r_qr[0].cpu())
-        ref_qr_list.append(ref_qr[0].cpu())
-        r_q_list.append(r_q[0].cpu())
-        ref_q_list.append(ref_q[0].cpu())
-        alive_list.append(alive_now)
-
-        if alive_now:
-            a_pm = policy(obs_hist, out.pm_goal)
-            out = env.step(a_pm, action_space="pm_raw")
-            obs_hist = torch.cat((obs_hist[:, 1:], out.pm_obs.unsqueeze(1)), dim=1)
-            if bool(out.done[0].item()):
-                done_prev = True
-                if bool(out.fell[0].item()):
-                    fell_flag = True
-                    fall_step = t + 1
-                    # Capture one post-step fallen pose if available
-        else:
-            # Pad with last fallen robot pose and advancing ref frame so alignment array has full_steps
-            pass
-
-    # If terminated early, pad remaining frames with last robot state & exact future ref poses
-    if len(qpos_list) < full_steps:
-        last_qp = qpos_list[-1]
-        last_rbp = r_bp_list[-1]
-        last_rqr = r_qr_list[-1]
-        last_rq = r_q_list[-1]
-        for t in range(len(qpos_list), full_steps):
-            qpos_list.append(last_qp.copy())
-            r_bp_list.append(last_rbp.clone())
-            r_qr_list.append(last_rqr.clone())
-            r_q_list.append(last_rq.clone())
-            alive_list.append(False)
-            # Get ref frame t
-            f_t = torch.tensor([min(t, env._motion.num_frames - 1)], dtype=torch.long, device=device)
-            ref_info = env.get_reference_frames(f_t)
-            ref_bp_list.append(ref_info["body_pos_w"][0].cpu())
-            ref_qr_list.append(ref_info["root_quat"][0].cpu())
-            ref_q_list.append(ref_info["q_slot"][0].cpu())
-
-    # If we kept stepping in loop after done_prev, also replace ref_bp for post-fall frames with advancing clip ref
-    if fall_step is not None:
-        last_valid = max(0, fall_step - 1)
-        for t in range(fall_step, full_steps):
-            qpos_list[t] = qpos_list[last_valid].copy()
-            r_bp_list[t] = r_bp_list[last_valid].clone()
-            r_qr_list[t] = r_qr_list[last_valid].clone()
-            r_q_list[t] = r_q_list[last_valid].clone()
-            f_t = torch.tensor([min(t, env._motion.num_frames - 1)], dtype=torch.long, device=device)
-            ref_info = env.get_reference_frames(f_t)
-            ref_bp_list[t] = ref_info["body_pos_w"][0].cpu()
-            ref_qr_list[t] = ref_info["root_quat"][0].cpu()
-            ref_q_list[t] = ref_info["q_slot"][0].cpu()
-
-    r_bp_all = torch.stack(r_bp_list, dim=0)
-    ref_bp_all = torch.stack(ref_bp_list, dim=0)
-    r_qr_all = torch.stack(r_qr_list, dim=0)
-    ref_qr_all = torch.stack(ref_qr_list, dim=0)
-    r_q_all = torch.stack(r_q_list, dim=0)
-    ref_q_all = torch.stack(ref_q_list, dim=0)
-    alive_all = torch.tensor(alive_list, dtype=torch.bool)
-
-    metrics = compute_episode_metrics(
-        clip_id=clip_id,
-        suite=profile_name,
-        robot_body_pos=r_bp_all,
-        ref_body_pos=ref_bp_all,
-        robot_root_quat=r_qr_all,
-        ref_root_quat=ref_qr_all,
-        robot_q=r_q_all,
-        ref_q=ref_q_all,
-        alive_mask=alive_all,
-        fell=fell_flag,
-        length_scale=env.morph.length_scale,
-        slot_mask=env.morph.slot_mask.cpu(),
-        clip_total_steps=full_steps,
-    )
-    ref_aligned, cum_l, cum_g, inst_g, init_yaw = _compute_aligned_and_running_metrics(
-        r_bp_all, ref_bp_all, r_qr_all, ref_qr_all, alive_all
-    )
-    del env, bridge
-    torch.cuda.empty_cache()
-
-    return RolloutTrace(
-        label=label,
-        accent_rgb=accent_rgb,
-        qpos=np.asarray(qpos_list, dtype=np.float64),
-        r_bp=r_bp_all.numpy().astype(np.float64),
-        ref_bp_aligned=ref_aligned,
-        alive=alive_all.numpy(),
-        cum_mpjpe_cm=cum_l,
-        cum_g_mpjpe_cm=cum_g,
-        inst_g_err_cm=inst_g,
-        init_yaw_rad=init_yaw,
-        fell=fell_flag,
-        fall_step=fall_step,
-        metrics=metrics,
-    )
+    trace = trace_blackbox(env, lambda h, out: policy(h, out.pm_goal), "pm_raw")
+    return _video_trace(env, trace, 0, profile_name, label, accent_rgb, env.reference.quaternions[:, 0])
 
 
 def _load_wav(ckpt_path: str, device: str) -> WAVTransformer:
     ck = torch.load(ckpt_path, map_location=device, weights_only=False)
-    cfg_d = ck["wav_cfg"]
-    cfg = WAVConfig(**cfg_d) if isinstance(cfg_d, dict) else cfg_d
-    wav = WAVTransformer(cfg).to(device)
-    wav.load_state_dict(ck["state_dict"])
-    wav.eval()
-    return wav
+    return WAVTransformer.from_checkpoint(ck, device).eval()
 
 
 @torch.no_grad()
@@ -324,141 +193,10 @@ def rollout_unseen_robot(
     accent_rgb: Tuple[int, int, int],
     use_bf16: bool = True,
 ) -> RolloutTrace:
-    device = env.device
-    morph = env.morph
-    slot_mask = morph.slot_mask.to(device)
-    N = env.num_clips
-    ci = env.clip_names.index(clip_name)
-
-    wav = _load_wav(wav_ckpt, device)
-    env_ids = torch.arange(N, device=device)
-    clip_ids = torch.arange(N, device=device)
-    env.reset_to_clips(env_ids, clip_ids, start_offsets=None)
-
-    T_c = int(env.clip_len[ci].item()) - 1
-    c_start = int(env.clip_start[ci].item())
-
-    st = env.get_wav_state()
-    obs_h10 = st.proprio_obs()[:N].unsqueeze(1).repeat(1, 10, 1)
-    act_h10 = torch.zeros(N, 10, NUM_SLOTS, device=device)
-    kappa_b = morph.kappa.to(device).unsqueeze(0).expand(N, -1)
-
-    qpos_list = []
-    r_bp_list, ref_bp_list = [], []
-    r_qr_list, ref_qr_list = [], []
-    r_q_list, ref_q_list = [], []
-    alive_list = []
-
-    still_alive = torch.ones(N, dtype=torch.bool, device=device)
-    fell_ci = False
-    fall_step: Optional[int] = None
-    last_valid_qp: Optional[np.ndarray] = None
-    last_valid_rbp: Optional[torch.Tensor] = None
-    last_valid_rqr: Optional[torch.Tensor] = None
-    last_valid_rq: Optional[torch.Tensor] = None
-
-    for t in range(T_c):
-        st = env.get_wav_state()
-        st_n = WAVState(
-            q=st.q[:N],
-            qd=st.qd[:N],
-            root_pos=st.root_pos[:N],
-            root_quat=st.root_quat[:N],
-            root_lin_vel=st.root_lin_vel[:N],
-            root_ang_vel=st.root_ang_vel[:N],
-        )
-        bp, _, _, _, _ = env.fk.forward_state_with_vel(st_n)
-        f_cur = env.f[:N]
-        f_ref_ci = min(c_start + t, env.ref_body_p.shape[0] - 1)
-
-        if bool(still_alive[ci].item()):
-            d = env.robot.data
-            qp = torch.cat((d.root_link_pos_w[ci], d.root_link_quat_w[ci], d.joint_pos[ci]), dim=-1).cpu().numpy()
-            last_valid_qp = qp.copy()
-            last_valid_rbp = bp[ci].cpu().clone()
-            last_valid_rqr = st_n.root_quat[ci].cpu().clone()
-            last_valid_rq = st_n.q[ci].cpu().clone()
-
-            qpos_list.append(qp)
-            r_bp_list.append(bp[ci].cpu())
-            r_qr_list.append(st_n.root_quat[ci].cpu())
-            r_q_list.append(st_n.q[ci].cpu())
-            alive_list.append(True)
-        else:
-            qpos_list.append(last_valid_qp.copy())
-            r_bp_list.append(last_valid_rbp.clone())
-            r_qr_list.append(last_valid_rqr.clone())
-            r_q_list.append(last_valid_rq.clone())
-            alive_list.append(False)
-
-        ref_bp_list.append(env.ref_body_p[f_ref_ci].cpu())
-        ref_qr_list.append(env.ref_root_quat[f_ref_ci].cpu())
-        ref_q_list.append(env._ref_q_slot[f_ref_ci].cpu())
-
-        if bool(still_alive.any().item()):
-            ref_w = env.get_ref_window(f_cur, st_n, deterministic=True)
-            h_rec = torch.cat((obs_h10, act_h10), dim=-1)
-            with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
-                a_n = wav.forward_actor(kappa_b, h_rec, ref_w).float()
-
-            a_full = torch.zeros(env.num_envs, NUM_SLOTS, device=device)
-            a_full[:N] = a_n * slot_mask.unsqueeze(0)
-            out = env.step_canonical(a_full)
-            st_next = out["state"]
-            obs_h10 = torch.cat((obs_h10[:, 1:], st_next.proprio_obs()[:N].unsqueeze(1)), dim=1)
-            act_h10 = torch.cat((act_h10[:, 1:], (a_n * slot_mask.unsqueeze(0)).unsqueeze(1)), dim=1)
-
-            if bool(out["term"][ci].item()) and bool(still_alive[ci].item()):
-                fell_ci = True
-                fall_step = t + 1
-            for k in range(N):
-                if out["term"][k]:
-                    still_alive[k] = False
-
-    r_bp_all = torch.stack(r_bp_list, dim=0)
-    ref_bp_all = torch.stack(ref_bp_list, dim=0)
-    r_qr_all = torch.stack(r_qr_list, dim=0)
-    ref_qr_all = torch.stack(ref_qr_list, dim=0)
-    r_q_all = torch.stack(r_q_list, dim=0)
-    ref_q_all = torch.stack(ref_q_list, dim=0)
-    alive_all = torch.tensor(alive_list, dtype=torch.bool)
-
-    metrics = compute_episode_metrics(
-        clip_id=clip_name,
-        suite=morph.name,
-        robot_body_pos=r_bp_all,
-        ref_body_pos=ref_bp_all,
-        robot_root_quat=r_qr_all,
-        ref_root_quat=ref_qr_all,
-        robot_q=r_q_all,
-        ref_q=ref_q_all,
-        alive_mask=alive_all,
-        fell=fell_ci,
-        length_scale=morph.length_scale,
-        slot_mask=slot_mask.cpu(),
-        clip_total_steps=T_c,
-    )
-    ref_aligned, cum_l, cum_g, inst_g, init_yaw = _compute_aligned_and_running_metrics(
-        r_bp_all, ref_bp_all, r_qr_all, ref_qr_all, alive_all
-    )
-    del wav
-    torch.cuda.empty_cache()
-
-    return RolloutTrace(
-        label=label,
-        accent_rgb=accent_rgb,
-        qpos=np.asarray(qpos_list, dtype=np.float64),
-        r_bp=r_bp_all.numpy().astype(np.float64),
-        ref_bp_aligned=ref_aligned,
-        alive=alive_all.numpy(),
-        cum_mpjpe_cm=cum_l,
-        cum_g_mpjpe_cm=cum_g,
-        inst_g_err_cm=inst_g,
-        init_yaw_rad=init_yaw,
-        fell=fell_ci,
-        fall_step=fall_step,
-        metrics=metrics,
-    )
+    wav = _load_wav(wav_ckpt, env.device)
+    trace = trace_unseen(wav, env, use_bf16)
+    lane = env.clip_names.index(clip_name)
+    return _video_trace(env, trace, lane, env.morph.name, label, accent_rgb, env.ref_root_quat)
 
 
 def build_studio_model(xml_path: str) -> mujoco.MjModel:
@@ -569,6 +307,34 @@ def _add_ref_skeleton_to_scene(scene: mujoco.MjvScene, ref_pts: np.ndarray) -> N
         scene.ngeom += 1
 
 
+def _encode_mp4(destination, width, height, fps, frames):
+    """A failed frame or encoder must never replace a complete video."""
+    path = Path(destination)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    def write_frames(stream):
+        count = 0
+        for count, frame in enumerate(frames, 1):
+            if len(frame) != width * height * 3:
+                raise ValueError(f"Invalid RGB frame {count}")
+            stream.write(frame)
+        if not count:
+            raise ValueError("No video frames")
+
+    with TemporaryDirectory(dir=path.parent) as work:
+        staged = Path(work) / "output.mp4"
+        cmd = [
+            FFMPEG_BIN, "-v", "error", "-f", "rawvideo", "-s", f"{width}x{height}", "-pix_fmt", "rgb24",
+            "-r", str(fps), "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+            "-crf", "24", "-preset", "medium", str(staged),
+        ]
+        log = Path(work) / "encoder.log"
+        with log.open("wb") as errors, subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=errors) as proc:
+            write_frames(proc.stdin)
+        if proc.returncode:
+            raise RuntimeError(f"ffmpeg exited with {proc.returncode} for {path}\n{log.read_text(errors='replace')[-1000:]}")
+        staged.replace(path)
+
+
 def render_split_video(
     xml_path: str,
     traces: List[RolloutTrace],
@@ -598,7 +364,6 @@ def render_split_video(
 
     mj_model = build_studio_model(xml_path)
     mj_data = mujoco.MjData(mj_model)
-    renderer = mujoco.Renderer(mj_model, height=pane_h, width=pane_w)
 
     # Smooth camera state per pane
     cam_lookat = []
@@ -620,31 +385,11 @@ def render_split_video(
     f_status = _load_font(bold=True, mono=True, size=13 if n_panes == 2 else 11)
     f_fall = _load_font(bold=True, mono=False, size=20 if n_panes == 2 else 16)
 
-    os.makedirs(os.path.dirname(out_mp4), exist_ok=True)
-    cmd = [
-        FFMPEG_BIN,
-        "-y",
-        "-f", "rawvideo",
-        "-vcodec", "rawvideo",
-        "-s", f"{total_w}x{total_h}",
-        "-pix_fmt", "rgb24",
-        "-r", str(fps),
-        "-i", "-",
-        "-c:v", "libx264",
-        "-pix_fmt", "yuv420p",
-        "-movflags", "+faststart",
-        "-crf", "24",
-        "-preset", "medium",
-        out_mp4,
-    ]
-    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-
     cam = mujoco.MjvCamera()
     cam.type = mujoco.mjtCamera.mjCAMERA_FREE
     cam.elevation = elevation_deg
 
-    t_render0 = time.perf_counter()
-    for step_idx in frame_indices:
+    def draw_frame(step_idx):
         canvas = Image.new("RGB", (total_w, total_h), (17, 22, 31))
         draw = ImageDraw.Draw(canvas)
 
@@ -776,15 +521,11 @@ def render_split_video(
             bar_col = (239, 68, 68) if is_fallen_now else tr.accent_rgb
             draw.rounded_rectangle([bar_x0, bar_y0, bar_x0 + fill_w, bar_y1], radius=3, fill=bar_col)
 
-        proc.stdin.write(np.asarray(canvas, dtype=np.uint8).tobytes())
+        return canvas.tobytes()
 
-    proc.stdin.close()
-    stderr_out = proc.stderr.read().decode("utf-8", errors="ignore")
-    ret = proc.wait()
-    renderer.close()
-
-    if ret != 0:
-        raise RuntimeError(f"ffmpeg failed (rc={ret}) for {out_mp4}:\n{stderr_out[-1000:]}")
+    t_render0 = time.perf_counter()
+    with closing(mujoco.Renderer(mj_model, height=pane_h, width=pane_w)) as renderer:
+        _encode_mp4(out_mp4, total_w, total_h, fps, map(draw_frame, frame_indices))
 
     size_bytes = os.path.getsize(out_mp4)
     wall_s = time.perf_counter() - t_render0
@@ -818,172 +559,79 @@ def render_split_video(
     }
 
 
+DATA = Path("/root/autodl-tmp/URA-repro-data")
+SCALE = DATA / "phase5_1a_scale30k"
+ADAPTED = (34, 197, 94)
+BASELINE = (239, 68, 68)
+ZERO = (56, 189, 248)
+ADAM_VIDEOS = {
+    "1": ("01_dance1_worn_before_vs_after.mp4", "dance1_subj2_peak20s", "suite_a_worn",
+          "dance1_spec_6000", "Hardware wear", 2.80, 0.84, (245, 158, 11)),
+    "2": ("02_zhiyuan_aged_before_vs_after.mp4", "nas_zhiyuan_003", "suite_b_aged",
+          "zhiyuan_aged_spec_6000", "Six-factor aging", 2.70, 0.78, BASELINE),
+}
+UNSEEN_VIDEOS = {
+    "3": ("03_unseen_fourier_n1_zeroshot_vs_adapted.mp4", "fourier_n1", "n1_walk1_s1_10s", 2.65, .72,
+          "1-Body WAV@1.2k", DATA / "pretrain/wav_single/ckpt_best.pt", 30000),
+    "4": ("04_unseen_pal_talos_94kg_6k_vs_30k.mp4", "pal_talos", "n1_walk2_s1_10s", 3.05, .92,
+          "66-Body@6k Zero-Shot", DATA / "phase4/step2_cross66_long/ckpt_6000.pt", 24000),
+}
+
+
+def _export(filename, xml, traces, title, distance, height):
+    # Display the measured trial, including failed trials, instead of hard-coded paper statistics.
+    subtitle = "   |   ".join(
+        f"{tr.metrics.completion:.1%} complete, MPJPE {tr.metrics.mpjpe_cm:.2f} cm, G-MPJPE {tr.metrics.g_mpjpe_cm:.2f} cm"
+        for tr in traces
+    )
+    layout = (640, 446, 44, 50) if len(traces) == 2 else (480, 410, 42, 48)
+    return render_split_video(str(xml), traces, os.path.join(OUT_DIR, filename), title, subtitle,
+                              *layout, base_distance=distance, lookat_z=height)
+
+
+def _unseen_panels(robot, clip, label, path, upd):
+    jobs = [
+        (path, label, BASELINE),
+        (SCALE / "run_20k_to_30k/ckpt_30000.pt", "66-Body@30k Zero-Shot", ZERO),
+        (SCALE / f"eval_30k/{robot}_{upd}_full/adapted_wav.pt", f"66-Body@{upd//1000}k 10m Adapted", ADAPTED),
+    ]
+    traces = []
+    with ExitStack() as stack:
+        shared = None
+        if robot == "fourier_n1":
+            shared = stack.enter_context(closing(UnseenTargetEnv(robot, 5, seed=42, packed=True)))
+        for ckpt, name, color in jobs:
+            with ExitStack() as trial:
+                env = shared or trial.enter_context(closing(UnseenTargetEnv(robot, 5, seed=42, packed=True)))
+                traces.append(rollout_unseen_robot(env, clip, str(ckpt), name, color))
+    if robot == "pal_talos" and traces[1].fell:
+        del traces[1]  # Preserve the existing two-panel fallback.
+    return traces
+
+
 def main() -> None:
     os.makedirs(OUT_DIR, exist_ok=True)
-    device = "cuda:0"
     only = set(os.environ.get("RENDER_ONLY", "1,2,3,4").split(","))
-    meta_path = os.path.join(OUT_DIR, "render_manifest.json")
-    summary = json.load(open(meta_path)) if os.path.exists(meta_path) else {}
-
-    if "1" in only:
-        print("\n=== [1/4] Video 1: Adam V2 suite_a_worn (dance1_subj2_peak20s) ===", flush=True)
-        v1_zs = rollout_adam_v2(
-            clip_id="dance1_subj2_peak20s",
-            profile_name="suite_a_worn",
-            adapted_ckpt=None,
-            label="BEFORE: Zero-Shot 250k Adam V2",
-            accent_rgb=(245, 158, 11),
-            device=device,
-        )
-        v1_ad = rollout_adam_v2(
-            clip_id="dance1_subj2_peak20s",
-            profile_name="suite_a_worn",
-            adapted_ckpt="/root/autodl-tmp/URA-repro-data/phase4/step2_evals/dance1_spec_6000/adapted_policy.pt",
-            label="AFTER: URA 4-min Adapted (-77.5% Drift)",
-            accent_rgb=(34, 197, 94),
-            device=device,
-        )
-        summary["01_dance1_worn_before_vs_after.mp4"] = render_split_video(
-            xml_path="/root/PartyMimic/assets/adam_v2/adam2_0731.xml",
-            traces=[v1_zs, v1_ad],
-            out_mp4=os.path.join(OUT_DIR, "01_dance1_worn_before_vs_after.mp4"),
-            title="Adam V2 (25-DoF) | Hardware Wear (suite_a_worn: 3x Kd, 2.5x Friction) | Hard Dance (20s)",
-            subtitle="dance1_subj2_peak20s — Zero-Shot 250k drifts 143.3cm vs URA 4-min Adapted locks onto targets (32.1cm, -77.6%)",
-            pane_w=640, pane_h=446, header_h=44, footer_h=50,
-            base_distance=2.80, lookat_z=0.84, stride=2, fps=25,
-        )
-
-    if "2" in only:
-        print("\n=== [2/4] Video 2: Adam V2 suite_b_aged (nas_zhiyuan_003) ===", flush=True)
-        v2_zs = rollout_adam_v2(
-            clip_id="nas_zhiyuan_003",
-            profile_name="suite_b_aged",
-            adapted_ckpt=None,
-            label="BEFORE: Zero-Shot 250k Adam V2",
-            accent_rgb=(239, 68, 68),
-            device=device,
-        )
-        v2_ad = rollout_adam_v2(
-            clip_id="nas_zhiyuan_003",
-            profile_name="suite_b_aged",
-            adapted_ckpt="/root/autodl-tmp/URA-repro-data/phase4/step2_evals/zhiyuan_aged_spec_6000/adapted_policy.pt",
-            label="AFTER: URA 4-min Adapted (100% Succ)",
-            accent_rgb=(34, 197, 94),
-            device=device,
-        )
-        summary["02_zhiyuan_aged_before_vs_after.mp4"] = render_split_video(
-            xml_path="/root/PartyMimic/assets/adam_v2/adam2_0731.xml",
-            traces=[v2_zs, v2_ad],
-            out_mp4=os.path.join(OUT_DIR, "02_zhiyuan_aged_before_vs_after.mp4"),
-            title="Adam V2 (25-DoF) | Extreme 6-Factor Aging (suite_b_aged: 0.72x Torque, 20ms Lag, +6kg) | Deep-Squat Dance",
-            subtitle="nas_zhiyuan_003 (10.3s) — Zero-Shot collapses at 1.3s (12.6%) vs URA 4-min Adapted completes 100% (MPJPE 4.1cm)",
-            pane_w=640, pane_h=446, header_h=44, footer_h=50,
-            base_distance=2.70, lookat_z=0.78, stride=2, fps=25,
-        )
-
-    if "3" in only:
-        print("\n=== [3/4] Video 3: Unseen Fourier N1 (n1_walk1_s1_10s) ===", flush=True)
-        n1_env = UnseenTargetEnv("fourier_n1", num_envs=5, device=device, seed=42)
-        v3_single = rollout_unseen_robot(
-            env=n1_env,
-            clip_name="n1_walk1_s1_10s",
-            wav_ckpt="/root/autodl-tmp/URA-repro-data/pretrain/wav_single/ckpt_best.pt",
-            label="1-Body WAV@1.2k (Fail)",
-            accent_rgb=(239, 68, 68),
-        )
-        v3_zs = rollout_unseen_robot(
-            env=n1_env,
-            clip_name="n1_walk1_s1_10s",
-            wav_ckpt="/root/autodl-tmp/URA-repro-data/phase5_1a_scale30k/run_20k_to_30k/ckpt_30000.pt",
-            label="66-Body@30k Zero-Shot",
-            accent_rgb=(56, 189, 248),
-        )
-        v3_ad = rollout_unseen_robot(
-            env=n1_env,
-            clip_name="n1_walk1_s1_10s",
-            wav_ckpt="/root/autodl-tmp/URA-repro-data/phase5_1a_scale30k/eval_30k/fourier_n1_30000_full/adapted_wav.pt",
-            label="66-Body@30k 10m Adapted",
-            accent_rgb=(34, 197, 94),
-        )
-        del n1_env
-        torch.cuda.empty_cache()
-        for tr in (v3_single, v3_zs, v3_ad):
-            print(f"  {tr.label}: alive={tr.metrics.alive_steps}/{tr.metrics.total_steps} fell={tr.metrics.fell} MPJPE={tr.metrics.mpjpe_cm:.2f}cm G={tr.metrics.g_mpjpe_cm:.2f}cm", flush=True)
-
-        summary["03_unseen_fourier_n1_zeroshot_vs_adapted.mp4"] = render_split_video(
-            xml_path=get_robot_entry("fourier_n1").mjcf_path,
-            traces=[v3_single, v3_zs, v3_ad],
-            out_mp4=os.path.join(OUT_DIR, "03_unseen_fourier_n1_zeroshot_vs_adapted.mp4"),
-            title="Strictly Unseen Commercial Humanoid: Fourier N1 (23-DoF, 39.7 kg) | Held-Out Locomotion (n1_walk1_s1_10s)",
-            subtitle="1-Body WAV falls @ 1.9s  ->  66-Body@30k Zero-Shot walks 100%  ->  10-min Adapted sharpens MPJPE by -39%",
-            pane_w=480, pane_h=410, header_h=42, footer_h=48,
-            base_distance=2.65, lookat_z=0.72, stride=2, fps=25,
-        )
-
-    if "4" in only:
-        print("\n=== [4/4] Video 4: Unseen PAL TALOS 94kg (n1_walk2_s1_10s) ===", flush=True)
-        # Use fresh UnseenTargetEnv per rollout for 100% deterministic match to official evals
-        talos_env1 = UnseenTargetEnv("pal_talos", num_envs=5, device=device, seed=42)
-        v4_6k = rollout_unseen_robot(
-            env=talos_env1,
-            clip_name="n1_walk2_s1_10s",
-            wav_ckpt="/root/autodl-tmp/URA-repro-data/phase4/step2_cross66_long/ckpt_6000.pt",
-            label="66-Body@6k Zero-Shot (Fail)",
-            accent_rgb=(239, 68, 68),
-        )
-        del talos_env1
-        torch.cuda.empty_cache()
-
-        talos_env2 = UnseenTargetEnv("pal_talos", num_envs=5, device=device, seed=42)
-        v4_30k_zs = rollout_unseen_robot(
-            env=talos_env2,
-            clip_name="n1_walk2_s1_10s",
-            wav_ckpt="/root/autodl-tmp/URA-repro-data/phase5_1a_scale30k/run_20k_to_30k/ckpt_30000.pt",
-            label="66-Body@30k Zero-Shot",
-            accent_rgb=(56, 189, 248),
-        )
-        del talos_env2
-        torch.cuda.empty_cache()
-
-        talos_env3 = UnseenTargetEnv("pal_talos", num_envs=5, device=device, seed=42)
-        v4_ad = rollout_unseen_robot(
-            env=talos_env3,
-            clip_name="n1_walk2_s1_10s",
-            wav_ckpt="/root/autodl-tmp/URA-repro-data/phase5_1a_scale30k/eval_30k/pal_talos_24000_full/adapted_wav.pt",
-            label="66-Body@24k 10m Adapted",
-            accent_rgb=(34, 197, 94),
-        )
-        del talos_env3
-        torch.cuda.empty_cache()
-
-        for tr in (v4_6k, v4_30k_zs, v4_ad):
-            print(f"  {tr.label}: alive={tr.metrics.alive_steps}/{tr.metrics.total_steps} fell={tr.metrics.fell} MPJPE={tr.metrics.mpjpe_cm:.2f}cm G={tr.metrics.g_mpjpe_cm:.2f}cm", flush=True)
-
-        # If 30k ZS completed 100%, render 3-panel (6k ZS Fail | 30k ZS 100% | 24k Adapted 100%); else 2-panel (6k ZS Fail | 24k Adapted 100%)
-        if not v4_30k_zs.fell:
-            summary["04_unseen_pal_talos_94kg_6k_vs_30k.mp4"] = render_split_video(
-                xml_path=get_robot_entry("pal_talos").mjcf_path,
-                traces=[v4_6k, v4_30k_zs, v4_ad],
-                out_mp4=os.path.join(OUT_DIR, "04_unseen_pal_talos_94kg_6k_vs_30k.mp4"),
-                title="Strictly Unseen 94 kg Heavy Humanoid: PAL TALOS (30-DoF) | Scaling 6k -> 30k (n1_walk2_s1_10s)",
-                subtitle=f"6k Zero-Shot falls @ {v4_6k.fall_step*0.02:.2f}s  ->  30k Zero-Shot walks 100% ({v4_30k_zs.metrics.mpjpe_cm:.1f}cm)  ->  Adapted tightens to {v4_ad.metrics.mpjpe_cm:.1f}cm",
-                pane_w=480, pane_h=410, header_h=42, footer_h=48,
-                base_distance=3.05, lookat_z=0.92, stride=2, fps=25,
-            )
-        else:
-            summary["04_unseen_pal_talos_94kg_6k_vs_30k.mp4"] = render_split_video(
-                xml_path=get_robot_entry("pal_talos").mjcf_path,
-                traces=[v4_6k, v4_ad],
-                out_mp4=os.path.join(OUT_DIR, "04_unseen_pal_talos_94kg_6k_vs_30k.mp4"),
-                title="Strictly Unseen 94 kg Heavy Humanoid: PAL TALOS (30-DoF) | Scaling 6k vs 24k-30k Run (n1_walk2_s1_10s)",
-                subtitle=f"6k Zero-Shot falls @ {v4_6k.fall_step*0.02:.2f}s  ->  Scaled 24k 10m Adapted completes 100% (MPJPE {v4_ad.metrics.mpjpe_cm:.1f}cm, G-MPJPE {v4_ad.metrics.g_mpjpe_cm:.1f}cm)",
-                pane_w=640, pane_h=446, header_h=44, footer_h=50,
-                base_distance=3.05, lookat_z=0.92, stride=2, fps=25,
-            )
-
-    with open(meta_path, "w") as f:
-        json.dump(summary, f, indent=2)
-    print(f"\nDONE! Manifest saved to {meta_path}", flush=True)
+    meta_path = Path(OUT_DIR) / "render_manifest.json"
+    summary = json.loads(meta_path.read_text()) if meta_path.exists() else {}
+    for key, (filename, clip, profile, run, title, distance, height, color) in ADAM_VIDEOS.items():
+        if key not in only:
+            continue
+        checkpoint = DATA / f"phase4/step2_evals/{run}/adapted_policy.pt"
+        traces = [
+            rollout_adam_v2(clip, profile, None, "BEFORE: Zero-Shot 250k Adam V2", color),
+            rollout_adam_v2(clip, profile, str(checkpoint), "AFTER: URA 4-min Adapted", ADAPTED),
+        ]
+        xml = "/root/PartyMimic/assets/adam_v2/adam2_0731.xml"
+        summary[filename] = _export(filename, xml, traces, f"Adam V2 | {title} | {clip}", distance, height)
+    for key, (filename, robot, clip, distance, height, label, path, upd) in UNSEEN_VIDEOS.items():
+        if key not in only:
+            continue
+        entry = get_robot_entry(robot)
+        traces = _unseen_panels(robot, clip, label, path, upd)
+        title = f"Unseen {entry.model_name} ({entry.mass:.1f} kg) | {clip}"
+        summary[filename] = _export(filename, entry.mjcf_path, traces, title, distance, height)
+    meta_path.write_text(json.dumps(summary, indent=2) + "\n")
 
 
 if __name__ == "__main__":
