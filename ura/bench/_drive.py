@@ -2,7 +2,7 @@
 
 import torch
 import warp as wp
-from mujoco_warp._src import forward
+from mujoco_warp._src import forward, math, types
 
 
 def supported(m, d):
@@ -35,19 +35,26 @@ def _limit(value: float, bounds: wp.vec2):
 def _drive(
     motor: wp.array[int], control_range: wp.array2d[wp.vec2], motor_range: wp.array2d[wp.vec2],
     joint_range: wp.array2d[wp.vec2], damping: wp.array2d[float], dt: wp.array[float],
-    row: wp.array[int], col: wp.array[int], mass: wp.array2d[float], ctrl: wp.array2d[float],
-    qpos: wp.array2d[float], qvel: wp.array2d[float],
+    row: wp.array[int], col: wp.array[int], bodies: wp.array[int], armature: wp.array2d[float],
+    cdof: wp.array2d[wp.spatial_vector], crb: wp.array2d[types.vec10],
+    ctrl: wp.array2d[float], qpos: wp.array2d[float], qvel: wp.array2d[float],
     length: wp.array2d[float], velocity: wp.array2d[float], force: wp.array2d[float],
     moment: wp.array2d[float], rowadr: wp.array2d[int], rownnz: wp.array2d[int], colind: wp.array2d[int],
     actuator: wp.array2d[float], spring: wp.array2d[float], damper: wp.array2d[float],
-    gravity: wp.array2d[float], passive: wp.array2d[float], implicit: wp.array2d[float],
+    gravity: wp.array2d[float], passive: wp.array2d[float], mass: wp.array2d[float], implicit: wp.array2d[float],
 ):
     w, j = wp.tid()
-    # The transmission has no velocity-dependent bias. Only damping changes the diagonal.
-    value = mass[w, j]
+    # Each packed entry has a unique owner. The original row walk clears
+    # the matrix first, but here each entry is completely overwritten.
+    a, b = row[j], col[j]
+    projected = math.inert_vec(crb[w, bodies[a]], cdof[w, a])
+    value = wp.dot(cdof[w, b], projected)
+    if a == b:
+        value += armature[w % armature.shape[0], a]
+    mass[w, j] = value
     ds = w % damping.shape[0]
-    if row[j] == col[j]:
-        value += dt[w % dt.shape[0]] * damping[ds, row[j]]
+    if a == b:
+        value += dt[w % dt.shape[0]] * damping[ds, a]
     implicit[w, j] = value
     if j >= 31:
         return
@@ -86,11 +93,11 @@ class Drive:
         m, d = self.m, self.d
         wp.launch(_drive, dim=(d.nworld, m.nC), inputs=[
             self.motor, m.actuator_ctrlrange, m.actuator_forcerange, m.jnt_actfrcrange, m.dof_damping,
-            m.opt.timestep, m.M_hinit_i, m.M_colind, d.M, d.ctrl, d.qpos, d.qvel,
+            m.opt.timestep, m.M_hinit_i, m.M_colind, m.dof_bodyid, m.dof_armature, d.cdof, d.crb, d.ctrl, d.qpos, d.qvel,
         ], outputs=[
             d.actuator_length, d.actuator_velocity, d.actuator_force,
             d.actuator_moment, d.moment_rowadr, d.moment_rownnz, d.moment_colind,
-            d.qfrc_actuator, d.qfrc_spring, d.qfrc_damper, d.qfrc_gravcomp, d.qfrc_passive, self.matrix,
+            d.qfrc_actuator, d.qfrc_spring, d.qfrc_damper, d.qfrc_gravcomp, d.qfrc_passive, d.M, self.matrix,
         ])
 
     def implicit(self):

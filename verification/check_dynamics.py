@@ -20,7 +20,7 @@ def body_reductions(step):
     randomize(d.xipos, d.ximat, d.xmat, d.xanchor, d.xaxis)
     compare(dict(com=d.subtree_com, cinert=d.cinert, cdof=d.cdof),
             lambda: smooth.com_pos(m, d), step.tree.com_pos)
-    compare(dict(crb=d.crb, mass=d.M), lambda: smooth.crb(m, d), step.tree.crb)
+    compare(dict(crb=d.crb), lambda: smooth.crb(m, d), step.tree.crb)
     randomize(d.cvel, d.cdof_dot, d.qvel, d.cacc, d.cfrc_int)
 
     def reference():
@@ -78,6 +78,7 @@ def actuation(step, scale):
     original = []
 
     def reference():
+        smooth.crb(m, d)
         smooth.transmission(m, d)
         original.extend(decoded())
         forward.fwd_velocity(m, d)
@@ -88,6 +89,7 @@ def actuation(step, scale):
             "qfrc_actuator", "qfrc_spring",
             "qfrc_damper", "qfrc_gravcomp", "qfrc_passive")
     outputs = {key: getattr(d, key) for key in keys}
+    outputs["mass"] = d.M
     outputs["implicit"] = step.drive.matrix
     compare(outputs, reference, step.drive.forces)
     for actual, expected in zip(decoded(), original, strict=True):

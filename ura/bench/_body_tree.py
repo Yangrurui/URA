@@ -96,14 +96,7 @@ class BodyTree:
             outputs=[d.cdof])
 
     def crb(self):
-        import warp as wp
-        from mujoco_warp._src import smooth
-
-        m, d = self.m, self.d
-        self.reduce(d.cinert, d.crb)
-        d.M.zero_()
-        wp.launch(smooth._M, dim=(d.nworld, m.nv), inputs=[
-            m.dof_bodyid, m.dof_parentid, m.dof_armature, m.M_rownnz, m.M_rowadr, d.cdof, d.crb], outputs=[d.M])
+        self.reduce(self.d.cinert, self.d.crb)
 
     def rne(self):
         import warp as wp
