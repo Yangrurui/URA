@@ -12,7 +12,6 @@ from common import (
     AuditRunner,
     CANONICAL_SLOTS,
     EXPECTED_BLOCK_MASK,
-    REPO_ROOT,
     get_device,
     try_import,
 )
@@ -333,61 +332,14 @@ def check_rewards_eq3_and_td_lambda() -> Tuple[str, str, Dict[str, Any]]:
 
 
 def check_pretrain_and_adapt_logic_bugs() -> Tuple[str, str, Dict[str, Any]]:
-    """Targeted regression audit for subtle training/adaptation bugs found during static code review."""
-    issues = []
+    """Execute the production functions, including both anchored window and reward paths."""
+    from regression_cases import check_actor_iterations, check_eval_lengths, check_reference, check_rotation
 
-    # Bug check 1: pretrain_wav.py ring buffer vs resample_nominal_spec() kappa mismatch
-    pt_src = (REPO_ROOT / "ura/train/pretrain_wav.py").read_text(encoding="utf-8")
-    if "env.resample_nominal_spec()" in pt_src:
-        # Check if buffer is cleared/reset or stores per-step kappa
-        idx = pt_src.index("env.resample_nominal_spec()")
-        snippet = pt_src[idx : idx + 450]
-        if "buf.clear" not in snippet and "buf.reset" not in snippet and "buf.size = 0" not in snippet and "self.kappa" not in pt_src[:idx]:
-            issues.append(
-                "[CRITICAL pretrain_wav.py] resample_nominal_spec() changes env.morph.kappa without clearing GPURingBuffer "
-                "(capacity=512); old-spec trajectories remain in buffer and get trained with new kappa_r!"
-            )
-
-    # Bug check 2: pretrain_wav.py set_role_trainable outside imag_steps_per_iter loop
-    if "for _ in range(cfg.imag_steps_per_iter):" in pt_src:
-        idx = pt_src.index("for _ in range(cfg.imag_steps_per_iter):")
-        loop_body = pt_src[idx : idx + 4200]
-        if "set_role_trainable(context=False, world_model=False, action=True" not in loop_body:
-            issues.append(
-                "[BUG pretrain_wav.py] wav.set_role_trainable(action=True, value=False) is OUTSIDE "
-                "'for _ in range(cfg.imag_steps_per_iter):', while value=True is set INSIDE the loop; "
-                "if imag_steps_per_iter > 1, step 2+ will freeze actor and backprop actor loss into value head!"
-            )
-
-    # Bug check 3: ura_adapt.py evaluate_policy_on_suite missing clip_end clamp + off-by-1 vs baselines.py
-    ad_src = (REPO_ROOT / "ura/adapt/ura_adapt.py").read_text(encoding="utf-8")
-    if "def evaluate_policy_on_suite" in ad_src:
-        ev_src = ad_src[ad_src.index("def evaluate_policy_on_suite") : ad_src.index("def run_ura_adaptation")]
-        if "step_out.frame_idx.unsqueeze(-1) + offsets" in ev_src and "torch.minimum" not in ev_src:
-            issues.append(
-                "[BUG ura_adapt.py:evaluate_policy_on_suite] `fut = step_out.frame_idx.unsqueeze(-1) + offsets` "
-                "is NOT clamped to per-clip `clip_end`, causing ura_actor to read next clip's frames near clip end!"
-            )
-        if "for t in range(max_len):" in ev_src and "clen - 1" not in ev_src and "clip_lens[ci] - 1" not in ev_src:
-            issues.append(
-                "[DISCREPANCY ura_adapt.py vs baselines.py] evaluate_policy_on_suite runs `clip_len` frames "
-                "while baselines.py::evaluate_policy_on_clips runs `clip_len - 1` frames (off-by-1 protocol mismatch "
-                "on the exact same zero-shot policy!)."
-            )
-
-    # Bug check 4: ura_adapt.py anchor_imag_start_xy shifts reward ref_next but not ref_w for Value/ura_actor
-    if "xy_shift_0 = torch.zeros" in ad_src:
-        idx = ad_src.index("xy_shift_0 = torch.zeros")
-        seg = ad_src[idx : idx + 1400]
-        if 'ref_win_frames["body_pos_w"].view(B, 6, 14, 3),' in seg and "+ xy_shift_0" not in seg[:seg.index("build_history_tokens")]:
-            issues.append(
-                "[MINOR ura_adapt.py] anchor_imag_start_xy shifts ref_next['body_pos_w'] in reward, "
-                "but does NOT shift ref_win_frames['body_pos_w'] in build_ref_window for ValueHead/ura_actor."
-            )
-
-    if issues:
-        return "FAIL", f"Found {len(issues)} code/protocol defects:\n" + "\n".join(issues), {"issues": issues}
-    return "PASS", "All training/adaptation logic checks clean", {}
+    check_rotation()
+    check_actor_iterations()
+    check_reference()
+    check_eval_lengths()
+    return "PASS", "Morphology, role changes, clip boundary, transition count and XY anchor verified", {}
 
 
 def run() -> Dict[str, Any]:

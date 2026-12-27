@@ -9,17 +9,15 @@ os.environ["CUDA_VISIBLE_DEVICES"] = ""
 os.environ["VERIFIER_ALLOW_CPU_ONLY"] = "1"
 
 import glob
-import math
 import sys
-from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 import mujoco
 import numpy as np
 import torch
 
-sys.path.insert(0, "/root/URA-repro")
-sys.path.insert(0, "/root/URA-repro/tests")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from common import AuditRunner
 

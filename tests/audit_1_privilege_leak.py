@@ -52,10 +52,14 @@ def check_static_no_privilege_leak_in_deploy_and_adapt() -> Tuple[str, str, Dict
         REPO_ROOT / "ura/model/external_policy_bridge.py",
         REPO_ROOT / "ura/adapt/ura_adapt.py",
         REPO_ROOT / "scripts/run_ura_adapt.py",
+        REPO_ROOT / "ura/adapt/collection.py",
+        REPO_ROOT / "ura/reference.py",
+        REPO_ROOT / "ura/model/imagination.py",
+        REPO_ROOT / "ura/model/rollout.py",
+        REPO_ROOT / "scripts/run_unseen_wm_eval.py",
     ]
-    existing = [p for p in target_paths if p.exists()]
-    if not existing:
-        raise SkipCheck("No target deploy/adapt/collector files exist yet")
+    existing = target_paths
+    assert all(p.is_file() for p in existing), "Missing module in privilege audit"
 
     all_findings: Dict[str, List[str]] = {}
     for p in existing:

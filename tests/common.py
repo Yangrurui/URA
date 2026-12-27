@@ -3,19 +3,17 @@ from __future__ import annotations
 
 import os
 import sys
-import math
-import json
 import time
 import importlib
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Tuple
 
 # Enforce GPU 4 isolation for verifier unless explicitly overridden for CPU-only tests
 if os.environ.get("VERIFIER_ALLOW_CPU_ONLY", "0") != "1":
     os.environ["CUDA_VISIBLE_DEVICES"] = "4"
 
-REPO_ROOT = Path("/root/URA-repro")
+REPO_ROOT = Path(__file__).resolve().parents[1]
 DATA_ROOT = Path("/root/autodl-tmp/URA-repro-data")
 PARTYMIMIC_ROOT = Path("/root/PartyMimic")
 PARTYMIMIC_SRC = PARTYMIMIC_ROOT / "src"
@@ -129,7 +127,7 @@ class AuditRunner:
         res = CheckResult(name=name, status=status, detail=detail, metrics=metrics, elapsed_s=round(dt, 3))
         self.results.append(res)
         tag = {"PASS": "[PASS]", "FAIL": "[FAIL]", "SKIP": "[SKIP]"}[status]
-        print(f"  {tag} {name} ({dt:.2f}s): {detail.splitlines()[0] if detail else ""}")
+        print(f"  {tag} {name} ({dt:.2f}s): {detail.splitlines()[0] if detail else ''}")
         if status == "FAIL" and "\n" in detail:
             for line in detail.splitlines()[1:]:
                 print(f"         {line}")

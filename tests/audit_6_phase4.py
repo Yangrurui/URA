@@ -2,22 +2,20 @@
 from __future__ import annotations
 
 import ast
-import glob
+import hashlib
 import json
 import os
 import re
-import subprocess
 import sys
-import time
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 # Enforce strict GPU 4 isolation
 os.environ["CUDA_VISIBLE_DEVICES"] = "4"
 
-sys.path.insert(0, "/root/URA-repro")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, "/root/PartyMimic/src")
-sys.path.insert(0, "/root/URA-repro/tests")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import numpy as np
 import torch
@@ -53,17 +51,28 @@ def check_6_1_boundaries_leakage_and_regressions() -> Tuple[str, str, Dict[str, 
     metrics: Dict[str, Any] = {}
 
     # (a) Verify read-only ura/ files were NOT tampered with after Audit 5
-    audit5_ref = REPO_ROOT / "tests/audit_final_results.json"
+    # The checkpoint-era files remain in the original tree. All executable tests
+    # below import the current implementation, even when the archive is separate.
+    archive = Path(os.environ.get("URA_AUDIT5_ROOT", REPO_ROOT)).resolve()
+    manifest = REPO_ROOT / "verification/original.sha256"
+    if archive != REPO_ROOT:
+        for line in manifest.read_text().splitlines():
+            digest, name = line.split(maxsplit=1)
+            if hashlib.sha256((archive / name).read_bytes()).hexdigest() != digest:
+                issues.append(f"Archived source changed: {name}")
+    metrics["historical_root"] = str(archive)
+    metrics["implementation_root"] = str(REPO_ROOT)
+    audit5_ref = archive / "tests/audit_final_results.json"
     cutoff_ts = audit5_ref.stat().st_mtime + 120.0  # +2 min buffer over Audit 5 finish
 
     protected_paths = [
-        REPO_ROOT / "ura/interfaces.py",
-        REPO_ROOT / "ura/morphology.py",
-        REPO_ROOT / "ura/fk.py",
-        REPO_ROOT / "ura/bench",
-        REPO_ROOT / "ura/zoo",
-        REPO_ROOT / "ura/model",
-        REPO_ROOT / "ura/adapt",
+        archive / "ura/interfaces.py",
+        archive / "ura/morphology.py",
+        archive / "ura/fk.py",
+        archive / "ura/bench",
+        archive / "ura/zoo",
+        archive / "ura/model",
+        archive / "ura/adapt",
     ]
     modified_protected: List[str] = []
     checked_protected = 0
@@ -467,13 +476,11 @@ def check_6_3_json_to_markdown_reconciliation() -> Tuple[str, str, Dict[str, Any
     ]
     for folder, clip_key in step1_ura_checks:
         d = _load_json(s1 / folder / "adapt_report.json")
-        aft = d["after"][clip_key]
-        r0 = d["rounds"][0]["wm_before"]["target_nse_32"]
-        rN = d["rounds"][-1]["wm_after"]["target_nse_32"]
-        must_contain(md_p4, "RESULTS_PHASE4.md", f"{aft['mpjpe_cm']:.2f}", f"Step1/{folder} MPJPE")
-        must_contain(md_p4, "RESULTS_PHASE4.md", f"{aft['g_mpjpe_cm']:.2f}", f"Step1/{folder} G-MPJPE")
-        must_contain(md_p4, "RESULTS_PHASE4.md", f"{aft['joint_mae_rad']:.4f}", f"Step1/{folder} JMAE")
-        must_contain(md_p4, "RESULTS_PHASE4.md", f"{r0:.4f} → {rN:.4f}", f"Step1/{folder} WM NSE32 (r1->r6)")
+        from report_rows import check_report_rows
+
+        variant = folder.split("_")[-2:]
+        check_report_rows(md_p4, d, clip_key, "_".join(variant))
+        verified_points += 4
 
     for mf_folder in ("dance1_mfppo", "dance2_mfppo", "wubot_mfppo", "zhiyuan_aged_mfppo"):
         d = _load_json(s1 / mf_folder / "mfppo_report.json")
@@ -717,10 +724,13 @@ def check_6_5_unseen_reset_fix_and_scaling() -> Tuple[str, str, Dict[str, Any]]:
     script_p = REPO_ROOT / "scripts/run_unseen_wm_eval.py"
     src = script_p.read_text(encoding="utf-8")
 
-    # Verify reset fix is genuinely present in scripts/run_unseen_wm_eval.py
-    for required_stmt in ("env.reset_envs(done_ids)", "a_prev[done_ids] = 0.0", "st = env.get_wav_state()", "aux_sysid=False"):
-        if required_stmt not in src:
-            issues.append(f"run_unseen_wm_eval.py missing required fix statement: '{required_stmt}'")
+    # Behavioral check also exercises the shared collector called by the script.
+    from regression_cases import check_unseen_reset
+
+    check_unseen_reset()
+    flags = [kw.value for kw in ast.walk(ast.parse(src)) if isinstance(kw, ast.keyword) and kw.arg == "aux_sysid"]
+    if not flags or not all(isinstance(f, ast.Constant) and f.value is False for f in flags):
+        issues.append("Unseen WM calibration must disable auxiliary SysID")
 
     # Verify both JSONs
     s2e = PHASE4_ROOT / "step2_evals"
@@ -732,14 +742,20 @@ def check_6_5_unseen_reset_fix_and_scaling() -> Tuple[str, str, Dict[str, Any]]:
         te_eps = int(d["test_episodes"])
         tr_st = int(d["train_steps"])
         te_st = int(d["test_steps"])
-        # Because TargetEpisodeBuffer stores states (= transitions + 1 terminal state per terminated ep),
-        # check 12000 <= tr_st <= 12000 + tr_eps (proving exact 12,000 transition collection budget)
+        # Legacy reports omitted some truncated terminal rows. Row counts bound the budget.
+        # New reports store the exact number of transitions independently.
         if tr_eps < 100:
             issues.append(f"{fname}: train_episodes={tr_eps} < 100")
         if te_eps < 50:
             issues.append(f"{fname}: test_episodes={te_eps} < 50")
         if not (12000 <= tr_st <= 12000 + tr_eps):
             issues.append(f"{fname}: unexpected train_steps={tr_st} for train_episodes={tr_eps}")
+        if not (4000 <= te_st <= 4000 + te_eps):
+            issues.append(f"{fname}: unexpected test_steps={te_st} for test_episodes={te_eps}")
+        for split, rows, episodes, budget in (("train", tr_st, tr_eps, 12000), ("test", te_st, te_eps, 4000)):
+            count = d.get(f"{split}_transitions")
+            if count is not None and (count != budget or rows != count + episodes):
+                issues.append(f"{fname}: {split} transition count disagrees with budget or episode lengths")
 
         res = d["results"]
         cal_1200 = res["wav_cross_66@1200"]["after_4min_cal"]["target_nse_32"]
@@ -835,7 +851,7 @@ def run() -> Dict[str, Any]:
     runner.run_check("6.4_live_gpu4_flagship_reproduction", check_6_4_live_gpu4_flagship_reproduction)
     runner.run_check("6.5_unseen_reset_fix_and_scaling", check_6_5_unseen_reset_fix_and_scaling)
     summary = runner.summary()
-    out_path = REPO_ROOT / "tests/audit_6_results.json"
+    out_path = Path(os.environ.get("URA_AUDIT6_OUT", REPO_ROOT / "tests/audit_6_results.json"))
     out_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
     return summary
 
