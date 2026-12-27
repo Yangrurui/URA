@@ -6,7 +6,7 @@ from pathlib import Path
 
 import torch
 import warp as wp
-from mujoco_warp._src import solver, support
+from mujoco_warp._src import solver, support, types
 
 from ura.bench import _small_step
 from ura.bench.clips import get_suite_clips
@@ -34,7 +34,12 @@ def compare(outputs, reference, candidate):
         x.copy_(initial[name])
     candidate()
     for name, x in tensors.items():
-        torch.testing.assert_close(x, expected[name], rtol=0, atol=0, msg=lambda msg: f"{name} {msg}")
+        y = expected[name]
+        if name == "h":
+            x, y = (v[:, :31, :31].triu() for v in (x, y))
+        # Warp uses atomic_add for grad_dot. The world boundary splits a warp.
+        rtol = 2e-6 if name == "grad_dot" else 0
+        torch.testing.assert_close(x, y, rtol=rtol, atol=0, msg=lambda msg: f"{name} {msg}")
 
 
 def products(step, ctx):
@@ -42,21 +47,81 @@ def products(step, ctx):
 
     def mass():
         support.mul_m(m, d, ctx.mv, ctx.search, skip=ctx.search_unchanged)
+        e = d.efc
+        wp.launch(solver._linesearch_jv_fused_kernel(False, m.nv, 50, False), dim=(d.nworld, d.njmax, 1),
+                  inputs=[d.nefc, e.J_rownnz, e.J_rowadr, e.J_colind, e.J, d.dof_cdof, ctx.search, ctx.search_unchanged],
+                  outputs=[ctx.jv])
         ctx.quad_changed_count.zero_()
         ctx.state_changed_count.zero_()
 
-    def force():
-        wp.launch(solver._update_constraint_init_qfrc_constraint_dense(True), dim=(d.nworld, m.nv),
-                  inputs=[d.nefc, d.efc.J, d.efc.force, d.njmax, ctx.state_changed_count, ctx.done],
-                  outputs=[d.qfrc_constraint])
-
-    randomize(d.M, ctx.search, ctx.mv, d.efc.J, d.efc.force, d.qfrc_constraint)
+    randomize(d.M, ctx.search, ctx.mv, ctx.jv, d.efc.J, d.efc.force, d.qfrc_constraint)
     ctx.state_changed_count.fill_(42)
     ctx.quad_changed_count.fill_(15)
-    compare(dict(mv=ctx.mv, changed=ctx.state_changed_count, quadratic=ctx.quad_changed_count),
+    compare(dict(mv=ctx.mv, jv=ctx.jv, changed=ctx.state_changed_count, quadratic=ctx.quad_changed_count),
             mass, lambda: step.multiply(ctx))
     wp.to_torch(ctx.state_changed_count).random_(0, 4)
-    compare(dict(qforce=d.qfrc_constraint), force, lambda: step.forces(ctx))
+    randomize(d.efc.D, d.efc.Ma, d.qfrc_smooth, ctx.h, ctx.grad, ctx.alpha, ctx.grad_scale,
+              ctx.grad_dot, ctx.newton_decrement)
+    wp.to_torch(d.efc.state).random_(0, 5)
+    wp.to_torch(ctx.quad_changed_ids).random_(0, d.njmax)
+    wp.to_torch(ctx.quad_changed_count).random_(0, 15)
+    wp.to_torch(ctx.quad_changed_count).masked_fill_(wp.to_torch(ctx.done), 0)
+    gradients(step, ctx, False)
+    ctx.done.zero_()
+    gradients(step, ctx, True)
+    randomize(d.qacc_warmstart, d.efc.aref, ctx.Jaref)
+    warmstart(step, ctx)
+
+
+def warmstart(step, ctx):
+    m, d = step.m, step.d
+    e = d.efc
+
+    def reference():
+        wp.copy(d.qacc, d.qacc_warmstart)
+        wp.launch(solver._solve_init_jaref_kernel(False, m.nv, 50, False), dim=(d.nworld, d.njmax, 1),
+                  inputs=[d.nefc, d.qacc, e.J_rownnz, e.J_rowadr, e.J_colind, e.J, e.aref, d.dof_cdof],
+                  outputs=[ctx.Jaref])
+        support.mul_m(m, d, e.Ma, d.qacc)
+        for x in (ctx.done, ctx.ls_exhausted, ctx.search_unchanged, d.solver_niter):
+            x.zero_()
+        step.active.fill_(d.nworld)
+
+    ctx.done.fill_(True)
+    ctx.ls_exhausted.fill_(True)
+    d.solver_niter.fill_(100)
+    step.active.zero_()
+    compare(dict(acc=d.qacc, ma=e.Ma, Jaref=ctx.Jaref, active=step.active, niter=d.solver_niter,
+                 done=ctx.done, exhausted=ctx.ls_exhausted, skip=ctx.search_unchanged),
+            reference, lambda: step.multiply(ctx, init=True))
+
+
+def gradients(step, ctx, init):
+    m, d = step.m, step.d
+    e = d.efc
+
+    def reference():
+        wp.launch(solver._update_constraint_init_qfrc_constraint_dense(not init), dim=(d.nworld, m.nv),
+                  inputs=[d.nefc, e.J, e.force, d.njmax, ctx.state_changed_count, ctx.done],
+                  outputs=[d.qfrc_constraint])
+        wp.launch(solver._update_gradient_zero_grad_dot(not init), dim=d.nworld,
+                  inputs=[ctx.state_changed_count, ctx.alpha, ctx.done],
+                  outputs=[ctx.grad_dot, ctx.newton_decrement, ctx.grad_scale, ctx.search_unchanged])
+        wp.launch(solver._update_gradient_grad(not init), dim=(d.nworld, m.nv),
+                  inputs=[d.qfrc_smooth, d.qfrc_constraint, e.Ma, ctx.state_changed_count, ctx.done],
+                  outputs=[ctx.grad, ctx.grad_dot])
+        if init:
+            wp.launch_tiled(solver._update_gradient_JTDAJ_dense_tiled(
+                m.nv_pad, types.TILE_SIZE_JTDAJ_DENSE, d.njmax, m.M_colind.shape[0]), dim=d.nworld,
+                inputs=[m.M_colind, m.M_hinit_i, d.nefc, d.M, e.J, e.D, e.state, ctx.done],
+                outputs=[ctx.h], block_dim=m.block_dim.update_gradient_JTDAJ_dense)
+        else:
+            wp.launch(solver._update_gradient_h_incremental, dim=(d.nworld, m.nv * (m.nv + 1) // 2),
+                      inputs=[e.J, e.D, e.state, ctx.quad_changed_ids, ctx.quad_changed_count], outputs=[ctx.h])
+
+    compare(dict(qforce=d.qfrc_constraint, grad=ctx.grad, scale=ctx.grad_scale, grad_dot=ctx.grad_dot,
+                 decrement=ctx.newton_decrement, skip=ctx.search_unchanged, h=ctx.h),
+            reference, lambda: step.gradient(ctx, init))
 
 
 def check(width):
@@ -73,7 +138,7 @@ def check(width):
             wp.to_torch(ctx.search_unchanged)[w] = ((i // len(counts) + w) % 2 == 0)
             wp.to_torch(ctx.done)[w] = ((i // len(counts) + w) % 4 == 0)
         products(step, ctx)
-    return dict(worlds=width, constraint_counts=counts, cases=8 * len(counts), atol=0, rtol=0)
+    return dict(worlds=width, constraint_counts=counts, cases=8 * len(counts), atol=0, rtol=0, grad_dot_rtol=2e-6)
 
 
 @torch.no_grad()

@@ -6,6 +6,7 @@ entry. Only the last branch is integrated. Time excludes copies and assertions.
 
 import argparse
 import json
+from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import patch
 
@@ -42,6 +43,31 @@ def compare(samples):
                 max_iterations=int(base[..., -2].max()), differences=diff)
 
 
+@contextmanager
+def ordered_changes(enabled, env):
+    """Diagnostic only. Hold the order of Warp atomic appends fixed in all three solves."""
+    if not enabled:
+        yield
+        return
+    cols = torch.arange(env._sim_env.sim.wp_data.njmax, device=env.device)
+    launch = wp.launch
+    track = solver._update_constraint_efc(True)
+    hits = []
+
+    def ordered(kernel, *args, **kwargs):
+        ret = launch(kernel, *args, **kwargs)
+        if kernel is track:
+            hits.append(True)
+            ids, count = (wp.to_torch(x) for x in kwargs["outputs"][2:4])
+            keys = torch.where(cols < count[:, None], ids, ids.shape[1])
+            ids.copy_(keys.sort().values)
+        return ret
+
+    with patch.object(wp, "launch", ordered):
+        yield
+    assert len(hits) == 12, len(hits)
+
+
 def capture_solver(snapshots):
     fast = _small_step.AdamStep.solve
 
@@ -56,11 +82,11 @@ def capture_solver(snapshots):
 
 
 @torch.no_grad()
-def check(width, steps, trace):
+def check(width, steps, trace, ordered):
     env = make_env(width)
     times = [0.] * 3
     samples, snapshots = [], []
-    with capture_solver(snapshots):
+    with capture_solver(snapshots), ordered_changes(ordered, env):
         for i in range(steps + 3):
             if i % 47 == 46:
                 env.reset()
@@ -79,7 +105,11 @@ def check(width, steps, trace):
                 with record("contact_newton"):
                     for _ in range(10):
                         env.step(torch.zeros_like(act))
-    return dict(width=width, substeps=len(samples), total_ms=times, **compare(samples))
+    report = compare(samples)
+    if ordered:
+        for group in report["differences"].values():
+            assert all(x["different"] == 0 for x in group.values()), group
+    return dict(width=width, ordered=ordered, substeps=len(samples), total_ms=times, **report)
 
 
 if __name__ == "__main__":
@@ -87,8 +117,9 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--steps", type=int, default=150)
     parser.add_argument("--trace", action="store_true")
+    parser.add_argument("--ordered", action="store_true")
     args = parser.parse_args()
     torch.manual_seed(42)
-    results = [check(n, args.steps, args.trace) for n in (1, 2)]
+    results = [check(n, args.steps, args.trace, args.ordered) for n in (1, 2)]
     args.output.write_text(json.dumps(results, indent=2) + "\n")
     print(results)
