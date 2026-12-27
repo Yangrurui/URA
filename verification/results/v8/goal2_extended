@@ -1,0 +1,50 @@
+{
+  "nominal_1": {
+    "steps": 256,
+    "width": 1,
+    "physics_ticks": 1024,
+    "resets": 8,
+    "torques": 25600,
+    "fused_readout": true,
+    "fused_torque": true,
+    "poison_steps": 252,
+    "scratch_poison_steps": 252,
+    "goals": 0
+  },
+  "suite_a_worn_2": {
+    "steps": 256,
+    "width": 2,
+    "physics_ticks": 1024,
+    "resets": 8,
+    "torques": 51200,
+    "fused_readout": true,
+    "fused_torque": true,
+    "poison_steps": 252,
+    "scratch_poison_steps": 252,
+    "goals": 2000
+  },
+  "suite_b_aged_1": {
+    "steps": 256,
+    "width": 1,
+    "physics_ticks": 1024,
+    "resets": 8,
+    "torques": 25600,
+    "fused_readout": true,
+    "fused_torque": true,
+    "poison_steps": 252,
+    "scratch_poison_steps": 252,
+    "goals": 0
+  },
+  "suite_b_aged_10": {
+    "steps": 256,
+    "width": 10,
+    "physics_ticks": 1024,
+    "resets": 8,
+    "torques": 256000,
+    "fused_readout": true,
+    "fused_torque": true,
+    "poison_steps": 252,
+    "scratch_poison_steps": 0,
+    "goals": 0
+  }
+}

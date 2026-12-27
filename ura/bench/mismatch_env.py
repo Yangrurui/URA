@@ -271,6 +271,7 @@ class BlackBoxTargetEnv:
         self._control, self._motors = vector_control(self._sim_env)
         self._readout_graph = self._step_graph = None
         self._dynamics = None
+        self._goals = None
         self._warmups = 0
         self._replay_readout = (
             torch.device(device).type == "cuda" and estimator_mode == "clean" and not self._sim_env.pipe.stateful
@@ -414,7 +415,7 @@ class BlackBoxTargetEnv:
             pm_obs = self._mdp.obs(S, sim.a_prev, sim.xi, sim.f)
         else:
             pm_obs = sim.observe()
-        pm_goal = self._motion.goal(self._sim_env.f, 1)
+        pm_goal = self._motion.goal(sim.f, 1) if self._goals is None else self._goals[sim.f]
         return BlackBoxStepOutput(
             obs_proprio=wav_est.proprio_obs(),
             base_state_est=wav_est.base_state_token(self.morph.length_scale),
@@ -520,6 +521,11 @@ class BlackBoxTargetEnv:
         flags = opt.disableflags
         skip_sensors = self._skip_unused_sensors()
         self._dynamics = _small_step.prepare(sim, action.device) if skip_sensors else None
+        # At width one, the native matrix product rounds differently from bmm.
+        if self._dynamics is not None and self.num_envs == 2 and self._goals is None:
+            # The PM goal depends only on immutable clip frames and their end indices.
+            frames = torch.arange(self._motion.num_frames, device=action.device)
+            self._goals = self._motion.goal(frames, 1)
         try:
             sim.use_cuda_graph = False
             if skip_sensors:

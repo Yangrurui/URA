@@ -110,9 +110,18 @@ def check(path, profile, width, steps):
             torch.testing.assert_close(getattr(env, key), getattr(other, key), rtol=0, atol=0)
         check_torques(sim, samples, targets)
     assert env._step_graph is not None
+    checked_goals = 0
+    if getattr(env, "_goals", None) is not None:
+        ids = torch.arange(env._motion.num_frames, device=env.device)
+        for group in ids.split(width):
+            if len(group) < width:
+                group = group.expand(width)
+            expected = env._motion.goal(group, 1)
+            torch.testing.assert_close(env._goals[group], expected, rtol=0, atol=0)
+        checked_goals = len(ids)
     return dict(steps=steps, width=width, physics_ticks=ticks.item(), resets=resets,
                 torques=ticks.item() * width * 25, fused_readout=op is not None, fused_torque=fused_torque,
-                poison_steps=poisoned, scratch_poison_steps=scratch_steps)
+                poison_steps=poisoned, scratch_poison_steps=scratch_steps, goals=checked_goals)
 
 
 if __name__ == "__main__":
@@ -121,7 +130,7 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--steps", type=int, default=128)
     args = parser.parse_args()
-    results = {name: check(args.original, name, width, args.steps) for name, width in
-               (("suite_a_worn", 2), ("suite_b_aged", 10))}
+    cases = (("nominal", 1), ("suite_a_worn", 2), ("suite_b_aged", 1), ("suite_b_aged", 10))
+    results = {f"{name}_{width}": check(args.original, name, width, args.steps) for name, width in cases}
     args.output.write_text(json.dumps(results, indent=2) + "\n")
     print(results)
