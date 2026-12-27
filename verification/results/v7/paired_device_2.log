@@ -1,0 +1,42 @@
+2026-12-27T11:28:09Z GPU 2 used 15 MiB util  0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi       7.3Gi        54Gi        15Mi        63Gi       116Gi
+60558049280
+109521666048
+2026-12-27T11:28:09Z /root/URA-repro/optimization/speed7 44 START
+2026-12-27T11:28:54Z /root/URA-repro/optimization/speed7 44 DONE
+2026-12-27T11:28:54Z GPU 2 used 15 MiB util  0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        27Gi        33Gi        87Mi        64Gi        96Gi
+81538588672
+109521666048
+2026-12-27T11:28:54Z /root/URA-repro/optimization/candidate 44 START
+2026-12-27T11:30:25Z /root/URA-repro/optimization/candidate 44 DONE
+2026-12-27T11:30:25Z GPU 2 used 15 MiB util  3%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        22Gi        38Gi        69Mi        64Gi       101Gi
+76151205888
+109521666048
+2026-12-27T11:30:25Z /root/URA-repro/optimization/candidate 50 START
+2026-12-27T11:31:57Z /root/URA-repro/optimization/candidate 50 DONE
+2026-12-27T11:31:57Z GPU 2 used 15 MiB util  0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        28Gi        31Gi        87Mi        65Gi        94Gi
+83544854528
+109521666048
+2026-12-27T11:31:57Z /root/URA-repro/optimization/speed7 50 START
+2026-12-27T11:32:41Z /root/URA-repro/optimization/speed7 50 DONE
+2026-12-27T11:32:41Z GPU 2 used 15 MiB util  0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        23Gi        36Gi        76Mi        65Gi       100Gi
+78079893504
+109521666048
+2026-12-27T11:32:41Z /root/URA-repro/optimization/speed7 56 START
+2026-12-27T11:33:25Z /root/URA-repro/optimization/speed7 56 DONE
+2026-12-27T11:33:25Z GPU 2 used 15 MiB util  0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        27Gi        32Gi        87Mi        65Gi        96Gi
+83560366080
+109521666048
+2026-12-27T11:33:25Z /root/URA-repro/optimization/candidate 56 START
+2026-12-27T11:34:56Z /root/URA-repro/optimization/candidate 56 DONE
