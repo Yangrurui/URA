@@ -437,6 +437,7 @@ class WAVTransformer(nn.Module):
     def __init__(self, cfg: Optional[WAVConfig] = None):
         super().__init__()
         self.cfg = cfg if cfg is not None else WAVConfig()
+        self._cache_mask = None
         c = self.cfg
 
         # ---- Context Role modules (~4.63M total incl. 4 MoT ctx layers) ----
@@ -664,8 +665,12 @@ class WAVTransformer(nn.Module):
 
     def _fixed_context(self, kappa_r):
         morphology = self.morph_encoder(kappa_r)
-        rope = (None, self._rope(self.pos_old), self._rope(self.pos_recent), None)
-        return morphology, rope
+        old, recent = self._rope(self.pos_old), self._rope(self.pos_recent)
+        if kappa_r.is_cuda and torch.is_autocast_enabled("cuda"):
+            dtype = torch.get_autocast_dtype("cuda")
+            old = tuple(x.to(dtype) for x in old)
+            recent = tuple(x.to(dtype) for x in recent)
+        return morphology, (None, old, recent, None)
 
     def _encode_context(self, h_old, h_recent, base_state, morphology, rope, cache=None):
         e_j, m_mask, M_ctx, glob_in = morphology
@@ -692,8 +697,22 @@ class WAVTransformer(nn.Module):
             "morph_summary": glob_in,
         }
 
+    def prepare_frozen_context(self):
+        """Validate the actual checkpoint mask once, outside of CUDA capture."""
+        m = self.cfg.num_morph_tokens
+        mask = self.wm_ctx_mask
+        self._cache_mask = None
+        if not mask.is_inference() and not mask[:m, m:].any():
+            self._cache_mask = (id(mask), mask._version)
+
     def frozen_step(self, kappa_r):
-        """Bind one frozen rollout. The mask lets M attend only to M, at every layer."""
+        """Cache M only while it cannot read history or carry a trainable adjoint."""
+        if self._cache_mask is None or kappa_r.requires_grad:
+            return None
+        if self._cache_mask != (id(self.wm_ctx_mask), self.wm_ctx_mask._version):
+            return None
+        if torch.is_grad_enabled() and any(p.requires_grad for p in self.context_parameters()):
+            return None
         morphology, rope = self._fixed_context(kappa_r)
         cache = [{} for _ in self.layers]
 

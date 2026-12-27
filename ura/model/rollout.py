@@ -21,11 +21,18 @@ def _steps(wav, batch, kappa, mask, scale, bf16):
     obs, actions = batch["obs_hist"], batch["act_hist"]
     state = WAVState.unpack_vector(batch["state_0"])
     descriptors = kappa.expand(len(obs), -1)
+    step = None
+    if obs.is_cuda and getattr(wav, "_cache_mask", None) is not None:
+        with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=bf16):
+            step = wav.frozen_step(descriptors)
     for action in batch["action_fut"].unbind(1):
         old, recent = history_groups(obs, actions)
         base = state.base_state_token(scale)
         with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=bf16):
-            out = wav.forward_wm_step(descriptors, old, recent, base, action)
+            if step is None:
+                out = wav.forward_wm_step(descriptors, old, recent, base, action)
+            else:
+                out = step(old, recent, base, action)
         state = integrate_state(state, out["delta"].float(), mask)
         yield state, out["h_old_pooled"]
         obs = torch.cat((obs[:, 1:], state.proprio_obs().unsqueeze(1)), dim=1)

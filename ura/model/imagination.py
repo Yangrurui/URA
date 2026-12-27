@@ -123,7 +123,7 @@ def _unroll(wav, env, fk, starts, cfg, reward_cfg, bridge, pretraining):
     batch_scores = bridge is not None and start.is_cuda and len(start) == 32
     rows = []
     step = None
-    if batch_scores:
+    if batch_scores and not pretraining:
         with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=cfg.use_bf16):
             step = wav.frozen_step(descriptors)
     for t in range(horizon):

@@ -106,6 +106,32 @@ def test_checkpoint_roundtrip_and_reject_missing_keys(depth, as_dict, seed):
         WAVTransformer.from_checkpoint(payload, "cpu")
 
 
+@settings(max_examples=15)
+@given(st.integers(1, 3), st.integers(0, 2**16), st.integers(1, 5))
+def test_morphology_cache_tracks_real_mask_and_frozen_weights(depth, seed, width):
+    torch.manual_seed(seed)
+    cfg = WAVConfig(d_model=32, d_ff=64, n_layers=depth, value_hidden=32)
+    wav = WAVTransformer(cfg)
+    kappa = torch.rand(width, cfg.kappa_dim)
+    wav.prepare_frozen_context()
+    assert wav.frozen_step(kappa) is None
+    for p in wav.context_parameters():
+        p.requires_grad_(False)
+    assert wav.frozen_step(kappa.clone().requires_grad_()) is None
+    cached = wav.frozen_step(kappa)
+    for _ in range(2):
+        args = (torch.randn(width, 8, 99), torch.randn(width, 10, 99),
+                torch.randn(width, 4), torch.randn(width, 31))
+        expected = wav.forward_wm_step(kappa, *args)
+        actual = cached(*args)
+        for key, value in expected.items():
+            torch.testing.assert_close(actual[key], value, rtol=0, atol=0)
+    wav.wm_ctx_mask[0, -1] = True
+    assert wav.frozen_step(kappa) is None
+    wav.prepare_frozen_context()
+    assert wav.frozen_step(kappa) is None
+
+
 def hinge_with_markers(path, pivot, reference, slot):
     names = ["root", "arm", *(f"marker{i}" for i in range(12))]
     markers = "".join(f'<body name="{n}" pos=".2 {i * 0.04} .03"/>' for i, n in enumerate(names[2:]))

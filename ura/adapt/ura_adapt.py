@@ -481,6 +481,7 @@ def run_ura_adaptation(cfg: AdaptConfig) -> Dict[str, object]:
         wav = WAVTransformer.from_checkpoint(ck, device)
 
     if cfg.use_bf16 and cfg.policy_type == "external_pm":
+        wav.prepare_frozen_context()
         _bf16.prepare(wav)
 
     # 3. Initialize target policy (external PartyMimic 250k tracker OR URA internal actor)
