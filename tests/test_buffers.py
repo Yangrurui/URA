@@ -10,11 +10,46 @@ from hypothesis import given, strategies as st
 
 from regression_cases import check_unseen_reset, feed, states
 from ura.adapt import ura_adapt
-from ura.adapt.collection import ActorHistory
+from ura.adapt.collection import ActorHistory, EpisodeWriter
 from ura.adapt.ura_adapt import TargetEpisodeBuffer
 from ura.bench.collector import collect_blackbox_rollouts, rollout_plan
+from ura.bench.mismatch_env import BlackBoxTargetEnv
 from ura.interfaces import WAVState, compute_state_delta
 from ura.train.pretrain_wav import GPURingBuffer
+
+
+@given(st.lists(st.booleans(), min_size=1, max_size=16), st.integers(1, 100))
+def test_budget_cuts_close_episodes_without_resetting_live_lanes(done, budget):
+    env = SimpleNamespace(num_envs=len(done), device="cpu", morph=SimpleNamespace(length_scale=1.0))
+    buf = TargetEpisodeBuffer("cpu")
+    writer = EpisodeWriter(buf, env, budget)
+    flags = torch.tensor(done)
+    ids = torch.arange(len(done))
+    while writer.remaining > 0:
+        frame = ids * 1000 + writer.tick
+        writer.record(states(frame), torch.ones(len(done), 31), frame, ids)
+        reset = writer.finish(flags, states(frame + 1), frame + 1, ids)
+        assert torch.equal(reset, flags.nonzero().flatten())
+    assert sum(len(ep["obs"]) - 1 for ep in buf.episodes) == budget
+    for ep in buf.episodes:
+        assert (ep["frame_idx"].diff() == 1).all()
+        assert (ep["clip_id"] == ep["clip_id"][0]).all()
+
+
+@given(st.sampled_from(["clean", "low", "high"]), st.integers(1, 16))
+def test_evaluation_pose_owns_snapshot_and_excludes_estimator_drift(mode, width):
+    frame = torch.arange(width)
+    state = states(frame)
+    state.root_pos[:, 0] = 1.0 if mode == "clean" else 2.0
+    clean = state.clone()
+    clean.root_pos[:, 0] = 1.0
+    reference = (clean.root_pos, clean.root_quat, clean.q, frame.clone())
+    env = SimpleNamespace(_estimator_mode=mode, eval_mocap_state=lambda: reference)
+    out = SimpleNamespace(wav_state_est=state, frame_idx=frame)
+    pose = BlackBoxTargetEnv.evaluation_pose(env, out)
+    for x in (state.root_pos, state.root_quat, state.q, frame):
+        x.add_(5)
+    torch.testing.assert_close(pose, reference, rtol=0, atol=0)
 
 
 @given(st.integers(1, 32), st.integers(1, 12))

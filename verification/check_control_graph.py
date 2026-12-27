@@ -66,6 +66,7 @@ def check(path, profile, width, steps):
             other = baseline(path, env, targets)
             resets += 1
         previous, saved = live, live.clone()
+        actual_pose, stock_pose = env.evaluation_pose(live), env.eval_mocap_state()
         before = data.time[:].clone()
         action = torch.randn((width, 25), device=env.device) * (i % 3)
         if env._step_graph is None:
@@ -79,6 +80,7 @@ def check(path, profile, width, steps):
             before.add_(env._physics_dt)
         torch.testing.assert_close(data.time[:], before, rtol=0, atol=0)
         assert_snapshot(previous, saved)
+        torch.testing.assert_close(actual_pose, stock_pose, rtol=0, atol=0)
         assert_snapshot(live, stock)
         for key in ("_target_hist", "_backlash_state", "_a_prev_native", "_ep_step"):
             torch.testing.assert_close(getattr(env, key), getattr(other, key), rtol=0, atol=0)

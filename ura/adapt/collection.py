@@ -33,13 +33,16 @@ class EpisodeWriter:
         self.tick += 1
 
     def finish(self, done, state, frame, clip, pm_obs=None):
-        """Append the post-step state *before* any simulator reset, including on a partial batch."""
-        active = self.lanes < self.remaining
-        self.remaining -= min(self.width, self.remaining)
-        closing = active & (done | (self.lanes >= self.remaining))
-        ids = closing.nonzero().flatten()
+        """Append post-step states before reset. A budget cut never requests a reset."""
+        resets = done.nonzero().flatten()
+        active = min(self.remaining, self.width)
+        self.remaining -= active
+        ids = resets
+        if self.remaining < self.width:
+            closing = (self.lanes < active) & (done | (self.lanes >= self.remaining))
+            ids = closing.nonzero().flatten()
         if not len(ids):
-            return
+            return resets
         tail = (state.pack_vector(), None, frame, clip, pm_obs)
         for i in ids.tolist():
             span = slice(self.first[i], self.tick)
@@ -61,6 +64,7 @@ class EpisodeWriter:
                 frames,
                 clips,
             )
+        return resets
 
 
 @torch.no_grad()
@@ -92,8 +96,7 @@ def collect_zoo(env, buf, budget, noise, wav=None, pd_mix=0.0, bf16=True):
         writer.record(state, action, frame, clip)
         out = env.step_canonical(action)
         state = out["state"]
-        writer.finish(out["done"], state, out["f"], out["clip_id"])
-        ids = out["done"].nonzero().flatten()
+        ids = writer.finish(out["done"], state, out["f"], out["clip_id"])
         if len(ids):
             if wav is None:
                 env.reset_envs(ids)

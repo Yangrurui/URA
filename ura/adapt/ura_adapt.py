@@ -397,8 +397,7 @@ def _collect_target_rollouts(
             action = (action + torch.randn_like(action) * expl_noise) * env.morph.slot_mask
         writer.record(out.wav_state_est, action, out.frame_idx, out.clip_id, out.pm_obs)
         out = env.step(action, action_space="canonical")
-        writer.finish(out.done, out.wav_state_est, out.frame_idx, out.clip_id, out.pm_obs)
-        ids = out.done.nonzero().flatten()
+        ids = writer.finish(out.done, out.wav_state_est, out.frame_idx, out.clip_id, out.pm_obs)
         if len(ids):
             clips = torch.randint(env.num_clips, (len(ids),), device=env.device)
             out = env.reset(clip_indices=clips, env_ids=ids)

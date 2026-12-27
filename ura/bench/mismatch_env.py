@@ -563,6 +563,13 @@ class BlackBoxTargetEnv:
         pos, rot, _, _, joints, _ = self._sim_env.state()
         return pos.clone(), mat_to_quat(rot), native_to_canonical(joints, self._slots), self._sim_env.f.clone()
 
+    def evaluation_pose(self, out):
+        """Reuse the clean pre-step readout only when it is the unfiltered pose."""
+        if self._estimator_mode != "clean":
+            return self.eval_mocap_state()
+        state = out.wav_state_est
+        return state.root_pos.clone(), state.root_quat.clone(), state.q.clone(), out.frame_idx.clone()
+
     def eval_mocap_pose(self) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
         """Evaluation-ONLY MoCap pose readout (robot & reference world poses for offline metric scoring).
 

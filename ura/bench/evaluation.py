@@ -58,7 +58,7 @@ def trace_blackbox(env, policy, action_space):
     trace = Evaluation([x.clip_id for x in env.clips], lengths, env.device)
     pm = out.pm_obs[:, None].expand(-1, 10, -1)
     for _ in range(trace.max_steps):
-        pose = env.eval_mocap_state()
+        pose = env.evaluation_pose(out)
         action = policy(pm, out)
         out = env.step(action, action_space=action_space)
         if trace.record(pose, out.fell):
