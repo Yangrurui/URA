@@ -456,6 +456,20 @@ def evaluate_policy_on_suite(
     return evaluate_blackbox(env, suite_label, actor, "canonical")
 
 
+def _load_pretrained(cfg):
+    """Overlap the first CUDA allocation with CPU-only Adam dependency imports."""
+    if (torch.device(cfg.device).type == "cuda" and not torch.cuda.is_initialized()
+            and os.getenv("URA_OVERLAP_SETUP", "1") == "1"):
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(max_workers=1) as worker:
+            init = worker.submit(torch.empty, 0, device=cfg.device)
+            from partymimic.adam_v2 import adam_v2_constants  # noqa: F401
+            from partymimic.kinematics import Kinematics  # noqa: F401
+            init.result()
+    return torch.load(cfg.wav_ckpt, map_location=cfg.device, weights_only=False)
+
+
 def run_ura_adaptation(cfg: AdaptConfig) -> Dict[str, object]:
     """Run full minute-scale URA closed-loop adaptation + before/after evaluation."""
     t_wall0 = time.perf_counter()
@@ -481,7 +495,7 @@ def run_ura_adaptation(cfg: AdaptConfig) -> Dict[str, object]:
             raise FileNotFoundError(
                 f"Mode {cfg.mode!r} requires a valid pretrained --wav_ckpt, got {cfg.wav_ckpt!r}"
             )
-        ck = torch.load(cfg.wav_ckpt, map_location=device, weights_only=False)
+        ck = _load_pretrained(cfg)
         wav = WAVTransformer.from_checkpoint(ck, device)
 
     fused = False
