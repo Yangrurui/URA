@@ -29,6 +29,7 @@ from ura.bench.metrics import SuiteMetrics
 from ura.bench.mismatch_env import BlackBoxTargetEnv
 from ura.fk import DifferentiableFK
 from ura.interfaces import WAVState, compute_state_delta
+from ura.model import _bf16
 from ura.model import DEFAULT_ADAM_V2_CKPT, PartyMimicExternalBridge, RewardConfig, WAVTransformer
 from ura.graph import BackwardReplay, ForwardReplay
 from ura.model.imagination import critic_loss, imagine
@@ -475,6 +476,9 @@ def run_ura_adaptation(cfg: AdaptConfig) -> Dict[str, object]:
             )
         ck = torch.load(cfg.wav_ckpt, map_location=device, weights_only=False)
         wav = WAVTransformer.from_checkpoint(ck, device)
+
+    if cfg.use_bf16 and cfg.policy_type == "external_pm":
+        _bf16.prepare(wav)
 
     # 3. Initialize target policy (external PartyMimic 250k tracker OR URA internal actor)
     total_budget = cfg.max_target_steps

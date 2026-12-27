@@ -48,6 +48,8 @@ def inputs(args, cfg):
 
 def update(code, model, cfg, data, seed):
     env, fk, bridge, batch = data
+    if code is imagination:
+        adapt._bf16.prepare(model)
     model.requires_grad_(False)
     bridge.zero_grad(set_to_none=True)
     torch.manual_seed(seed)

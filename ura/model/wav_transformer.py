@@ -21,6 +21,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from ura.model import _bf16
+
 
 # Exact 7x7 block attention mask from URA Fig. 1 / SPEC.md Section 3.2
 # Group order: [0: M, 1: H_old, 2: H_recent, 3: S, 4: R, 5: Q_a, 6: Q_s]
@@ -93,9 +95,14 @@ class RMSNorm(nn.Module):
     def __init__(self, dim: int, eps: float = 1e-6):
         super().__init__()
         self.eps = eps
+        self._rms_op = None
         self.weight = nn.Parameter(torch.ones(dim))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if self._rms_op is not None:
+            fused = _bf16.norm(self._rms_op, x, self.weight, self.eps)
+            if fused is not None:
+                return fused
         norm_sq = x.float().pow(2).mean(dim=-1, keepdim=True)
         out = x * torch.rsqrt(norm_sq + self.eps).to(x.dtype)
         return out * self.weight
@@ -162,12 +169,20 @@ class MoTLayer(nn.Module):
         self.n_heads = cfg.n_heads
         self.d_head = cfg.d_model // cfg.n_heads
         self.rope_theta = cfg.rope_theta
+        self._rope_op = None
         self.ctx = RoleSubLayer(cfg.d_model, cfg.d_ff, eps=cfg.eps)
         self.wm = RoleSubLayer(cfg.d_model, cfg.d_ff, eps=cfg.eps)
         self.act = RoleSubLayer(cfg.d_model, cfg.d_ff, eps=cfg.eps)
 
     def _get_role(self, role: str) -> RoleSubLayer:
         return {"ctx": self.ctx, "wm": self.wm, "act": self.act}[role]
+
+    def _rotate(self, x, positions):
+        if self._rope_op is not None:
+            fused = _bf16.rotate(self._rope_op, x, positions)
+            if fused is not None:
+                return fused
+        return _apply_rope(x, positions, self.rope_theta)
 
     def _split_heads(self, t: torch.Tensor) -> torch.Tensor:
         B, L, D = t.shape
@@ -208,8 +223,8 @@ class MoTLayer(nn.Module):
             kh = self._split_heads(k)
             vh = self._split_heads(v)
             if pos is not None:
-                qh = _apply_rope(qh, pos, self.rope_theta)
-                kh = _apply_rope(kh, pos, self.rope_theta)
+                qh = self._rotate(qh, pos)
+                kh = self._rotate(kh, pos)
             qs.append(qh)
             ks.append(kh)
             vs.append(vh)

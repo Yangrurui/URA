@@ -1,0 +1,65 @@
+"""Each check includes backward. Matching values alone misses residual-order drift."""
+
+import pytest
+import torch
+from hypothesis import given, settings, strategies as st
+
+from ura.model import _bf16
+from ura.model.wav_transformer import RMSNorm, _apply_rope
+
+
+@pytest.fixture(scope="module")
+def kernels():
+    if not torch.cuda.is_available() or not _bf16.supported(torch.device("cuda")):
+        pytest.skip("specialized CUDA implementation unavailable")
+    device = torch.device("cuda", torch.cuda.current_device())
+    return tuple((device, op) for op in _bf16.compile_ops(device))
+
+
+def check(x, actual, expected, grad):
+    torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+    a, = torch.autograd.grad(actual, x, grad)
+    b, = torch.autograd.grad(expected, x, grad)
+    torch.testing.assert_close(a, b, rtol=0, atol=0)
+
+
+@settings(max_examples=32)
+@given(st.sampled_from([32, 64, 128, 256, 320, 512, 640]), st.integers(0, 65535), st.booleans())
+def test_rms_residual_adjoint(kernels, rows, seed, residual):
+    rng = torch.Generator(device="cuda").manual_seed(seed)
+    layer = RMSNorm(256).cuda().requires_grad_(False)
+    layer.weight.normal_(generator=rng)
+    x = torch.randn((rows, 1, 256), device="cuda", generator=rng, dtype=torch.bfloat16, requires_grad=True)
+    expected = layer(x)
+    layer._rms_op = kernels[0]
+    actual = layer(x)
+    assert actual.grad_fn.name().endswith("_RMSBackward")
+    if residual:
+        expected, actual = expected + x, actual + x
+    grad = torch.randn(expected.shape, device="cuda", generator=rng)
+    check(x, actual, expected, grad)
+
+
+@settings(max_examples=24)
+@given(st.sampled_from([32, 64, 128]), st.sampled_from([8, 10]), st.integers(0, 65535))
+def test_rotary_strided_inputs(kernels, batch, length, seed):
+    rng = torch.Generator(device="cuda").manual_seed(seed)
+
+    def rand(*shape):
+        return torch.randn(shape, device="cuda", generator=rng, dtype=torch.bfloat16)
+
+    x = rand(batch, length, 4, 64).transpose(1, 2).requires_grad_()
+    positions = tuple(rand(2, length, 32).float().unbind(0))
+    grad = rand(batch, 4, 23, 64)[:, :, 4:4+length]
+    actual = _bf16.rotate(kernels[1], x, positions)
+    check(x, actual, _apply_rope(x, positions), grad)
+
+
+def test_fused_ops_refuse_unvalidated_layouts(kernels):
+    x = torch.ones(32, 256, device="cuda", dtype=torch.bfloat16)
+    weight = torch.ones(256, device="cuda")
+    assert _bf16.norm(kernels[0], x[:-1], weight, 1e-6) is None
+    assert _bf16.norm(kernels[0], x.float(), weight, 1e-6) is None
+    assert _bf16.norm(kernels[0], x, weight.requires_grad_(), 1e-6) is None
+    pos = tuple(x[:, :32] for _ in range(2))
+    assert _bf16.rotate(kernels[1], x.view(1, 4, 32, 64), pos) is None

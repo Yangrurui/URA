@@ -1,0 +1,188 @@
+"""Optional small CUDA operators for the frozen, BF16 Adam rollout on s92."""
+
+import os
+import warnings
+
+import torch
+
+
+_COMMON = r"""
+using bf = unsigned short;
+__device__ __forceinline__ float fp(bf x) { return __uint_as_float(unsigned(x) << 16); }
+__device__ __forceinline__ bf cast(float x) {
+    bf y;
+    asm("cvt.rn.bf16.f32 %0, %1;" : "=h"(y) : "f"(x));
+    return y;
+}
+
+// Match ATen's aligned four-float loads, lane accumulators and shuffle order.
+__device__ float row_sum(const float (&x)[8]) {
+    float s = x[0] + x[4];
+    #pragma unroll
+    for (int i=1; i<4; ++i) s += (x[i] + x[i+4]);
+    #pragma unroll
+    for (int d=1; d<32; d*=2) s += __shfl_down_sync(0xffffffff, s, d);
+    return __shfl_sync(0xffffffff, s, 0);
+}
+"""
+
+_RMS_SOURCE = r"""
+__global__ void rms(const bf *x, const float *weight, float *y, float *inv,
+                    const float *dy, bf *dx, bf *dn, float eps, int backward) {
+    int row = blockIdx.x * blockDim.y + threadIdx.y;
+    int offset = row * 256;
+    float v[8], g[8], part[8];
+    #pragma unroll
+    for (int i=0; i<8; ++i) {
+        int k = 4*threadIdx.x + 128*(i/4) + i%4;
+        v[i] = fp(x[offset+k]);
+        if (backward) {
+            g[i] = fp(cast(dy[offset+k] * weight[k]));
+            part[i] = fp(cast(g[i] * v[i]));
+        } else {
+            part[i] = v[i] * v[i];
+        }
+    }
+    float sum = row_sum(part);
+    float r = backward ? inv[row] : rsqrtf(sum / 256.0f + eps);
+    if (!backward && threadIdx.x == 0) inv[row] = r;
+    float scale = (-0.5f * fp(cast(sum))) * (r*r*r) / 256.0f;
+    float rounded = fp(cast(r));
+    #pragma unroll
+    for (int i=0; i<8; ++i) {
+        int k = 4*threadIdx.x + 128*(i/4) + i%4;
+        if (backward) {
+            dx[offset+k] = cast(g[i] * rounded);
+            dn[offset+k] = cast(scale * (2.0f*v[i]));
+        } else {
+            y[offset+k] = fp(cast(v[i] * rounded)) * weight[k];
+        }
+    }
+}
+"""
+
+_ROPE = r"""
+__global__ void rotate(const bf *x, const bf *c, const bf *s, bf *y, int heads, int len,
+                       int batch_stride, int head_stride, int time_stride, int backward) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    int lane = i % 32;
+    int t = (i / 32) % len;
+    int bh = (i / 32) / len;
+    int off = (bh/heads)*batch_stride + (bh%heads)*head_stride + t*time_stride + 2*lane;
+    float a = fp(x[off]), b = fp(x[off+1]);
+    float cos = fp(c[32*t+lane]), sin = fp(s[32*t+lane]);
+    if (backward) sin = -sin;
+    y[2*i] = cast(fp(cast(a*cos)) - fp(cast(b*sin)));
+    y[2*i+1] = cast(fp(cast(a*sin)) + fp(cast(b*cos)));
+}
+"""
+
+
+def _launch(op, grid, block, args):
+    # A fresh autograd worker can have no current driver context.
+    with torch.cuda.device(args[0].device):
+        torch.cuda.current_blas_handle()
+        op(grid=grid, block=block, args=args)
+
+
+class _RMS(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, x, norm_input, weight, eps, op):
+        y = torch.empty_like(x, dtype=torch.float32)
+        inv = y.new_empty(x.numel() // 256)
+        grid = (len(inv) // 4, 1, 1)
+        _launch(op, grid, (32, 4, 1), [x, weight, y, inv, y, x, x, float(eps), 0])
+        ctx.save_for_backward(x, weight, inv)
+        ctx.op, ctx.grid = op, grid
+        return y
+
+    @staticmethod
+    @torch.autograd.function.once_differentiable
+    def backward(ctx, grad):
+        x, weight, inv = ctx.saved_tensors
+        dx, dn = torch.empty_like(x), torch.empty_like(x)
+        _launch(ctx.op, ctx.grid, (32, 4, 1), [x, weight, grad, inv, grad.contiguous(), dx, dn, 0.0, 1])
+        return dx, dn, None, None, None
+
+
+def _rotate(op, x, cos, sin, backward):
+    y = x.new_empty(x.shape)
+    _, heads, length, _ = x.shape
+    args = [x, cos, sin, y, heads, length, *x.stride()[:3], int(backward)]
+    _launch(op, (x.numel() // 512, 1, 1), (256, 1, 1), args)
+    return y
+
+
+class _RoPE(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, x, cos, sin, op):
+        ctx.save_for_backward(cos, sin)
+        ctx.op = op
+        return _rotate(op, x, cos, sin, False)
+
+    @staticmethod
+    @torch.autograd.function.once_differentiable
+    def backward(ctx, grad):
+        if grad.stride(-1) != 1 or sum(n*s for n, s in zip(grad.shape, grad.stride())) >= 2**31:
+            grad = grad.contiguous()
+        return _rotate(ctx.op, grad, *ctx.saved_tensors, True), None, None, None
+
+
+def compile_ops(device):
+    with torch.cuda.device(device):
+        common = dict(header_code=_COMMON, nvcc_options=["--fmad=false"])
+        return (torch.cuda._compile_kernel(_RMS_SOURCE, "rms", **common),
+                torch.cuda._compile_kernel(_ROPE, "rotate", **common))
+
+
+def supported(device):
+    return (
+        device.type == "cuda" and hasattr(torch.cuda, "_compile_kernel")
+        and os.getenv("URA_FUSED_BF16", "1") == "1" and torch.__version__.startswith("2.9.")
+        and torch.cuda.get_device_capability(device) == (8, 9)
+    )
+
+
+def prepare(wav):
+    """Opt in only the local adaptation model and the validated runtime."""
+    from .wav_transformer import MoTLayer, RMSNorm
+
+    device = wav.pos_old.device
+    if not supported(device):
+        return False
+    try:
+        rms, rope = compile_ops(device)
+    except (OSError, RuntimeError) as exc:
+        warnings.warn(f"NVRTC unavailable, using PyTorch operators: {exc}", RuntimeWarning, stacklevel=2)
+        return False
+    for layer in wav.modules():
+        if isinstance(layer, RMSNorm):
+            layer._rms_op = device, rms
+        if isinstance(layer, MoTLayer):
+            layer._rope_op = device, rope
+    return True
+
+
+def norm(op, x, weight, eps):
+    device, kernel = op
+    rows = x.numel() // 256
+    if (x.shape[-1] == 256 and rows >= 32 and rows % 4 == 0 and x.numel() < 2**31
+            and x.dtype == torch.bfloat16 and x.device == device and x.is_contiguous()
+            and weight.dtype == torch.float32 and weight.device == device and weight.shape == (256,)
+            and weight.is_contiguous() and not weight.requires_grad):
+        # The residual has accumulated when the two BF16 adjoints arrive.
+        # Autograd must add each contribution to it separately, in order.
+        return _RMS.apply(x, x, weight, eps, kernel)
+    return None
+
+
+def rotate(op, x, positions):
+    device, kernel = op
+    if (x.ndim != 4 or x.shape[-1] != 64 or x.stride(-1) != 1 or x.device != device or x.dtype != torch.bfloat16
+            or not x.numel() or x.numel() % 512 or x.numel() >= 2**31 or not isinstance(positions, tuple)
+            or len(positions) != 2 or sum(n * s for n, s in zip(x.shape, x.stride())) >= 2**31):
+        return None
+    if not all(t.device == device and t.shape == (x.shape[2], 32) and t.is_contiguous()
+               and not t.requires_grad for t in positions):
+        return None
+    return _RoPE.apply(x, positions[0].bfloat16(), positions[1].bfloat16(), kernel)
