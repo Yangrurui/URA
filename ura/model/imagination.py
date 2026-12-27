@@ -67,7 +67,35 @@ def _trajectory_reward(fk, ref, morph, frames, shift, rows, cfg, forcing):
     return rewards.view(horizon, width), dones.view(horizon, width)
 
 
+class _FrozenRollout(torch.nn.Module):
+    """Cast frozen linear weights once per rollout instead of once per layer invocation."""
+
+    def __init__(self, wav):
+        super().__init__()
+        self.wav = wav
+
+    def forward(self, *args):
+        return _unroll(self.wav, *args)
+
+    def run(self, *args):
+        # Do not convert RMSNorm, the state buffers or the FP32 critic update.
+        # Capture these casts inside the graph so calibration changes are visible.
+        params = {
+            f"{name}.{key}": param.bfloat16()
+            for name, layer in self.named_modules() if isinstance(layer, torch.nn.Linear)
+            for key, param in layer.named_parameters() if not param.requires_grad
+        }
+        return torch.func.functional_call(self, params, args)
+
+
 def imagine(wav, env, fk, starts, cfg, reward_cfg, bridge=None, *, pretraining=False):
+    args = env, fk, starts, cfg, reward_cfg, bridge, pretraining
+    if not pretraining and bridge is not None and cfg.use_bf16 and starts["state_0"].is_cuda:
+        return _FrozenRollout(wav).run(*args)
+    return _unroll(wav, *args)
+
+
+def _unroll(wav, env, fk, starts, cfg, reward_cfg, bridge, pretraining):
     """Batch fixed goals, preserving the per-step gradient order of state, reward and history."""
     morph, ref = env.morph, env.reference
     scale, mask = morph.length_scale, morph.slot_mask
