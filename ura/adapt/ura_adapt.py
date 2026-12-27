@@ -30,7 +30,7 @@ from ura.bench.mismatch_env import BlackBoxTargetEnv
 from ura.fk import DifferentiableFK
 from ura.interfaces import WAVState, compute_state_delta
 from ura.model import DEFAULT_ADAM_V2_CKPT, PartyMimicExternalBridge, RewardConfig, WAVTransformer
-from ura.graph import BackwardReplay
+from ura.graph import BackwardReplay, ForwardReplay
 from ura.model.imagination import critic_loss, imagine
 from ura.model.rollout import open_loop, prediction_loss, prediction_metrics
 
@@ -262,6 +262,7 @@ def _eval_target_wm_nse(
     horizons: Tuple[int, ...] = (8, 32),
     batch_size: int = 64,
     use_bf16: bool = True,
+    replay=None,
 ) -> Dict[str, Optional[float]]:
     max_h = max(horizons)
     win = buf.sample_wm_windows(batch_size=batch_size, k_steps=max_h, hist_len=50)
@@ -275,7 +276,10 @@ def _eval_target_wm_nse(
         with torch.random.fork_rng(devices=[device] if device.type == "cuda" else []):
             scores = _eval_target_wm_nse(wav, buf, kappa_r, slot_mask, length_scale, shorter, batch_size, use_bf16)
         return scores | missing
-    predicted = open_loop(wav, win, kappa_r, slot_mask, length_scale, use_bf16)
+    def predict(batch):
+        return open_loop(wav, batch, kappa_r, slot_mask, length_scale, use_bf16)
+
+    predicted = predict(win) if replay is None else replay(predict, win)
     return {f"target_{k}": v for k, v in prediction_metrics(predicted, win, slot_mask, horizons).items()}
 
 
@@ -352,6 +356,18 @@ def _imagination_policy_and_critic_update(
     }
 
 
+def _external_policy(bridge):
+    replay = ForwardReplay()
+
+    def predict(batch):
+        return bridge.forward_canonical(batch["history"], batch["goal"])[0]
+
+    def act(history, out):
+        return replay(predict, {"history": history, "goal": out.pm_goal})
+
+    return act
+
+
 @torch.no_grad()
 def _collect_target_rollouts(
     env: BlackBoxTargetEnv,
@@ -366,11 +382,12 @@ def _collect_target_rollouts(
     """Collect strictly <= step_budget privilege-free transitions from BlackBoxTargetEnv."""
     writer = EpisodeWriter(buf, env, step_budget)
     out = env.reset()
+    external = _external_policy(bridge) if policy_type == "external_pm" else None
     history = ActorHistory(out.obs_proprio)
     pm = out.pm_obs[:, None].expand(-1, 10, -1)
     while writer.remaining > 0:
-        if policy_type == "external_pm":
-            action, _ = bridge.forward_canonical(pm, out.pm_goal)
+        if external is not None:
+            action = external(pm, out)
         else:
             action = history.predict(wav, env.reference, out.frame_idx, out.clip_id, out.wav_state_est, env.morph, use_bf16)
         if expl_noise > 0:
@@ -414,10 +431,7 @@ def evaluate_policy_on_suite(
         seed=0,
     )
     if policy_type == "external_pm":
-        def external(hist, out):
-            return bridge.forward_canonical(hist, out.pm_goal)[0]
-
-        return evaluate_blackbox(env, suite_label, external, "canonical")
+        return evaluate_blackbox(env, suite_label, _external_policy(bridge), "canonical")
 
     history = None
     previous = None
@@ -518,6 +532,9 @@ def run_ura_adaptation(cfg: AdaptConfig) -> Dict[str, object]:
     total_steps_used = 0
 
     calibration, policy = BackwardReplay(), BackwardReplay()
+    diagnostic = ForwardReplay()
+    # Adaptation has one fixed model and no DDP communication to initialize.
+    calibration.warmup_steps = policy.warmup_steps = 1
     for rnd, steps_this_round in enumerate(rounds, 1):
         t_r0 = time.perf_counter()
         collected = _collect_target_rollouts(
@@ -541,7 +558,7 @@ def run_ura_adaptation(cfg: AdaptConfig) -> Dict[str, object]:
 
         wm_nse_before = _eval_target_wm_nse(
             wav, buf, morph.kappa, morph.slot_mask, morph.length_scale,
-            horizons=(8, 32), batch_size=min(64, max(16, cfg.wm_batch_size)), use_bf16=cfg.use_bf16,
+            horizons=(8, 32), batch_size=min(64, max(16, cfg.wm_batch_size)), use_bf16=cfg.use_bf16, replay=diagnostic,
         )
 
         # ---- Stage 1: World-Model Calibration ----
@@ -574,7 +591,7 @@ def run_ura_adaptation(cfg: AdaptConfig) -> Dict[str, object]:
         )
         wm_nse_after = _eval_target_wm_nse(
             wav, buf, morph.kappa, morph.slot_mask, morph.length_scale,
-            horizons=(8, 32), batch_size=min(64, max(16, cfg.wm_batch_size)), use_bf16=cfg.use_bf16,
+            horizons=(8, 32), batch_size=min(64, max(16, cfg.wm_batch_size)), use_bf16=cfg.use_bf16, replay=diagnostic,
         )
 
         # ---- Stage 2: Differentiable Imagination Policy & Critic Update ----

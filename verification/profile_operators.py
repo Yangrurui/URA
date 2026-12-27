@@ -16,6 +16,7 @@ from ura.adapt import ura_adapt as adapt
 from ura.bench.mismatch_env import BlackBoxTargetEnv
 from ura.graph import BackwardReplay
 from ura.model import imagination as imag
+from ura.model import wav_transformer as layers
 from ura.model.wav_transformer import WAVTransformer
 from ura.reference import Reference
 
@@ -50,15 +51,18 @@ def annotations():
             (adapt, "imagine"), (adapt, "critic_loss"), (adapt, "prediction_loss"),
             (imag, "_score"), (imag, "integrate_state"), (imag, "history_groups"),
             (imag, "compute_tracking_reward_and_done"), (Reference, "window"),
+            (layers.RMSNorm, "forward"), (layers, "_apply_rope"), (layers.SwiGLU, "forward"),
+            (layers.RoleSubLayer, "qkv"), (layers.F, "scaled_dot_product_attention"),
             (WAVTransformer, "forward_wm_step"), (WAVTransformer, "forward_value"),
-            (WAVTransformer, "encode_wm_context"), (WAVTransformer, "predict_delta_from_cache"),
+            (WAVTransformer, "encode_wm_context"), (WAVTransformer, "_encode_context"), (WAVTransformer, "predict_delta_from_cache"),
             (adapt.PartyMimicExternalBridge, "forward_canonical"),
             (adapt.PartyMimicExternalBridge, "bc_anchor_loss"),
             (adapt.DifferentiableFK, "forward_state_with_vel"),
             (adapt.DifferentiableFK, "trajectory_bodies"), (adapt.DifferentiableFK, "trajectory_row"),
             (torch.Tensor, "backward"),
         ):
-            patches.enter_context(patch.object(owner, name, mark(getattr(owner, name), name)))
+            label = owner.__name__ if name == "forward" else name
+            patches.enter_context(patch.object(owner, name, mark(getattr(owner, name), label)))
         yield
 
 
@@ -72,6 +76,8 @@ def run():
     step = BlackBoxTargetEnv.step
 
     def measured(graph, backward, batch, params):
+        if not params:
+            return replay(graph, backward, batch, params)
         name = "actor" if "a_prev_0" in batch else "calibration"
         counts[name] += 1
         if counts[name] == 7:

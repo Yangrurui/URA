@@ -35,6 +35,7 @@ class BackwardReplay:
         self.enabled = os.getenv("URA_CUDA_GRAPHS", "1") == "1" if enabled is None else enabled
         self.graph = None
         self.warmups = 0
+        self.warmup_steps = 2
 
     def __call__(self, backward, batch, params):
         device = next(iter(batch.values())).device
@@ -42,7 +43,7 @@ class BackwardReplay:
             return backward(batch)
         if not self.warmups:
             self.stream = torch.cuda.Stream(device=device)
-        if self.warmups < 2:
+        if self.warmups < self.warmup_steps:
             self.warmups += 1
             caller = torch.cuda.current_stream(device)
             self.stream.wait_stream(caller)
@@ -69,3 +70,12 @@ class BackwardReplay:
                 param.grad = grad
         self.graph.replay()
         return self.result
+
+
+class ForwardReplay(BackwardReplay):
+    """Inference on fixed input layouts, borrowed results, no optimizer or parameter gradients."""
+
+    def __call__(self, forward, batch):
+        if torch.is_grad_enabled():
+            return forward(batch)
+        return super().__call__(forward, batch, ())
