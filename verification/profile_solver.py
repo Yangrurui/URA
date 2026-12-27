@@ -13,6 +13,7 @@ import warp as wp
 from mujoco_warp._src import forward as dynamics
 
 from scripts.run_ura_adapt import main
+from ura.bench import _small_step
 from ura.bench.mismatch_env import BlackBoxTargetEnv
 
 
@@ -35,11 +36,15 @@ def instrument(sim, capture, env, action):
     counters = [wp.to_torch(x) for x in (data.solver_niter, data.nefc, data.nacon, data.overflow)]
     points, rows, timing = [], [], []
     integrate = sim.step
+    optimized = _small_step.AdamStep.step
 
-    def step():
+    def step(instance=None):
         points.clear()
         entry(points, "start")
-        integrate()
+        if instance is None:
+            integrate()
+        else:
+            optimized(instance)
         entry(points, "end")
         timing.append(points.copy())
         rows.append(torch.cat(counters))
@@ -51,12 +56,13 @@ def instrument(sim, capture, env, action):
         (dynamics.collision_driver, "collision"), (dynamics.constraint, "make_constraint"),
         (smooth, "transmission"), (smooth, "com_vel"), (smooth, "rne"),
         (dynamics, "fwd_actuation"), (dynamics, "fwd_acceleration"),
-        (dynamics.solver, "solve"), (dynamics, "implicit"),
+        (dynamics.solver, "solve"), (_small_step.AdamStep, "solve"), (dynamics, "implicit"),
     )
     with ExitStack() as patches:
         for module, name in phases:
             patches.enter_context(patch.object(module, name, marked(getattr(module, name), points, name)))
         patches.enter_context(patch.object(sim, "step", step))
+        patches.enter_context(patch.object(_small_step.AdamStep, "step", step))
         capture(env, action)
     assert len(timing) == env._decimation
     return timing, rows

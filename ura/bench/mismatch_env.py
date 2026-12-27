@@ -270,6 +270,7 @@ class BlackBoxTargetEnv:
         self._apply_hidden_mismatch()
         self._control, self._motors = vector_control(self._sim_env)
         self._readout_graph = self._step_graph = None
+        self._dynamics = None
         self._warmups = 0
         self._replay_readout = (
             torch.device(device).type == "cuda" and estimator_mode == "clean" and not self._sim_env.pipe.stateful
@@ -506,6 +507,7 @@ class BlackBoxTargetEnv:
         """Capture all four integrations on Torch's stream, including Warp solver loops."""
         import mujoco
         import warp as wp
+        from . import _small_step
 
         sim = self._sim_env.sim
         self._step_action = action.clone()
@@ -516,9 +518,11 @@ class BlackBoxTargetEnv:
         previous = sim.use_cuda_graph
         opt = sim.wp_model.opt
         flags = opt.disableflags
+        skip_sensors = self._skip_unused_sensors()
+        self._dynamics = _small_step.prepare(sim, action.device) if skip_sensors else None
         try:
             sim.use_cuda_graph = False
-            if self._skip_unused_sensors():
+            if skip_sensors:
                 opt.disableflags = int(flags) | int(mujoco.mjtDisableBit.mjDSBL_SENSOR)
             with wp.ScopedStream(warp_stream, sync_enter=False, sync_exit=False), capture(stream) as graph:
                 with wp.ScopedCapture(stream=warp_stream, external=True, capture_mode=wp.CaptureMode.GLOBAL) as kernels:
@@ -562,13 +566,14 @@ class BlackBoxTargetEnv:
         target_new = self.morph.default_q_native.unsqueeze(0) + self.morph.action_scale_native.unsqueeze(0) * a_pm
         delay = int(self._profile.action_delay_substeps)
         dec = self._decimation
+        physics = self._dynamics if capturing and self._dynamics is not None else self._sim_env.sim
 
         for sub in range(dec):
             age = command_age(delay, sub, dec)
             t_sub = self._target_hist[:, age - 1] if age else target_new
             t_eff = self._apply_backlash(t_sub)
             self._set_control(t_eff, capturing)
-            self._sim_env.sim.step()
+            physics.step()
             self._sim_env.scene.update(self._physics_dt)
 
         history = torch.cat((target_new[:, None], self._target_hist[:, :-1]), dim=1)

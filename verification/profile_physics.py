@@ -1,4 +1,4 @@
-"""Time the four unmodified simulator calls inside each CUDA graph, including solver loops."""
+"""Time the four simulator calls inside each CUDA graph, including solver loops."""
 
 import json
 from collections import defaultdict
@@ -29,7 +29,7 @@ def run():
     def timed_advance(env, action, capturing=False):
         if not capturing:
             return advance(env, action)
-        sim = env._sim_env.sim
+        sim = getattr(env, "_dynamics", None) or env._sim_env.sim
         integrate = sim.step
         pairs = []
 
