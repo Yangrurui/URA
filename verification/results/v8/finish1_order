@@ -1,0 +1,104 @@
+[
+  {
+    "width": 1,
+    "ordered": true,
+    "substeps": 6000,
+    "total_ms": [
+      1831.3963512182236,
+      1831.231486581266,
+      1402.5267187319696
+    ],
+    "solves": 6000,
+    "max_rows": 157,
+    "max_iterations": 10,
+    "differences": {
+      "repeat": {
+        "qacc": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "Ma": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "qfrc": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "niter": {
+          "different": 0,
+          "max_abs": 0.0
+        }
+      },
+      "candidate": {
+        "qacc": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "Ma": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "qfrc": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "niter": {
+          "different": 0,
+          "max_abs": 0.0
+        }
+      }
+    }
+  },
+  {
+    "width": 2,
+    "ordered": true,
+    "substeps": 6000,
+    "total_ms": [
+      2160.5007359087467,
+      2160.372736275196,
+      1659.352063614875
+    ],
+    "solves": 12000,
+    "max_rows": 157,
+    "max_iterations": 10,
+    "differences": {
+      "repeat": {
+        "qacc": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "Ma": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "qfrc": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "niter": {
+          "different": 0,
+          "max_abs": 0.0
+        }
+      },
+      "candidate": {
+        "qacc": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "Ma": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "qfrc": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "niter": {
+          "different": 0,
+          "max_abs": 0.0
+        }
+      }
+    }
+  }
+]

@@ -191,11 +191,13 @@ class AdamStep:
         from mujoco_warp._src import solver, types
         from ._contact import Contacts
         from ._drive import Drive
+        from . import _descent
 
         self.m, self.d = model, data
         self.tree = BodyTree(model, data)
         self.contacts = Contacts(model, data)
         self.drive = Drive(model, data)
+        self.finish = _descent.prepare(model, data)
         self.mass, self.update = kernels
         # The generic simulator normally compiles only the variant with in-line Jv.
         opt = model.opt
@@ -238,20 +240,15 @@ class AdamStep:
             d.efc.type, d.efc.id, d.efc.D, d.efc.frictionloss, d.nacon, ctx.Jaref, ctx.ls_exhausted, ctx.done,
         ], outputs=[d.efc.force, d.efc.state, ctx.quad_changed_ids, ctx.quad_changed_count, ctx.state_changed_count])
         self.gradient(ctx, init)
-        solver._cholesky_factorize_solve(m, d, ctx, skip_unchanged=not init, skip_noflip=not init)
 
     def iteration(self, ctx):
-        import warp as wp
         from mujoco_warp._src import solver
 
         m, d = self.m, self.d
         self.multiply(ctx)
         solver._linesearch_iterative(m, d, ctx, fuse_jv=False)
         self.constraints(ctx, init=False)
-        wp.launch(solver._solve_done, dim=d.nworld, inputs=[
-            m.nv, m.opt.tolerance, m.opt.iterations, m.stat.meaninertia, ctx.grad_dot,
-            ctx.newton_decrement, ctx.improvement, ctx.done,
-        ], outputs=[d.solver_niter, self.active, ctx.done])
+        self.finish(ctx, self.active)
 
     def solve(self):
         import warp as wp
@@ -261,6 +258,7 @@ class AdamStep:
         ctx = self.ctx
         self.multiply(ctx, init=True)
         self.constraints(ctx, init=True)
+        solver._cholesky_factorize_solve(m, d, ctx)
         wp.capture_while(self.active, while_body=self.iteration, ctx=ctx)
         wp.launch(solver._qfrc_constraint_from_grad, dim=(d.nworld, m.nv),
                   inputs=[d.qfrc_smooth, d.efc.Ma, ctx.grad, ctx.grad_scale], outputs=[d.qfrc_constraint])
@@ -281,6 +279,6 @@ class AdamStep:
         d.energy.zero_()
         smooth.com_vel(m, d)
         self.tree.rne()
-        forward.fwd_acceleration(m, d, factorize=True)
+        self.drive.fwd_acceleration()
         self.solve()
         self.drive.implicit()

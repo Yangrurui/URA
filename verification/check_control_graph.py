@@ -62,6 +62,7 @@ def check(path, profile, width, steps):
     flags = sim.sim.wp_model.opt.disableflags
     skip_sensors = env._skip_unused_sensors()
     poisoned = 0
+    scratch_steps = 0
     targets = []
     live = env.reset()
     other = baseline(path, env, targets)
@@ -83,6 +84,11 @@ def check(path, profile, width, steps):
         if poison:
             data.sensordata[:].fill_(float("nan"))
             poisoned += 1
+        if poison and getattr(env, "_dynamics", None) is not None:
+            import warp as wp
+            for key in ("qacc_smooth", "qLD", "qLDiagInv"):
+                wp.to_torch(getattr(sim.sim.wp_data, key)).fill_(float("nan"))
+            scratch_steps += 1
         targets.clear()
         with _rotations.using(op):
             live = env.step(action)
@@ -106,7 +112,7 @@ def check(path, profile, width, steps):
     assert env._step_graph is not None
     return dict(steps=steps, width=width, physics_ticks=ticks.item(), resets=resets,
                 torques=ticks.item() * width * 25, fused_readout=op is not None, fused_torque=fused_torque,
-                poison_steps=poisoned)
+                poison_steps=poisoned, scratch_poison_steps=scratch_steps)
 
 
 if __name__ == "__main__":

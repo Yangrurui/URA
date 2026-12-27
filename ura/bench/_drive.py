@@ -98,3 +98,13 @@ class Drive:
         m, d = self.m, self.d
         smooth.factor_solve_i(m, d, self.matrix, self.factor, self.inv, self.acc, d.efc.Ma)
         forward._advance(m, d, self.acc)
+
+    def fwd_acceleration(self):
+        # Warm-started Newton reads qacc_warmstart, never qacc_smooth. Implicit
+        # integration solves a different matrix. Skip only the unused factor
+        # and its private qLD, qLDiagInv and qacc_smooth scratch buffers.
+        m, d = self.m, self.d
+        wp.launch(forward._qfrc_smooth(False), dim=(d.nworld, m.nv), inputs=[
+            m.body_treeid, m.dof_bodyid, d.qfrc_applied, d.tree_awake, d.qfrc_bias, d.qfrc_passive, d.qfrc_actuator,
+        ], outputs=[d.qfrc_smooth])
+        forward.xfrc_accumulate(m, d, d.qfrc_smooth)

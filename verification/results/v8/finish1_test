@@ -1,0 +1,104 @@
+[
+  {
+    "width": 1,
+    "ordered": false,
+    "substeps": 4800,
+    "total_ms": [
+      1021.4778872355819,
+      1020.3996150940657,
+      680.5268491394818
+    ],
+    "solves": 4800,
+    "max_rows": 153,
+    "max_iterations": 10,
+    "differences": {
+      "repeat": {
+        "qacc": {
+          "different": 267,
+          "max_abs": 0.00927734375
+        },
+        "Ma": {
+          "different": 266,
+          "max_abs": 0.018218994140625
+        },
+        "qfrc": {
+          "different": 267,
+          "max_abs": 0.2949676513671875
+        },
+        "niter": {
+          "different": 2,
+          "max_abs": 1.0
+        }
+      },
+      "candidate": {
+        "qacc": {
+          "different": 346,
+          "max_abs": 0.011838912963867188
+        },
+        "Ma": {
+          "different": 346,
+          "max_abs": 0.01049041748046875
+        },
+        "qfrc": {
+          "different": 346,
+          "max_abs": 0.149505615234375
+        },
+        "niter": {
+          "different": 3,
+          "max_abs": 1.0
+        }
+      }
+    }
+  },
+  {
+    "width": 2,
+    "ordered": false,
+    "substeps": 4800,
+    "total_ms": [
+      1196.4297910705209,
+      1196.5368320047855,
+      805.0964475870132
+    ],
+    "solves": 9600,
+    "max_rows": 157,
+    "max_iterations": 10,
+    "differences": {
+      "repeat": {
+        "qacc": {
+          "different": 746,
+          "max_abs": 0.012814998626708984
+        },
+        "Ma": {
+          "different": 748,
+          "max_abs": 0.0247650146484375
+        },
+        "qfrc": {
+          "different": 749,
+          "max_abs": 0.19503402709960938
+        },
+        "niter": {
+          "different": 6,
+          "max_abs": 1.0
+        }
+      },
+      "candidate": {
+        "qacc": {
+          "different": 1096,
+          "max_abs": 0.014404296875
+        },
+        "Ma": {
+          "different": 1094,
+          "max_abs": 0.021772384643554688
+        },
+        "qfrc": {
+          "different": 1095,
+          "max_abs": 0.23443603515625
+        },
+        "niter": {
+          "different": 6,
+          "max_abs": 1.0
+        }
+      }
+    }
+  }
+]
