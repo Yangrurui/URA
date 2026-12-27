@@ -6,7 +6,7 @@ from pathlib import Path
 
 import torch
 import warp as wp
-from mujoco_warp._src import solver, support, types
+from mujoco_warp._src import smooth, solver, support, types
 
 from ura.bench import _small_step
 from ura.bench.clips import get_suite_clips
@@ -124,6 +124,53 @@ def gradients(step, ctx, init):
             reference, lambda: step.gradient(ctx, init))
 
 
+def newton_direction(step, ctx, iteration, init):
+    m, d = step.m, step.d
+    h = wp.to_torch(ctx.h)
+    device = h.device
+    a = torch.randn(d.nworld, 31, 31, device=device)
+    h.fill_(float("nan"))
+    shift = (0.001, 0.05, 1.0, 80.0)[iteration % 4]
+    h[:, :31, :31].copy_((a @ a.mT + shift * torch.eye(31, device=device)).triu())
+    randomize(ctx.grad, ctx.search, ctx.search_dot, ctx.newton_decrement, ctx.grad_dot)
+    wp.to_torch(ctx.grad_dot).abs_()
+    ctx.improvement.fill_(0.0 if iteration % 3 == 0 else 1.0)
+    ids = torch.arange(d.nworld, device=device) + iteration
+    wp.to_torch(ctx.done).copy_(ids % 7 == 1)
+    wp.to_torch(ctx.state_changed_count).copy_(ids % 3)
+    step.active.fill_(d.nworld)
+    d.solver_niter.fill_(m.opt.iterations - 1 if iteration % 5 == 0 else 0)
+
+    def reference():
+        solver._cholesky_factorize_solve(m, d, ctx, skip_noflip=not init)
+        if init:
+            return
+        wp.launch(solver._solve_done, dim=d.nworld, inputs=[
+            m.nv, m.opt.tolerance, m.opt.iterations, m.stat.meaninertia, ctx.grad_dot, ctx.newton_decrement,
+            ctx.improvement, ctx.done], outputs=[d.solver_niter, step.active, ctx.done])
+
+    compare(dict(direction=ctx.search, norm=ctx.search_dot, predicted=ctx.newton_decrement, done=ctx.done,
+                 active=step.active, iterations=d.solver_niter),
+            reference, lambda: step.factors.solve(ctx, step.active, init))
+
+
+def implicit_direction(step, iteration):
+    m, d = step.m, step.d
+    randomize(d.efc.Ma)
+    matrix = step.drive.matrix
+    mass = wp.to_torch(matrix)
+    mass.uniform_(-0.02, 0.02)
+    # Strict diagonal dominance makes the synthetic sparse systems positive definite.
+    mass[:, wp.to_torch(m.M_colind) == wp.to_torch(m.M_hinit_i)] += 1.0
+    mass.mul_(10.0 ** (iteration % 9 - 4))
+    acc = step.drive.acc
+
+    def reference():
+        smooth.factor_solve_i(m, d, matrix, d.qLD, d.qLDiagInv, acc, d.efc.Ma)
+
+    compare(dict(implicit_acc=acc), reference, lambda: step.factors.implicit(matrix, acc))
+
+
 def check(width):
     env = make_env(width)
     sim = env._sim_env.sim
@@ -138,7 +185,11 @@ def check(width):
             wp.to_torch(ctx.search_unchanged)[w] = ((i // len(counts) + w) % 2 == 0)
             wp.to_torch(ctx.done)[w] = ((i // len(counts) + w) % 4 == 0)
         products(step, ctx)
-    return dict(worlds=width, constraint_counts=counts, cases=8 * len(counts), atol=0, rtol=0, grad_dot_rtol=2e-6)
+        newton_direction(step, ctx, i, init=True)
+        newton_direction(step, ctx, i, init=False)
+        implicit_direction(step, i)
+    return dict(worlds=width, constraint_counts=counts, cases=8 * len(counts),
+                directions=16 * len(counts), implicit=8 * len(counts), atol=0, rtol=0, grad_dot_rtol=2e-6)
 
 
 @torch.no_grad()

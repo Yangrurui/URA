@@ -2,7 +2,7 @@
 
 import torch
 import warp as wp
-from mujoco_warp._src import forward, smooth
+from mujoco_warp._src import forward
 
 
 def supported(m, d):
@@ -73,11 +73,10 @@ def _drive(
 
 
 class Drive:
-    def __init__(self, m, d):
+    def __init__(self, m, d, factors):
         self.m, self.d = m, d
         self.matrix = wp.empty_like(d.M)
-        self.factor = wp.empty_like(d.qLD)
-        self.inv = wp.empty_like(d.qLDiagInv)
+        self.factors = factors
         self.acc = wp.empty_like(d.qacc)
         self.indices = wp.to_torch(m.actuator_trnid)[:, 0].argsort().to(torch.int32)
         self.motor = wp.from_torch(self.indices)
@@ -96,7 +95,7 @@ class Drive:
 
     def implicit(self):
         m, d = self.m, self.d
-        smooth.factor_solve_i(m, d, self.matrix, self.factor, self.inv, self.acc, d.efc.Ma)
+        self.factors.implicit(self.matrix, self.acc)
         forward._advance(m, d, self.acc)
 
     def fwd_acceleration(self):

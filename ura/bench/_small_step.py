@@ -197,8 +197,8 @@ class AdamStep:
         self.m, self.d = model, data
         self.tree = BodyTree(model, data)
         self.contacts = Contacts(model, data)
-        self.drive = Drive(model, data)
-        self.finish = _descent.prepare(model, data)
+        self.factors = _descent.Factors(model, data)
+        self.drive = Drive(model, data, self.factors)
         self.mass, self.update = kernels
         # The generic simulator normally compiles only the variant with in-line Jv.
         opt = model.opt
@@ -207,11 +207,6 @@ class AdamStep:
         self.quadratic = types.ConstraintState.QUADRATIC.value
         self.ctx = solver._create_solver_context(model, data)
         self.active = wp.empty((1,), dtype=int, device=data.qacc.device)
-        # M is lower-triangular CSR. Cholesky consumes its transpose in the upper triangle.
-        col = wp.to_torch(model.M_colind)
-        self.lookup = col.new_full((1024,), -1)
-        self.lookup[32 * col + wp.to_torch(model.M_hinit_i)] = torch.arange(
-            col.numel(), dtype=col.dtype, device=col.device)
 
     def multiply(self, ctx, init=False):
         m, d = self.m, self.d
@@ -229,7 +224,7 @@ class AdamStep:
             d.qfrc_smooth, d.efc.Ma, ctx.alpha, ctx.grad, ctx.grad_dot, ctx.newton_decrement,
             ctx.grad_scale, ctx.search_unchanged, ctx.quad_changed_ids, ctx.quad_changed_count,
             d.efc.D, d.efc.state, ctx.h,
-        ), self.lookup, _tensor(d.M), d.M.shape[1], self.quadratic, int(init))
+        ), self.factors.lookup, _tensor(d.M), d.M.shape[1], self.quadratic, int(init))
 
     def constraints(self, ctx, init):
         import warp as wp
@@ -249,7 +244,7 @@ class AdamStep:
         self.multiply(ctx)
         solver._linesearch_iterative(m, d, ctx, fuse_jv=False)
         self.constraints(ctx, init=False)
-        self.finish(ctx, self.active)
+        self.factors.solve(ctx, self.active, init=False)
 
     def solve(self):
         import warp as wp
@@ -259,7 +254,7 @@ class AdamStep:
         ctx = self.ctx
         self.multiply(ctx, init=True)
         self.constraints(ctx, init=True)
-        solver._cholesky_factorize_solve(m, d, ctx)
+        self.factors.solve(ctx, self.active, init=True)
         wp.capture_while(self.active, while_body=self.iteration, ctx=ctx)
         wp.launch(solver._qfrc_constraint_from_grad, dim=(d.nworld, m.nv),
                   inputs=[d.qfrc_smooth, d.efc.Ma, ctx.grad, ctx.grad_scale], outputs=[d.qfrc_constraint])
