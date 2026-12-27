@@ -1,0 +1,22 @@
+{
+  "suite_a_worn": {
+    "steps": 300,
+    "width": 2,
+    "physics_ticks": 1200,
+    "resets": 9,
+    "torques": 60000,
+    "fused_readout": true,
+    "fused_torque": true,
+    "poison_steps": 0
+  },
+  "suite_b_aged": {
+    "steps": 300,
+    "width": 10,
+    "physics_ticks": 1200,
+    "resets": 9,
+    "torques": 300000,
+    "fused_readout": true,
+    "fused_torque": true,
+    "poison_steps": 0
+  }
+}

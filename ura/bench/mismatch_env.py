@@ -487,6 +487,7 @@ class BlackBoxTargetEnv:
 
     def _capture_step(self, action):
         """Capture all four integrations on Torch's stream, including Warp solver loops."""
+        import mujoco
         import warp as wp
 
         sim = self._sim_env.sim
@@ -496,16 +497,36 @@ class BlackBoxTargetEnv:
         # Nested graph launches cannot record the conditional solver nodes.
         # Only this instance changes, and only during capture.
         previous = sim.use_cuda_graph
-        sim.use_cuda_graph = False
+        opt = sim.wp_model.opt
+        flags = opt.disableflags
         try:
+            sim.use_cuda_graph = False
+            if self._skip_unused_sensors():
+                opt.disableflags = int(flags) | int(mujoco.mjtDisableBit.mjDSBL_SENSOR)
             with wp.ScopedStream(warp_stream, sync_enter=False, sync_exit=False), capture(stream) as graph:
                 with wp.ScopedCapture(stream=warp_stream, external=True, capture_mode=wp.CaptureMode.GLOBAL) as kernels:
                     self._advance(self._step_action, capturing=True)
                     self._step_snapshot = self._readout()
         finally:
+            opt.disableflags = flags
             sim.use_cuda_graph = previous
         self._warp_kernels = kernels.graph
         self._step_graph = graph
+
+    def _skip_unused_sensors(self):
+        """The stateless Adam observer reads free-joint state, never MuJoCo sensor channels."""
+        from mjlab.sensor.builtin_sensor import BuiltinSensor
+
+        env = self._sim_env
+        if env.pipe.stateful or env.spec.sensing.imu is not None or env.randomize or env.w_contact:
+            return False
+        # Only the passive views of channels declared in the original XML.
+        if env.sim.mj_model.nplugin or os.getenv("URA_SKIP_UNUSED_SENSORS", "1") != "1":
+            return False
+        callbacks = getattr(env.sim.wp_model, "callback", None)
+        if callbacks is None or any(v is not None for v in vars(callbacks).values()):
+            return False
+        return all(type(s) is BuiltinSensor and s.cfg is None for s in env.scene.sensors.values())
 
     def _set_control(self, target, capturing):
         if self._control is None:

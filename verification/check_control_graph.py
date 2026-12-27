@@ -59,6 +59,9 @@ def check(path, profile, width, steps):
     data = sim.sim.data
     fused_torque = getattr(env._control, "fused_torque", False)
     ticks, samples = instrument(env)
+    flags = sim.sim.wp_model.opt.disableflags
+    skip_sensors = env._skip_unused_sensors()
+    poisoned = 0
     targets = []
     live = env.reset()
     other = baseline(path, env, targets)
@@ -76,10 +79,19 @@ def check(path, profile, width, steps):
         action = torch.randn((width, 25), device=env.device) * (i % 3)
         if env._step_graph is None:
             samples.clear()
+        poison = skip_sensors and env._step_graph is not None
+        if poison:
+            data.sensordata[:].fill_(float("nan"))
+            poisoned += 1
         targets.clear()
         with _rotations.using(op):
             live = env.step(action)
         stock = other.step(action)
+        assert sim.sim.wp_model.opt.disableflags == flags
+        if poison:
+            # Warp forward() clears sensordata before dispatching optional sensors.
+            assert not data.sensordata[:].count_nonzero()
+            assert torch.isfinite(live.pm_obs).all()
         assert ticks.item() == env._decimation * (i + 1)
         assert len(samples) == len(targets) == env._decimation
         for _ in range(env._decimation):
@@ -93,7 +105,8 @@ def check(path, profile, width, steps):
         check_torques(sim, samples, targets)
     assert env._step_graph is not None
     return dict(steps=steps, width=width, physics_ticks=ticks.item(), resets=resets,
-                torques=ticks.item() * width * 25, fused_readout=op is not None, fused_torque=fused_torque)
+                torques=ticks.item() * width * 25, fused_readout=op is not None, fused_torque=fused_torque,
+                poison_steps=poisoned)
 
 
 if __name__ == "__main__":
