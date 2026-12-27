@@ -2,7 +2,7 @@
 """Run 4-minute single-dance Model-Free PPO specialist baseline (strictly <= 12,000 steps)."""
 from __future__ import annotations
 import argparse, json, os, sys, time
-sys.path.insert(0, "/root/URA-repro")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, "/root/PartyMimic/src")
 import torch
 from ura.bench.baselines import evaluate_policy_on_clips, train_model_free_4min_ppo

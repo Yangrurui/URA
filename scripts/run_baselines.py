@@ -12,14 +12,15 @@ import os
 import sys
 import time
 
-sys.path.insert(0, "/root/URA-repro")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, "/root/PartyMimic/src")
 
 import torch
 
 from ura.bench.baselines import evaluate_policy_all_suites, train_model_free_4min_ppo
 from ura.bench.clips import get_suite_clips
-from ura.bench.collector import collect_blackbox_rollouts
+from ura.bench.collector import collect_blackbox_rollouts, rollout_plan
+from ura.interfaces import CONTROL_DT
 from ura.bench.mismatch_env import BlackBoxTargetEnv, load_partymimic_policy
 
 
@@ -78,10 +79,11 @@ def main():
         for prof in ("suite_a_worn", "suite_b_aged"):
             for tag, sname in (("core10", "core_10"), ("hard_dance", "hard_dance")):
                 clips = get_suite_clips(sname)
+                width, _ = rollout_plan(round(args.budget_min * 60 / CONTROL_DT), 1, len(clips))
                 env = BlackBoxTargetEnv(
                     clips=clips,
                     profile=prof,
-                    num_envs=len(clips),
+                    num_envs=width,
                     device=args.device,
                     estimator_mode="low",
                     seed=args.seed,

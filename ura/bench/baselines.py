@@ -24,8 +24,9 @@ from ..interfaces import (
 )
 from ..morphology import RobotMorphology
 from .clips import ClipSpec, get_suite_clips
-from .collector import collect_blackbox_rollouts
-from .metrics import EpisodeMetrics, SuiteMetrics, aggregate_suite_metrics, compute_episode_metrics
+from .evaluation import evaluate_blackbox
+from .collector import collect_blackbox_rollouts, rollout_plan
+from .metrics import SuiteMetrics
 from .mismatch_env import BlackBoxTargetEnv
 
 
@@ -50,72 +51,7 @@ def evaluate_policy_on_clips(
         end_hold_frames=0,
         seed=seed,
     )
-    N = len(clips)
-    Hh = 10
-    clip_ids = torch.arange(N, dtype=torch.long, device=device)
-    out = env.reset(clip_indices=clip_ids)
-    obs_hist = out.pm_obs.unsqueeze(1).repeat(1, Hh, 1)
-
-    max_len = max(env.get_reference_clip_length(i) for i in range(N))
-    r_bp_list, ref_bp_list = [], []
-    r_qroot_list, ref_qroot_list = [], []
-    r_q_list, ref_q_list = [], []
-    alive_list = []
-
-    done_prev = torch.zeros(N, dtype=torch.bool, device=device)
-    for _ in range(max_len - 1):
-        alive_now = ~done_prev
-        r_bp, ref_bp, r_qr, ref_qr, r_q, ref_q = env.eval_mocap_pose()
-        r_bp_list.append(r_bp.cpu())
-        ref_bp_list.append(ref_bp.cpu())
-        r_qroot_list.append(r_qr.cpu())
-        ref_qroot_list.append(ref_qr.cpu())
-        r_q_list.append(r_q.cpu())
-        ref_q_list.append(ref_q.cpu())
-        alive_list.append(alive_now.cpu())
-
-        a_pm = policy(obs_hist, out.pm_goal)
-        out = env.step(a_pm, action_space="pm_raw")
-        obs_hist = torch.cat((obs_hist[:, 1:], out.pm_obs.unsqueeze(1)), dim=1)
-        done_prev = out.done
-        if bool(done_prev.all()):
-            break
-
-    r_bp_all = torch.stack(r_bp_list, dim=0)
-    ref_bp_all = torch.stack(ref_bp_list, dim=0)
-    r_qr_all = torch.stack(r_qroot_list, dim=0)
-    ref_qr_all = torch.stack(ref_qroot_list, dim=0)
-    r_q_all = torch.stack(r_q_list, dim=0)
-    ref_q_all = torch.stack(ref_q_list, dim=0)
-    alive_all = torch.stack(alive_list, dim=0)
-    fell_final = out.fell.cpu()
-    slot_mask = env.morph.slot_mask.cpu()
-    length_scale = env.morph.length_scale
-
-    episodes: list[EpisodeMetrics] = []
-    for i, sp in enumerate(clips):
-        full_steps = env.get_reference_clip_length(i) - 1
-        clip_steps = min(full_steps, r_bp_all.shape[0])
-        ep = compute_episode_metrics(
-            clip_id=sp.clip_id,
-            suite=suite_name,
-            robot_body_pos=r_bp_all[:clip_steps, i],
-            ref_body_pos=ref_bp_all[:clip_steps, i],
-            robot_root_quat=r_qr_all[:clip_steps, i],
-            ref_root_quat=ref_qr_all[:clip_steps, i],
-            robot_q=r_q_all[:clip_steps, i],
-            ref_q=ref_q_all[:clip_steps, i],
-            alive_mask=alive_all[:clip_steps, i],
-            fell=bool(fell_final[i].item()),
-            length_scale=length_scale,
-            slot_mask=slot_mask,
-            clip_total_steps=full_steps,
-        )
-        episodes.append(ep)
-
-    del env
-    torch.cuda.empty_cache()
-    return aggregate_suite_metrics(suite_name, episodes)
+    return evaluate_blackbox(env, suite_name, lambda hist, out: policy(hist, out.pm_goal), "pm_raw")
 
 
 def evaluate_policy_all_suites(
@@ -207,6 +143,37 @@ class _PrivilegeFreeValueNet(nn.Module):
         return self.net(x).squeeze(-1)
 
 
+def generalized_advantage(rewards, values, episode, done, gamma, lam):
+    """Reverse each episode in its original FP32 order. Episodes are independent."""
+    if rewards.ndim != 1 or any(t.shape != rewards.shape for t in (values, episode, done)):
+        raise ValueError("GAE requires equal-length vectors")
+    if not len(rewards):
+        return rewards.clone(), values.clone()
+    connected = torch.nn.functional.pad(episode[:-1] == episode[1:], (0, 1)) & (done < 0.5)
+    next_value = torch.where(connected, values.roll(-1), 0.)
+    advantage = rewards + gamma * next_value - values
+    decay = gamma * lam
+    if advantage.is_cuda and advantage.dtype == torch.float32 and not advantage.requires_grad:
+        from ._gae import accumulate
+
+        accumulate(advantage, connected, decay)
+    else:
+        for t in range(len(advantage) - 2, -1, -1):
+            if connected[t]:
+                advantage[t] = advantage[t] + decay * advantage[t + 1]
+    return advantage, advantage + values
+
+
+def _ppo_reference(env, frames):
+    # The policy reward was trained with one FK batch per round. The small-batch
+    # cache uses a different GEMM layout and its rounding shifts the PPO updates.
+    ref = env.get_reference_frames(frames)
+    fields = ("root_pos", "root_quat", "root_lin_vel_w", "root_ang_vel_w", "q_slot", "qd_slot")
+    bp, _, rotation, bv, bw = env.fk.forward_with_vel(*(ref[k].contiguous() for k in fields))
+    ref.update(body_pos_w=bp, body_rot_w=rotation, body_lin_vel_w=bv, body_ang_vel_w=bw)
+    return ref
+
+
 def train_model_free_4min_ppo(
     base_policy: nn.Module,
     train_clips: Sequence[ClipSpec],
@@ -250,21 +217,22 @@ def train_model_free_4min_ppo(
     opt_pi = torch.optim.AdamW(list(policy.dec.parameters()) + [log_std], lr=actor_lr, weight_decay=1e-4)
     opt_v = torch.optim.AdamW(val_net.parameters(), lr=critic_lr, weight_decay=1e-4)
 
+    budget = int(round(budget_minutes * 60.0 / CONTROL_DT))
+    width, rounds = rollout_plan(budget, num_rounds, len(train_clips))
     env = BlackBoxTargetEnv(
         clips=train_clips,
         profile=profile_name,
-        num_envs=len(train_clips),
+        num_envs=width,
         device=device,
         estimator_mode=estimator_mode,
         end_hold_frames=0,
         seed=seed,
     )
 
-    round_minutes = budget_minutes / num_rounds
     total_steps_used = 0
     history: list[dict] = []
 
-    for r_idx in range(num_rounds):
+    for r_idx, count in enumerate(rounds):
         policy.eval()
         cur_std = float(log_std.detach().exp().clamp(0.02, 0.25).mean().item())
         buf_path = (
@@ -273,7 +241,7 @@ def train_model_free_4min_ppo(
         buf = collect_blackbox_rollouts(
             env=env,
             policy_fn=lambda h, g: policy(h, g),
-            budget_minutes=round_minutes,
+            budget_minutes=count * CONTROL_DT / 60.,
             exploration_std=cur_std,
             seed=seed + 100 * r_idx,
             save_path=buf_path,
@@ -295,25 +263,16 @@ def train_model_free_4min_ppo(
 
         with torch.no_grad():
             next_wav = WAVState.unpack_vector(next_s_vec)
-            ref_next = env.get_reference_frames(frame_idx + 1)
+            end = env.reference.ends[buf["clip_id"].to(device).long()]
+            ref_next = _ppo_reference(env, torch.minimum(frame_idx + 1, end))
             rew = compute_privilege_free_reward(next_wav, ref_next, a_canon, a_prev_canon, env.fk, env.morph)
             rew = rew - 0.5 * fell
 
             v_in = torch.cat((policy.obs_norm(obs_hist).flatten(-2), policy.goal_norm(goal)), dim=-1)
             vals = val_net(v_in)
 
-            adv = torch.zeros(T, device=device)
-            ret = torch.zeros(T, device=device)
-            gae = 0.0
-            for t in range(T - 1, -1, -1):
-                same_ep = (t < T - 1) and (ep_id[t + 1] == ep_id[t]) and (done[t] < 0.5)
-                v_next = vals[t + 1] if same_ep else 0.0
-                delta = rew[t] + gamma * v_next - vals[t]
-                gae = delta + (gamma * lam * gae if same_ep else 0.0)
-                adv[t] = gae
-                ret[t] = gae + vals[t]
-
-            adv_norm = (adv - adv.mean()) / (adv.std() + 1e-6)
+            adv, ret = generalized_advantage(rew, vals, ep_id, done, gamma, lam)
+            adv_norm = (adv - adv.mean()) / (adv.std(correction=int(T > 1)) + 1e-6)
             old_mu = policy(obs_hist, goal)
             ref_mu = ref_policy(obs_hist, goal)
             old_std = log_std.exp().clamp(0.02, 0.25)
@@ -366,9 +325,7 @@ def train_model_free_4min_ppo(
             }
         )
 
-    assert total_steps_used <= int(round(budget_minutes * 60.0 / CONTROL_DT)), (
-        f"Exceeded budget: {total_steps_used}"
-    )
+    assert total_steps_used == budget
     policy.eval()
     del env
     torch.cuda.empty_cache()

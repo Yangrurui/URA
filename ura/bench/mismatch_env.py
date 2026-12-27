@@ -16,7 +16,7 @@ Key security & scientific guarantees:
 
 from __future__ import annotations
 
-import math
+import os
 import sys
 from dataclasses import dataclass
 from typing import Sequence
@@ -26,18 +26,18 @@ import torch
 if "/root/PartyMimic/src" not in sys.path:
     sys.path.insert(0, "/root/PartyMimic/src")
 
+from ..actuators import vector_control
 from ..fk import DifferentiableFK
+from ..graph import capture
+from ..reference import Reference, initial_frames
 from ..interfaces import (
     CONTROL_DT,
-    NUM_SLOTS,
     WAVState,
     canonical_action_to_native,
     mat_to_quat,
     mv3,
-    native_action_to_canonical,
-    quat_to_mat,
+    native_to_canonical,
     world_tuple_to_wav_state,
-    yaw_mat,
 )
 from ..morphology import RobotMorphology, build_morphology
 from .clips import ClipSpec, build_sliced_motion_lib
@@ -122,6 +122,9 @@ class BlackBoxStepOutput:
     done: torch.Tensor               # (N,) bool
     fell: torch.Tensor               # (N,) bool
 
+    def clone(self):
+        return BlackBoxStepOutput(**{name: field.clone() for name, field in vars(self).items()})
+
 
 def load_partymimic_policy(
     ckpt_path: str = PARTYMIMIC_CKPT_250K,
@@ -152,6 +155,11 @@ def load_partymimic_policy(
     pi.load_state_dict(ck["pi"])
     pi.eval()
     return pi, a_
+
+
+def command_age(delay: int, substep: int, decimation: int) -> int:
+    """Age in control ticks of the command in effect at this physics substep."""
+    return min(3, max(0, (delay - substep + decimation - 1) // decimation))
 
 
 class BlackBoxTargetEnv:
@@ -194,6 +202,16 @@ class BlackBoxTargetEnv:
         self._robot_spec = robot
         self._kin = Kinematics(robot, device)
         self._motion = build_sliced_motion_lib(self.clips, self._kin, device, end_hold_frames=end_hold_frames)
+        self._slots = torch.as_tensor(self.morph.native_to_slot, device=device)
+        columns = self._build_reference()
+        self._shapes = {key: x.shape[1:] for key, x in columns.items()}
+        self._widths = [shape.numel() for shape in self._shapes.values()]
+        self._packed = torch.cat([x.flatten(1) for x in columns.values()], dim=-1)
+        self._reference = ref = self._unpack(self._packed)
+        self.reference = Reference(
+            ref["root_pos"], ref["body_pos_w"], ref["body_rot_w"], ref["body_quat_w"],
+            ref["body_lin_vel_w"], ref["body_ang_vel_w"], ref["q_slot"], self._motion.clip_end,
+        )
         self._xi_layout = XiLayout(robot, device)
         self._mdp = MDP(
             self._kin,
@@ -233,6 +251,13 @@ class BlackBoxTargetEnv:
 
         # Apply hidden hardware mismatch directly onto MuJoCo-Warp tensors (strictly private!)
         self._apply_hidden_mismatch()
+        self._control, self._motors = vector_control(self._sim_env)
+        self._readout_graph = None
+        self._warmups = 0
+        self._replay_readout = (
+            torch.device(device).type == "cuda" and estimator_mode == "clean" and not self._sim_env.pipe.stateful
+            and os.getenv("URA_CUDA_GRAPHS", "1") == "1"
+        )
 
     def _apply_hidden_mismatch(self) -> None:
         prof = self._profile
@@ -327,10 +352,11 @@ class BlackBoxTargetEnv:
         else:
             raise ValueError(f"Unknown estimator_mode: {self._estimator_mode!r}")
 
-    def _build_step_output(self) -> BlackBoxStepOutput:
-        S = self._sim_env.state()  # (p, R, v_w, w_w, q_nat, qd_nat)
+    def _build_step_output(self, state=None) -> BlackBoxStepOutput:
+        sim = self._sim_env
+        S = sim.state() if state is None else state
         p, R, v_w, w_w, q_nat, qd_nat = S
-        wav = world_tuple_to_wav_state(p, R, v_w, w_w, q_nat, qd_nat, self.morph.native_to_slot)
+        wav = world_tuple_to_wav_state(p, R, v_w, w_w, q_nat, qd_nat, self._slots)
 
         # Apply optional estimator noise strictly to base_state (root_lin_vel & root_pos)
         if self._estimator_mode != "clean":
@@ -356,7 +382,10 @@ class BlackBoxTargetEnv:
         else:
             wav_est = wav
 
-        pm_obs = self._sim_env.observe()
+        if not sim.pipe.stateful and not sim.randomize and sim._fast_obs_c is None:
+            pm_obs = self._mdp.obs(S, sim.a_prev, sim.xi, sim.f)
+        else:
+            pm_obs = sim.observe()
         pm_goal = self._motion.goal(self._sim_env.f, 1)
         return BlackBoxStepOutput(
             obs_proprio=wav_est.proprio_obs(),
@@ -385,16 +414,16 @@ class BlackBoxTargetEnv:
             self._clip_of[env_ids] = env_ids % self.num_clips
         self._clip_end[env_ids] = self._motion.clip_end[self._clip_of[env_ids]]
 
-        frames = self._motion.clip_start[self._clip_of[env_ids]].clone()
-        if start_offsets is not None:
-            frames = torch.minimum(frames + start_offsets.to(self.device), self._clip_end[env_ids] - 2)
+        starts = self._motion.clip_start[self._clip_of[env_ids]]
+        frames = initial_frames(starts, self._clip_end[env_ids], start_offsets)
 
         self._sim_env.done_eval[env_ids] = False
         self._sim_env.failed_eval[env_ids] = False
         self._sim_env.reset(env_ids, frames)
         self._sim_env._obs = None
 
-        q_init = self._sim_env.state()[4][env_ids]
+        state = self._sim_env.state()
+        q_init = state[4][env_ids]
         self._target_hist[env_ids] = q_init.unsqueeze(1).expand(-1, 4, -1)
         self._backlash_state[env_ids] = q_init
         self._a_prev_native[env_ids] = 0.0
@@ -402,7 +431,7 @@ class BlackBoxTargetEnv:
         self._fell[env_ids] = False
         self._ep_step[env_ids] = 0
         self._sample_estimator_noise(env_ids)
-        return self._build_step_output()
+        return self._build_step_output(state)
 
     def step(self, action: torch.Tensor, action_space: str = "pm_raw") -> BlackBoxStepOutput:
         """Advance black-box target environment by 1 control step (50 Hz = 4 physics substeps).
@@ -412,7 +441,7 @@ class BlackBoxTargetEnv:
                     or (N, 31) canonical radian offset if action_space == "canonical".
         """
         if action_space == "canonical":
-            a_pm = canonical_action_to_native(action, self.morph.action_scale_native, self.morph.native_to_slot)
+            a_pm = canonical_action_to_native(action, self.morph.action_scale_native, self._slots)
         elif action_space == "pm_raw":
             a_pm = action
         else:
@@ -422,54 +451,59 @@ class BlackBoxTargetEnv:
         delay = int(self._profile.action_delay_substeps)
         dec = self._decimation
 
-        # Roll ring buffer: slot 0 = newest, slot 1 = prev, slot 2 = prev2, slot 3 = prev3
-        t_prev1 = self._target_hist[:, 0]
-        t_prev2 = self._target_hist[:, 1]
-        t_prev3 = self._target_hist[:, 2]
-
         for sub in range(dec):
-            if delay <= 0:
-                t_sub = target_new
-            else:
-                # Delay measured in physics substeps: sub < delay uses older command
-                age_steps = (delay - 1 - sub) // dec + 1 if sub < delay else 0
-                if age_steps == 0:
-                    t_sub = target_new
-                elif age_steps == 1:
-                    t_sub = t_prev1
-                elif age_steps == 2:
-                    t_sub = t_prev2
-                else:
-                    t_sub = t_prev3
+            age = command_age(delay, sub, dec)
+            t_sub = self._target_hist[:, age - 1] if age else target_new
             t_eff = self._apply_backlash(t_sub)
-            self._sim_env.robot.set_joint_position_target(t_eff)
-            self._sim_env.scene.write_data_to_sim()
+            if self._control is not None:
+                data = self._sim_env.sim.data
+                data.ctrl[:, :] = self._control(data.qpos, data.qvel, t_eff, None, None, None, 0, *self._motors)
+            else:
+                self._sim_env.robot.set_joint_position_target(t_eff)
+                self._sim_env.scene.write_data_to_sim()
             self._sim_env.sim.step()
             self._sim_env.scene.update(self._physics_dt)
 
-        self._target_hist[:, 3].copy_(self._target_hist[:, 2])
-        self._target_hist[:, 2].copy_(self._target_hist[:, 1])
-        self._target_hist[:, 1].copy_(self._target_hist[:, 0])
-        self._target_hist[:, 0].copy_(target_new)
+        self._target_hist = torch.cat((target_new[:, None], self._target_hist[:, :-1]), dim=1)
 
         self._sim_env.a_prev2.copy_(self._sim_env.a_prev)
         self._sim_env.a_prev.copy_(a_pm)
         self._a_prev_native.copy_(a_pm)
         self._sim_env._obs = None
+        if not self._replay_readout or torch.is_grad_enabled():
+            return self._readout()
+        if self._warmups < 3:
+            self._warmups += 1
+            return self._readout()
+        if self._readout_graph is None:
+            # Capture only the pure Torch readout. Warp and the physics clock
+            # stay on their own streams and are never advanced by capture.
+            with capture(torch.cuda.Stream(device=self.device)) as graph:
+                self._snapshot = self._readout()
+            self._readout_graph = graph
+        self._readout_graph.replay()
+        # Replay overwrites every output. Callers retain pre-step observations.
+        return self._snapshot.clone()
 
+    def _readout(self):
         f1 = torch.minimum(self._sim_env.f + 1, self._clip_end)
-        self._sim_env.f = f1
+        self._sim_env.f.copy_(f1)
         self._ep_step += 1
 
         S1 = self._sim_env.state()
-        p1, R1 = S1[0], S1[1]
+        p1 = S1[0]
         term = self._mdp.termination(S1, f1)
         bad = ~(torch.isfinite(p1).all(-1) & torch.isfinite(S1[4]).all(-1)) | (p1.abs() > 1e3).any(-1)
         fell_now = term | bad
         clip_done = f1 >= self._clip_end
         self._fell |= fell_now & ~self._done
         self._done |= fell_now | clip_done
-        return self._build_step_output()
+        return self._build_step_output(S1)
+
+    def eval_mocap_state(self):
+        """Unfiltered evaluation snapshot. The simulator may reuse its storage at the next step."""
+        pos, rot, _, _, joints, _ = self._sim_env.state()
+        return pos.clone(), mat_to_quat(rot), native_to_canonical(joints, self._slots), self._sim_env.f.clone()
 
     def eval_mocap_pose(self) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
         """Evaluation-ONLY MoCap pose readout (robot & reference world poses for offline metric scoring).
@@ -479,56 +513,39 @@ class BlackBoxTargetEnv:
             robot_root_quat (N, 4), ref_root_quat (N, 4),
             robot_q_slot (N, 31), ref_q_slot (N, 31)
         """
-        S = self._sim_env.state()
-        p, R, _, _, q_nat, _ = S
-        f = self._sim_env.f
-        r_quat = mat_to_quat(R)
-        q_slot = native_action_to_canonical(
-            q_nat, torch.ones_like(self.morph.action_scale_native), self.morph.native_to_slot
-        )
-        r_bp, _, _ = self.fk(p, r_quat, q_slot)
-
-        ref_p = self._motion.root_p[f]
-        ref_quat = mat_to_quat(self._motion.root_R[f])
-        ref_q_nat = self._motion.q[f]
-        ref_q_slot = native_action_to_canonical(
-            ref_q_nat, torch.ones_like(self.morph.action_scale_native), self.morph.native_to_slot
-        )
-        ref_bp, _, _ = self.fk(ref_p, ref_quat, ref_q_slot)
-        return r_bp, ref_bp, r_quat, ref_quat, q_slot, ref_q_slot
+        p, quat, slots, f = self.eval_mocap_state()
+        bp, _, _ = self.fk(p, quat, slots)
+        ref = self._reference
+        return bp, ref["body_pos_w"][f], quat, ref["root_quat"][f], slots, ref["q_slot"][f]
 
     def get_reference_clip_length(self, clip_idx: int) -> int:
         return int(self._motion.clip_len[clip_idx].item())
 
-    def get_reference_frames(self, frame_indices: torch.Tensor) -> dict[str, torch.Tensor]:
-        """Pure reference motion readout (no robot/simulator state) for computing rewards or goals."""
-        f = frame_indices.clamp(0, self._motion.num_frames - 1)
-        ref_q_slot = native_action_to_canonical(
-            self._motion.q[f], torch.ones_like(self.morph.action_scale_native), self.morph.native_to_slot
-        )
-        ref_qd_slot = native_action_to_canonical(
-            self._motion.qd[f], torch.ones_like(self.morph.action_scale_native), self.morph.native_to_slot
-        )
-        ref_quat = mat_to_quat(self._motion.root_R[f])
-        ref_bp, ref_bq, ref_bR, ref_bv, ref_bw = self.fk.forward_with_vel(
-            self._motion.root_p[f],
-            ref_quat,
-            self._motion.root_v[f],
-            self._motion.root_w[f],
-            ref_q_slot,
-            ref_qd_slot,
+    @torch.no_grad()
+    def _build_reference(self):
+        """The sliced motion is immutable for this environment's lifetime, including resets."""
+        motion = self._motion
+        q = native_to_canonical(motion.q, self._slots)
+        qd = native_to_canonical(motion.qd, self._slots)
+        quat = mat_to_quat(motion.root_R)
+        # Keep the small-batch matmul layout used by the Adam adaptation checkpoint.
+        bp, bq, rot, bv, bw = self.fk.reference_trajectory(
+            motion.root_p, quat, motion.root_v, motion.root_w, q, qd, chunk_size=32,
         )
         return {
-            "root_pos": self._motion.root_p[f],
-            "root_quat": ref_quat,
-            "root_R": self._motion.root_R[f],
-            "root_lin_vel_w": self._motion.root_v[f],
-            "root_ang_vel_w": self._motion.root_w[f],
-            "q_slot": ref_q_slot,
-            "qd_slot": ref_qd_slot,
-            "body_pos_w": ref_bp,
-            "body_quat_w": ref_bq,
-            "body_rot_w": ref_bR,
-            "body_lin_vel_w": ref_bv,
-            "body_ang_vel_w": ref_bw,
+            "root_pos": motion.root_p, "root_quat": quat, "root_R": motion.root_R,
+            "root_lin_vel_w": motion.root_v, "root_ang_vel_w": motion.root_w,
+            "q_slot": q, "qd_slot": qd, "body_pos_w": bp, "body_quat_w": bq,
+            "body_rot_w": rot, "body_lin_vel_w": bv, "body_ang_vel_w": bw,
         }
+
+    def _unpack(self, rows):
+        return {
+            key: field.unflatten(-1, shape) if len(shape) > 1 else field
+            for (key, shape), field in zip(self._shapes.items(), rows.split(self._widths, dim=-1), strict=True)
+        }
+
+    def get_reference_frames(self, frame_indices: torch.Tensor) -> dict[str, torch.Tensor]:
+        """Gather independent tensors from the fixed reference, never from simulated state."""
+        f = frame_indices.clamp(0, self._motion.num_frames - 1)
+        return self._unpack(self._packed[f])

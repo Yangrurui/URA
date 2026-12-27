@@ -17,6 +17,17 @@ from ..interfaces import CONTROL_DT, NUM_SLOTS, native_action_to_canonical
 from .mismatch_env import BlackBoxStepOutput, BlackBoxTargetEnv
 
 
+def rollout_plan(total, rounds, max_envs):
+    """Choose the largest fitting vector width and distribute complete simulator ticks."""
+    if total < rounds or min(rounds, max_envs) < 1:
+        raise ValueError("Need at least one transition per round and one environment")
+    limit = min(max_envs, total // rounds)
+    width = next(n for n in range(limit, 0, -1) if total % n == 0)
+    base, extra = divmod(total // width, rounds)
+    return width, [(base + (i < extra)) * width for i in range(rounds)]
+
+
+@torch.no_grad()
 def collect_blackbox_rollouts(
     env: BlackBoxTargetEnv,
     policy_fn: Callable[[torch.Tensor, torch.Tensor], torch.Tensor],
@@ -26,7 +37,9 @@ def collect_blackbox_rollouts(
     save_path: str | None = None,
     random_start: bool = False,
 ) -> dict[str, torch.Tensor | dict]:
-    """Collect up to exactly `budget_minutes * 60 * 50` steps on a BlackBoxTargetEnv."""
+    """Record the requested count. Use rollout_plan before constructing the environment
+    when every lane in the last simulator tick must count toward the budget.
+    """
     max_steps = int(round(budget_minutes * 60.0 / CONTROL_DT))
     assert max_steps > 0, f"Invalid budget_minutes={budget_minutes}"
 
@@ -41,7 +54,7 @@ def collect_blackbox_rollouts(
 
     def _next_clips(k: int) -> torch.Tensor:
         nonlocal next_clip
-        ids = torch.tensor([(next_clip + i) % C for i in range(k)], dtype=torch.long, device=dev)
+        ids = (torch.arange(k, device=dev) + next_clip) % C
         next_clip = (next_clip + k) % C
         return ids
 
@@ -62,115 +75,51 @@ def collect_blackbox_rollouts(
 
     ep_ids = torch.arange(N, dtype=torch.long, device=dev)
     next_ep_id = N
-    ep_records: dict[int, list[dict[str, torch.Tensor]]] = {i: [] for i in range(N)}
+    columns = {}
+    for start in range(0, max_steps, N):
+        count = min(N, max_steps - start)
+        a_mean = policy_fn(obs_hist, out.pm_goal)
+        a_pm = a_mean
+        if exploration_std > 0:
+            a_pm = a_mean + torch.randn(a_mean.shape, device=dev, generator=rng) * exploration_std
+        a_canon = native_action_to_canonical(a_pm, env.morph.action_scale_native, env.morph.native_to_slot)
+        current = dict(state_est=out.wav_state_est.pack_vector(), o_t=out.obs_proprio, a_prev=a_prev_canon,
+                       a_t=a_canon, a_pm=a_pm, a_pm_mean=a_mean, pm_obs_hist=obs_hist, pm_goal=out.pm_goal,
+                       clip_id=out.clip_id.int(), frame_idx=out.frame_idx.int(), episode_id=ep_ids.int())
+        out = env.step(a_pm, action_space="pm_raw")
+        current.update(next_state_est=out.wav_state_est.pack_vector(), done=out.done.bool(), fell=out.fell.bool())
+        if not columns:
+            columns = {k: v.new_empty((max_steps, *v.shape[1:])) for k, v in current.items()}
+        for key, values in current.items():
+            columns[key][start:start + count].copy_(values[:count])
 
-    total_collected = 0
-    with torch.no_grad():
-        while total_collected < max_steps:
-            remaining = max_steps - total_collected
-            take_n = min(N, remaining)
-
-            a_mean = policy_fn(obs_hist, out.pm_goal)
-            if exploration_std > 0.0:
-                noise = torch.randn(a_mean.shape, device=dev, generator=rng) * exploration_std
-                a_pm = a_mean + noise
-            else:
-                a_pm = a_mean
-            a_canon = native_action_to_canonical(a_pm, env.morph.action_scale_native, env.morph.native_to_slot)
-
-            cur_state_vec = out.wav_state_est.pack_vector().detach()
-            cur_o = out.obs_proprio.detach()
-            cur_hist = obs_hist.detach().clone()
-            cur_goal = out.pm_goal.detach()
-            cur_clip = out.clip_id.detach()
-            cur_frame = out.frame_idx.detach()
-
-            next_out = env.step(a_pm, action_space="pm_raw")
-            next_state_vec = next_out.wav_state_est.pack_vector().detach()
-
-            for i in range(take_n):
-                eid = int(ep_ids[i].item())
-                ep_records[eid].append(
-                    {
-                        "state_est": cur_state_vec[i].cpu(),
-                        "next_state_est": next_state_vec[i].cpu(),
-                        "o_t": cur_o[i].cpu(),
-                        "a_prev": a_prev_canon[i].detach().cpu(),
-                        "a_t": a_canon[i].detach().cpu(),
-                        "a_pm": a_pm[i].detach().cpu(),
-                        "a_pm_mean": a_mean[i].detach().cpu(),
-                        "pm_obs_hist": cur_hist[i].cpu(),
-                        "pm_goal": cur_goal[i].cpu(),
-                        "clip_id": cur_clip[i].to(torch.int32).cpu(),
-                        "frame_idx": cur_frame[i].to(torch.int32).cpu(),
-                        "done": next_out.done[i].to(torch.bool).cpu(),
-                        "fell": next_out.fell[i].to(torch.bool).cpu(),
-                    }
-                )
-            total_collected += take_n
-
-            done_mask = next_out.done
-            obs_hist = torch.cat((obs_hist[:, 1:], next_out.pm_obs.unsqueeze(1)), dim=1)
-            a_prev_canon = a_canon
-            out = next_out
-
-            if bool(done_mask.any()) and total_collected < max_steps:
-                done_ids = done_mask.nonzero(as_tuple=False).flatten()
-                new_clips = _next_clips(len(done_ids))
-                out = env.reset(
-                    clip_indices=new_clips,
-                    start_offsets=_sample_offsets(new_clips),
-                    env_ids=done_ids,
-                )
-                obs_hist[done_ids] = out.pm_obs[done_ids].unsqueeze(1).repeat(1, Hh, 1)
-                a_prev_canon[done_ids] = 0.0
-                for idx_i in done_ids.tolist():
-                    ep_ids[idx_i] = next_ep_id
-                    ep_records[next_ep_id] = []
-                    next_ep_id += 1
-
-    keys = (
-        "state_est",
-        "next_state_est",
-        "o_t",
-        "a_prev",
-        "a_t",
-        "a_pm",
-        "a_pm_mean",
-        "pm_obs_hist",
-        "pm_goal",
-        "clip_id",
-        "frame_idx",
-        "done",
-        "fell",
-    )
-    flat: dict[str, list[torch.Tensor]] = {k: [] for k in keys}
-    ep_id_list: list[int] = []
-    for eid in sorted(ep_records.keys()):
-        recs = ep_records[eid]
-        if not recs:
+        obs_hist = torch.cat((obs_hist[:, 1:], out.pm_obs[:, None]), 1)
+        a_prev_canon = a_canon
+        done_ids = out.done.nonzero().flatten()
+        if not len(done_ids) or start + count == max_steps:
             continue
-        for r in recs:
-            for k in keys:
-                flat[k].append(r[k])
-            ep_id_list.append(eid)
+        clips = _next_clips(len(done_ids))
+        out = env.reset(clip_indices=clips, start_offsets=_sample_offsets(clips), env_ids=done_ids)
+        obs_hist[done_ids] = out.pm_obs[done_ids, None]
+        a_prev_canon[done_ids] = 0
+        ep_ids[done_ids] = torch.arange(len(done_ids), device=dev) + next_ep_id
+        next_ep_id += len(done_ids)
 
-    dataset: dict[str, torch.Tensor | dict] = {k: torch.stack(flat[k], dim=0) for k in keys}
-    dataset["episode_id"] = torch.tensor(ep_id_list, dtype=torch.int32)
-    T_final = int(dataset["o_t"].shape[0])
-    assert T_final == max_steps, f"Collected {T_final} != budget {max_steps}"
-
+    # Stable order preserves time within each lane. Copy each column once.
+    order = torch.argsort(columns["episode_id"], stable=True)
+    dataset = {key: col.index_select(0, order).cpu() for key, col in columns.items()}
     dataset["meta"] = {
         "robot": env.morph.name,
         "profile_name": env.profile_name,
         "budget_minutes": float(budget_minutes),
         "max_steps": int(max_steps),
-        "total_steps": int(T_final),
+        "total_steps": max_steps,
+        "executed_lane_steps": ((max_steps + N - 1) // N) * N,
         "control_dt": CONTROL_DT,
         "estimator_mode": env._estimator_mode,
         "exploration_std": float(exploration_std),
         "clip_ids": [sp.clip_id for sp in env.clips],
-        "num_episodes": len([eid for eid, r in ep_records.items() if r]),
+        "num_episodes": len(dataset["episode_id"].unique_consecutive()),
     }
 
     if save_path is not None:

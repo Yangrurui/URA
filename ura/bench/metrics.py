@@ -77,6 +77,36 @@ class SuiteMetrics:
         return d
 
 
+def tracking_errors(r_bp, ref_bp, r_qroot, ref_qroot):
+    """Use the same frame-zero alignment in offline scores and rendered overlays."""
+    # 1) Global alignment at frame 0 ONLY (horizontal pelvis xy + yaw)
+    r_yaw = yaw_angle_from_quat(r_qroot)
+    ref_yaw = yaw_angle_from_quat(ref_qroot)
+    dyaw0 = r_yaw[0] - ref_yaw[0]
+    R_align = rot_z(dyaw0)  # (3, 3)
+
+    ref_p0_xy = torch.nn.functional.pad(ref_bp[0, 0, :2], (0, 1))
+    r_p0_xy = torch.nn.functional.pad(r_bp[0, 0, :2], (0, 1))
+    ref_bp_aligned = r_p0_xy[None, None, :] + mv3(R_align[None, None, :, :], ref_bp - ref_p0_xy[None, None, :])
+    ref_yaw_aligned = ref_yaw + dyaw0
+
+    global_err_tb = torch.linalg.norm(r_bp - ref_bp_aligned, dim=-1)  # (Ta, 14) in meters
+    # 2) Local MPJPE (pelvis translation & yaw removed per frame; 13 non-root bodies)
+    R_r_inv = rot_z(-r_yaw)      # (Ta, 3, 3)
+    R_ref_inv = rot_z(-ref_yaw)  # (Ta, 3, 3)
+    r_local = mv3(R_r_inv.unsqueeze(1), r_bp - r_bp[:, 0:1, :])
+    ref_local = mv3(R_ref_inv.unsqueeze(1), ref_bp - ref_bp[:, 0:1, :])
+    local_err_tb = torch.linalg.norm(r_local - ref_local, dim=-1)  # (Ta, 14)
+    return ref_bp_aligned, global_err_tb, local_err_tb, r_yaw, ref_yaw_aligned
+
+
+def _alive_prefix(alive, limit):
+    count = int(alive.sum().item())
+    if alive.ndim != 1 or not 0 < count <= limit or not alive[:count].all():
+        raise ValueError("Scoring requires a nonempty alive prefix within the transition budget")
+    return count
+
+
 def compute_episode_metrics(
     clip_id: str,
     suite: str,
@@ -95,10 +125,7 @@ def compute_episode_metrics(
     """Compute exact SPEC.md Section 7.3 metrics for one clip rollout."""
     T = int(clip_total_steps if clip_total_steps is not None else robot_body_pos.shape[0])
     alive = alive_mask.bool()
-    alive_steps = int(alive.sum().item())
-    if alive_steps == 0:
-        alive[0] = True
-        alive_steps = 1
+    alive_steps = _alive_prefix(alive, T)
 
     r_bp = robot_body_pos[alive]     # (Ta, 14, 3)
     ref_bp = ref_body_pos[alive]     # (Ta, 14, 3)
@@ -107,29 +134,12 @@ def compute_episode_metrics(
     r_j = robot_q[alive]             # (Ta, D)
     ref_j = ref_q[alive]             # (Ta, D)
 
-    # 1) Global alignment at frame 0 ONLY (horizontal pelvis xy + yaw)
-    r_yaw = yaw_angle_from_quat(r_qroot)
-    ref_yaw = yaw_angle_from_quat(ref_qroot)
-    dyaw0 = r_yaw[0] - ref_yaw[0]
-    R_align = rot_z(dyaw0)  # (3, 3)
-
-    ref_p0_xy = torch.tensor([ref_bp[0, 0, 0].item(), ref_bp[0, 0, 1].item(), 0.0], device=r_bp.device, dtype=r_bp.dtype)
-    r_p0_xy = torch.tensor([r_bp[0, 0, 0].item(), r_bp[0, 0, 1].item(), 0.0], device=r_bp.device, dtype=r_bp.dtype)
-    ref_bp_aligned = r_p0_xy[None, None, :] + mv3(R_align[None, None, :, :], ref_bp - ref_p0_xy[None, None, :])
-    ref_yaw_aligned = ref_yaw + dyaw0
-
-    global_err_tb = torch.linalg.norm(r_bp - ref_bp_aligned, dim=-1)  # (Ta, 14) in meters
+    _, global_err_tb, local_err_tb, r_yaw, ref_yaw_aligned = tracking_errors(r_bp, ref_bp, r_qroot, ref_qroot)
     max_global_err_m = float(global_err_tb.max().item())
     per_frame_g = global_err_tb.mean(dim=-1)  # (Ta,)
     g_mpjpe_cm = float(per_frame_g.mean().item() * 100.0)
     g_mpjpe_p95_cm = float(torch.quantile(per_frame_g, 0.95).item() * 100.0)
 
-    # 2) Local MPJPE (pelvis translation & yaw removed per frame; 13 non-root bodies)
-    R_r_inv = rot_z(-r_yaw)      # (Ta, 3, 3)
-    R_ref_inv = rot_z(-ref_yaw)  # (Ta, 3, 3)
-    r_local = mv3(R_r_inv.unsqueeze(1), r_bp - r_bp[:, 0:1, :])
-    ref_local = mv3(R_ref_inv.unsqueeze(1), ref_bp - ref_bp[:, 0:1, :])
-    local_err_tb = torch.linalg.norm(r_local - ref_local, dim=-1)  # (Ta, 14)
     mpjpe_cm = float(local_err_tb[:, 1:].mean().item() * 100.0)  # 13 non-root bodies
     ee_idx = list(END_EFFECTOR_BODY_INDICES)
     ee_err_cm = float(local_err_tb[:, ee_idx].mean().item() * 100.0)
@@ -139,6 +149,8 @@ def compute_episode_metrics(
     if slot_mask is not None:
         active = slot_mask.to(dq.device) > 0.5
         dq = dq[:, active]
+    if dq.shape[-1] == 0:
+        raise ValueError("Joint metrics require an active joint")
     joint_mae_rad = float(dq.abs().mean().item())
     joint_rmse_rad = float(torch.sqrt((dq * dq).mean()).item())
 
@@ -148,9 +160,9 @@ def compute_episode_metrics(
     root_yaw_mae_deg = float(yaw_err.mean().item() * (180.0 / math.pi))
 
     # 5) Success & completion (URA SPEC.md §7.3: completed clip, no fall, max global err <= 0.5 * r)
-    completion = float(min(1.0, alive_steps / max(T, 1)))
+    completion = alive_steps / T
     thresh_m = 0.5 * float(length_scale)
-    success = (not fell) and (alive_steps >= T) and (max_global_err_m <= thresh_m)
+    success = (not fell) and alive_steps == T and max_global_err_m <= thresh_m
 
     return EpisodeMetrics(
         clip_id=clip_id,
