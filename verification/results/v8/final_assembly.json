@@ -1,0 +1,288 @@
+[
+  {
+    "width": 1,
+    "profile": "suite_b_aged",
+    "solves": 6000,
+    "steps": 1500,
+    "exact_fields": [
+      "M",
+      "qfrc_bias",
+      "qfrc_smooth",
+      "qfrc_actuator",
+      "qfrc_passive",
+      "actuator_force",
+      "cdof_dot",
+      "time",
+      "nefc",
+      "overflow"
+    ],
+    "differences": {
+      "repeat": {
+        "ma": {
+          "different": 783,
+          "max_abs": 0.0417327880859375,
+          "rms": 0.000866721966303885
+        },
+        "acc": {
+          "different": 783,
+          "max_abs": 0.014401435852050781,
+          "rms": 0.0004988304572179914
+        },
+        "vel": {
+          "different": 776,
+          "max_abs": 7.119029760360718e-05,
+          "rms": 2.4240991933766054e-06
+        },
+        "pos": {
+          "different": 484,
+          "max_abs": 3.5762786865234375e-07,
+          "rms": 1.2527316961552515e-08
+        },
+        "niter": {
+          "different": 8,
+          "max_abs": 1.0,
+          "rms": 0.03651483729481697
+        },
+        "constraint": {
+          "different": 783,
+          "max_abs": 0.23523330688476562,
+          "rms": 0.007091953884810209
+        },
+        "warm": {
+          "different": 783,
+          "max_abs": 0.014401435852050781,
+          "rms": 0.0004988304572179914
+        }
+      },
+      "candidate": {
+        "ma": {
+          "different": 981,
+          "max_abs": 0.021396636962890625,
+          "rms": 0.0007789836381562054
+        },
+        "acc": {
+          "different": 981,
+          "max_abs": 0.033677101135253906,
+          "rms": 0.0007965358672663569
+        },
+        "vel": {
+          "different": 975,
+          "max_abs": 0.0001663416624069214,
+          "rms": 3.918705715477699e-06
+        },
+        "pos": {
+          "different": 584,
+          "max_abs": 8.307397365570068e-07,
+          "rms": 2.048135527843442e-08
+        },
+        "niter": {
+          "different": 9,
+          "max_abs": 1.0,
+          "rms": 0.03872983530163765
+        },
+        "constraint": {
+          "different": 982,
+          "max_abs": 0.22564697265625,
+          "rms": 0.007777221035212278
+        },
+        "warm": {
+          "different": 981,
+          "max_abs": 0.033677101135253906,
+          "rms": 0.0007965358672663569
+        }
+      }
+    },
+    "max_constraints": 161,
+    "assembly": {
+      "repeat": {
+        "reordered_or_changed": 7,
+        "changed_multiset": 0,
+        "different_on_equal_rows": {
+          "M": 0,
+          "qfrc_bias": 0,
+          "qfrc_smooth": 0,
+          "qfrc_actuator": 0,
+          "qfrc_passive": 0,
+          "actuator_force": 0,
+          "cdof_dot": 0,
+          "time": 0,
+          "nefc": 0,
+          "overflow": 0,
+          "ma": 776,
+          "acc": 776,
+          "vel": 769,
+          "pos": 480,
+          "niter": 8,
+          "constraint": 776,
+          "warm": 776
+        }
+      },
+      "candidate": {
+        "reordered_or_changed": 7,
+        "changed_multiset": 0,
+        "different_on_equal_rows": {
+          "M": 0,
+          "qfrc_bias": 0,
+          "qfrc_smooth": 0,
+          "qfrc_actuator": 0,
+          "qfrc_passive": 0,
+          "actuator_force": 0,
+          "cdof_dot": 0,
+          "time": 0,
+          "nefc": 0,
+          "overflow": 0,
+          "ma": 974,
+          "acc": 974,
+          "vel": 968,
+          "pos": 581,
+          "niter": 9,
+          "constraint": 975,
+          "warm": 974
+        }
+      }
+    }
+  },
+  {
+    "width": 2,
+    "profile": "suite_a_worn",
+    "solves": 12000,
+    "steps": 1500,
+    "exact_fields": [
+      "M",
+      "qfrc_bias",
+      "qfrc_smooth",
+      "qfrc_actuator",
+      "qfrc_passive",
+      "actuator_force",
+      "cdof_dot",
+      "time",
+      "nefc",
+      "overflow"
+    ],
+    "differences": {
+      "repeat": {
+        "ma": {
+          "different": 2752,
+          "max_abs": 0.046828269958496094,
+          "rms": 0.0007711306679993868
+        },
+        "acc": {
+          "different": 2748,
+          "max_abs": 0.025787353515625,
+          "rms": 0.0005671721301041543
+        },
+        "vel": {
+          "different": 2749,
+          "max_abs": 0.00012752413749694824,
+          "rms": 2.731609811235103e-06
+        },
+        "pos": {
+          "different": 2042,
+          "max_abs": 6.407499313354492e-07,
+          "rms": 1.4134309722635408e-08
+        },
+        "niter": {
+          "different": 15,
+          "max_abs": 1.0,
+          "rms": 0.0353553369641304
+        },
+        "constraint": {
+          "different": 2752,
+          "max_abs": 0.198974609375,
+          "rms": 0.005889535415917635
+        },
+        "warm": {
+          "different": 2748,
+          "max_abs": 0.025787353515625,
+          "rms": 0.0005671721301041543
+        }
+      },
+      "candidate": {
+        "ma": {
+          "different": 2836,
+          "max_abs": 0.046828269958496094,
+          "rms": 0.0008811349398456514
+        },
+        "acc": {
+          "different": 2836,
+          "max_abs": 0.0263824462890625,
+          "rms": 0.000632692186627537
+        },
+        "vel": {
+          "different": 2832,
+          "max_abs": 0.0001304149627685547,
+          "rms": 3.094022986260825e-06
+        },
+        "pos": {
+          "different": 2076,
+          "max_abs": 6.556510925292969e-07,
+          "rms": 1.5955158971792116e-08
+        },
+        "niter": {
+          "different": 18,
+          "max_abs": 2.0,
+          "rms": 0.041833002120256424
+        },
+        "constraint": {
+          "different": 2838,
+          "max_abs": 0.18878173828125,
+          "rms": 0.005523908883333206
+        },
+        "warm": {
+          "different": 2836,
+          "max_abs": 0.0263824462890625,
+          "rms": 0.000632692186627537
+        }
+      }
+    },
+    "max_constraints": 161,
+    "assembly": {
+      "repeat": {
+        "reordered_or_changed": 1960,
+        "changed_multiset": 0,
+        "different_on_equal_rows": {
+          "M": 0,
+          "qfrc_bias": 0,
+          "qfrc_smooth": 0,
+          "qfrc_actuator": 0,
+          "qfrc_passive": 0,
+          "actuator_force": 0,
+          "cdof_dot": 0,
+          "time": 0,
+          "nefc": 0,
+          "overflow": 0,
+          "ma": 792,
+          "acc": 788,
+          "vel": 789,
+          "pos": 565,
+          "niter": 5,
+          "constraint": 792,
+          "warm": 788
+        }
+      },
+      "candidate": {
+        "reordered_or_changed": 1898,
+        "changed_multiset": 0,
+        "different_on_equal_rows": {
+          "M": 0,
+          "qfrc_bias": 0,
+          "qfrc_smooth": 0,
+          "qfrc_actuator": 0,
+          "qfrc_passive": 0,
+          "actuator_force": 0,
+          "cdof_dot": 0,
+          "time": 0,
+          "nefc": 0,
+          "overflow": 0,
+          "ma": 938,
+          "acc": 938,
+          "vel": 934,
+          "pos": 645,
+          "niter": 8,
+          "constraint": 940,
+          "warm": 938
+        }
+      }
+    }
+  }
+]
