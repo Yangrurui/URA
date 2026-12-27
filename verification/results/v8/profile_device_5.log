@@ -1,0 +1,14 @@
+2026-12-27T13:47:01Z GPU 5 used 15 MiB util  0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi       8.3Gi        37Gi        15Mi        78Gi       115Gi
+77493719040
+109521666048
+2026-12-27T13:47:01Z solver v7 5 47 START
+2026-12-27T13:47:48Z solver v7 5 47 DONE
+2026-12-27T13:47:48Z GPU 5 used 15 MiB util  0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        19Gi        26Gi        87Mi        79Gi       104Gi
+88629547008
+109521666048
+2026-12-27T13:47:48Z solver v8 5 47 START
+2026-12-27T13:48:26Z solver v8 5 47 DONE

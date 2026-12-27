@@ -1,0 +1,28 @@
+2026-12-27T13:47:01Z GPU 0 used 17 MiB util  0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi       7.7Gi        38Gi        15Mi        78Gi       115Gi
+76938043392
+109521666048
+2026-12-27T13:47:01Z physics v8 0 42 START
+2026-12-27T13:47:36Z physics v8 0 42 DONE
+2026-12-27T13:47:36Z GPU 0 used 17 MiB util  0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        24Gi        21Gi        87Mi        79Gi        99Gi
+94300479488
+109521666048
+2026-12-27T13:47:36Z physics v7 0 42 START
+2026-12-27T13:48:21Z physics v7 0 42 DONE
+2026-12-27T13:48:21Z GPU 0 used 17 MiB util  0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        26Gi        18Gi       105Mi        79Gi        96Gi
+97319731200
+109521666048
+2026-12-27T13:48:21Z stage v8 0 42 START
+2026-12-27T13:48:56Z stage v8 0 42 DONE
+2026-12-27T13:48:56Z GPU 0 used 17 MiB util  2%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        25Gi        19Gi       105Mi        80Gi        98Gi
+96373960704
+109521666048
+2026-12-27T13:48:56Z stage v7 0 42 START
+2026-12-27T13:49:39Z stage v7 0 42 DONE
