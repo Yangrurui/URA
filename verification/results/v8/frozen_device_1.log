@@ -1,0 +1,21 @@
+2026-12-27T14:35:50Z GPU 1 used 15 MiB util 0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi       7.9Gi        40Gi        15Mi        76Gi       116Gi
+74596151296
+109521666048
+2026-12-27T14:35:50Z 1 43 START
+2026-12-27T14:36:51Z 1 43 DONE
+2026-12-27T14:36:51Z GPU 1 used 15 MiB util 0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        19Gi        39Gi        66Mi        65Gi       104Gi
+74320510976
+109521666048
+2026-12-27T14:36:51Z 1 49 START
+2026-12-27T14:37:52Z 1 49 DONE
+2026-12-27T14:37:53Z GPU 1 used 15 MiB util 0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        17Gi        45Gi        49Mi        62Gi       105Gi
+69184434176
+109521666048
+2026-12-27T14:37:53Z 1 55 START
+2026-12-27T14:38:52Z 1 55 DONE

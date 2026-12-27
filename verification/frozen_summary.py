@@ -53,7 +53,8 @@ def summarize(inputs):
                              finished=sum(v["completion"] == 100 and v["fall"] == 0 for pair in pairs for v in pair),
                              strict=sum(v["success"] == 100 for pair in pairs for v in pair))
     diffs = [a - b for a, b in zip(scores["fast"], scores["normal"], strict=True)]
-    return dict(paths=repeats, diff_cm=diffs, max_abs_diff_cm=max(map(abs, diffs)))
+    return dict(paths=repeats, diff_cm=diffs, max_abs_diff_cm=max(map(abs, diffs)),
+                mean_abs_diff_cm=mean(map(abs, diffs)))
 
 
 def frozen_scores():

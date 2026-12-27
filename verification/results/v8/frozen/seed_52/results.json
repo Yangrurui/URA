@@ -1,0 +1,264 @@
+{
+  "seed": 52,
+  "policies": {
+    "paired_original": {
+      "sha256": "5081989533807c86b4c6deea24fe1a4d655db1ae66d2fec3a956217af84d21b2",
+      "visits": [
+        {
+          "fast": false,
+          "global_cm": 49.316975474357605,
+          "local_cm": 4.306395351886749,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        },
+        {
+          "fast": true,
+          "global_cm": 48.90083074569702,
+          "local_cm": 4.3450746685266495,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        },
+        {
+          "fast": true,
+          "global_cm": 48.671919107437134,
+          "local_cm": 4.366825893521309,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        },
+        {
+          "fast": false,
+          "global_cm": 48.828452825546265,
+          "local_cm": 4.342846944928169,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        }
+      ]
+    },
+    "paired_v7": {
+      "sha256": "36c40e721129c5a52f61e32eb9fad4b7c4ac07c4bef77d505c3f5bbc4c9d5a46",
+      "visits": [
+        {
+          "fast": true,
+          "global_cm": 34.37948822975159,
+          "local_cm": 4.657461494207382,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        },
+        {
+          "fast": false,
+          "global_cm": 29.98591959476471,
+          "local_cm": 4.692430794239044,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        },
+        {
+          "fast": false,
+          "global_cm": 34.18755233287811,
+          "local_cm": 4.676840081810951,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        },
+        {
+          "fast": true,
+          "global_cm": 36.773306131362915,
+          "local_cm": 4.6829670667648315,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        }
+      ]
+    },
+    "paired_v8": {
+      "sha256": "a1396894d348dc7663e9b5e28006fc868ff82d58f94d340691ff6c210eb53a8b",
+      "visits": [
+        {
+          "fast": false,
+          "global_cm": 82.29618072509766,
+          "local_cm": 4.915215075016022,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        },
+        {
+          "fast": true,
+          "global_cm": 83.11445713043213,
+          "local_cm": 4.936542361974716,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        },
+        {
+          "fast": true,
+          "global_cm": 82.3477566242218,
+          "local_cm": 4.9210816621780396,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        },
+        {
+          "fast": false,
+          "global_cm": 82.34517574310303,
+          "local_cm": 4.926664754748344,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        }
+      ]
+    },
+    "confirm_original": {
+      "sha256": "e9928fad0c61ba4bd53d9367c285701701a0dc6038c2eabaf0ce7a9bc982a1f9",
+      "visits": [
+        {
+          "fast": true,
+          "global_cm": 30.090373754501343,
+          "local_cm": 4.416824504733086,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        },
+        {
+          "fast": false,
+          "global_cm": 30.38593828678131,
+          "local_cm": 4.401286691427231,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        },
+        {
+          "fast": false,
+          "global_cm": 29.834365844726562,
+          "local_cm": 4.423124343156815,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        },
+        {
+          "fast": true,
+          "global_cm": 30.236035585403442,
+          "local_cm": 4.399328306317329,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        }
+      ]
+    },
+    "confirm_v7": {
+      "sha256": "d8981639797d611f69a20e84f2301ac8a4a6e93b91138b7abe449d3b44f036b1",
+      "visits": [
+        {
+          "fast": false,
+          "global_cm": 38.38992714881897,
+          "local_cm": 4.346464574337006,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        },
+        {
+          "fast": true,
+          "global_cm": 38.62709403038025,
+          "local_cm": 4.338514059782028,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        },
+        {
+          "fast": true,
+          "global_cm": 38.390013575553894,
+          "local_cm": 4.346451908349991,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        },
+        {
+          "fast": false,
+          "global_cm": 38.62709999084473,
+          "local_cm": 4.338570684194565,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        }
+      ]
+    },
+    "confirm_stock": {
+      "sha256": "20d53ac6c9038f5429c6857c93761f130618fe3c0e2b6af5468de9d06c0e6cf1",
+      "visits": [
+        {
+          "fast": true,
+          "global_cm": 42.15203523635864,
+          "local_cm": 5.333218723535538,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        },
+        {
+          "fast": false,
+          "global_cm": 41.56516492366791,
+          "local_cm": 5.235203355550766,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        },
+        {
+          "fast": false,
+          "global_cm": 45.32119929790497,
+          "local_cm": 5.391877144575119,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        },
+        {
+          "fast": true,
+          "global_cm": 42.640283703804016,
+          "local_cm": 5.480827018618584,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        }
+      ]
+    },
+    "confirm_v8": {
+      "sha256": "73377dd530472273af110e8c41139cb7ee83e6b2a669f25c8bab4175b211cbea",
+      "visits": [
+        {
+          "fast": false,
+          "global_cm": 25.824454426765442,
+          "local_cm": 4.435211792588234,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        },
+        {
+          "fast": true,
+          "global_cm": 21.85182124376297,
+          "local_cm": 4.470431432127953,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 100.0
+        },
+        {
+          "fast": true,
+          "global_cm": 25.825047492980957,
+          "local_cm": 4.435216262936592,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        },
+        {
+          "fast": false,
+          "global_cm": 25.454360246658325,
+          "local_cm": 4.43195253610611,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0
+        }
+      ]
+    }
+  }
+}
