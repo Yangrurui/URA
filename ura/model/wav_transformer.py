@@ -133,8 +133,12 @@ class SwiGLU(nn.Module):
         self.w_gate = nn.Linear(d_model, d_ff, bias=False)
         self.w_up = nn.Linear(d_model, d_ff, bias=False)
         self.w_down = nn.Linear(d_ff, d_model, bias=False)
+        self.register_buffer("_gate_up", None, persistent=False)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if self._gate_up is not None:
+            gate, up = _bf16.project(x, self._gate_up, 2)
+            return self.w_down(F.silu(gate) * up)
         return self.w_down(F.silu(self.w_gate(x)) * self.w_up(x))
 
 
@@ -148,11 +152,14 @@ class RoleSubLayer(nn.Module):
         self.w_k = nn.Linear(d_model, d_model, bias=False)
         self.w_v = nn.Linear(d_model, d_model, bias=False)
         self.w_o = nn.Linear(d_model, d_model, bias=False)
+        self.register_buffer("_qkv", None, persistent=False)
         self.norm2 = RMSNorm(d_model, eps=eps)
         self.ffn = SwiGLU(d_model, d_ff)
 
     def qkv(self, x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         h = self.norm1(x)
+        if self._qkv is not None:
+            return _bf16.project(h, self._qkv, 3)
         return self.w_q(h), self.w_k(h), self.w_v(h)
 
     def out_and_ffn(self, x: torch.Tensor, attn_out: torch.Tensor) -> torch.Tensor:

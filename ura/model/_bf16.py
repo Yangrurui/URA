@@ -188,3 +188,31 @@ def rotate(op, x, positions):
                and not t.requires_grad for t in positions):
         return None
     return _RoPE.apply(x, positions[0].bfloat16(), positions[1].bfloat16(), kernel)
+
+
+class _Projection(torch.autograd.Function):
+    """Fuse columns in forward. Preserve the individual GEMM reductions in backward."""
+
+    @staticmethod
+    def forward(ctx, x, matrix, parts):
+        ctx.save_for_backward(matrix)
+        return torch.nn.functional.linear(x.bfloat16(), matrix).chunk(parts, -1)
+
+    @staticmethod
+    @torch.autograd.function.once_differentiable
+    def backward(ctx, *grads):
+        matrix, = ctx.saved_tensors
+        blocks = matrix.chunk(len(grads))
+        dx = None
+        for grad, w in reversed(tuple(zip(grads, blocks))):
+            result = (grad.reshape(-1, w.shape[0]) @ w).float()
+            dx = result if dx is None else dx + result
+        return dx.view(*grad.shape[:-1], matrix.shape[1]), None, None
+
+
+def project(x, matrix, parts):
+    # Autocast may share one cast node across all branches for trainable
+    # leaves. That path accumulates BF16 adjoints before promoting to FP32.
+    if x.dtype != torch.float32 or (x.requires_grad and x.is_leaf):
+        return tuple(torch.nn.functional.linear(x, w) for w in matrix.chunk(parts))
+    return _Projection.apply(x, matrix, parts)

@@ -65,6 +65,29 @@ def test_fused_ops_refuse_unvalidated_layouts(kernels):
     assert _bf16.rotate(kernels[1], x.view(1, 4, 32, 64), pos) is None
 
 
+@settings(max_examples=45)
+@example(1, 2, 0, True)
+@given(st.sampled_from([1, 4, 8, 10]), st.sampled_from([2, 3]), st.integers(0, 65535), st.booleans())
+def test_packed_projection_keeps_per_branch_reductions(kernels, length, parts, seed, leaf):
+    rng = torch.Generator(device="cuda").manual_seed(seed)
+    width = 1024 if parts == 2 else 256
+    matrix = torch.randn((parts * width, 256), device="cuda", generator=rng).bfloat16()
+    x = torch.randn((32, length, 256), device="cuda", generator=rng, requires_grad=True)
+    if not leaf:
+        x = x.clone()
+    with torch.autocast("cuda", dtype=torch.bfloat16):
+        expected = tuple(torch.nn.functional.linear(x, w) for w in matrix.chunk(parts))
+    with torch.autocast("cuda", dtype=torch.bfloat16):
+        actual = _bf16.project(x, matrix, parts)
+    assert actual[0].grad_fn.name().endswith("_ProjectionBackward") == (not leaf)
+    torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+    grad = torch.randn((32, length, parts * width), device="cuda", generator=rng).bfloat16()
+    grads = grad.chunk(parts, -1)
+    baseline, = torch.autograd.grad(expected, x, grads)
+    result, = torch.autograd.grad(actual, x, grads)
+    torch.testing.assert_close(result, baseline, rtol=0, atol=0)
+
+
 @pytest.fixture(scope="module")
 def rotation(kernels):
     from ura._rotations import compile_rotation
