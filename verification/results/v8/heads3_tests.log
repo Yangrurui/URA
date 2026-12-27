@@ -1,0 +1,72 @@
+........                                                                 [100%]
+=============================== warnings summary ===============================
+speed8/tests/test_cuda_operators.py::test_rms_residual_adjoint
+  /root/PartyMimic/.venv/lib/python3.13/site-packages/torch/cuda/__init__.py:1164: UserWarning: Attempting to run cuBLAS, but there was no current CUDA context! Attempting to set the primary context... (Triggered internally at /pytorch/aten/src/ATen/cuda/CublasHandlePool.cpp:270.)
+    return torch._C._cuda_getCurrentBlasHandle()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================ Hypothesis Statistics =============================
+speed8/tests/test_cuda_operators.py::test_rms_residual_adjoint:
+
+  - during generate phase (0.40 seconds):
+    - Typical runtimes: ~ 1-2 ms, of which < 1ms in data generation
+    - 32 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=32
+
+
+speed8/tests/test_cuda_operators.py::test_rotary_strided_inputs:
+
+  - during generate phase (0.06 seconds):
+    - Typical runtimes: ~ 1-2 ms, of which < 1ms in data generation
+    - 24 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=24
+
+
+speed8/tests/test_cuda_operators.py::test_packed_projection_keeps_per_branch_reductions:
+
+  - during generate phase (0.12 seconds):
+    - Typical runtimes: ~ 2ms, of which < 1ms in data generation
+    - 45 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=45
+
+
+speed8/tests/test_cuda_operators.py::test_packed_gate_and_two_adjoints:
+
+  - during generate phase (0.10 seconds):
+    - Typical runtimes: ~ 1ms, of which < 1ms in data generation
+    - 48 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=48
+
+
+speed8/tests/test_cuda_operators.py::test_rotation_values_and_adjoint:
+
+  - during generate phase (0.51 seconds):
+    - Typical runtimes: ~ 6-9 ms, of which < 1ms in data generation
+    - 64 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=64
+
+
+speed8/tests/test_cuda_operators.py::test_join_heads_values_and_strided_adjoints:
+
+  - during generate phase (0.12 seconds):
+    - Typical runtimes: ~ 3ms, of which < 1ms in data generation
+    - 24 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=24
+
+
+speed8/tests/test_cuda_operators.py::test_qkv_batched_adjoints_preserve_order:
+
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 28 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=28
+
+
+8 passed, 1 warning in 3.62s

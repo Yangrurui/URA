@@ -471,6 +471,9 @@ def _prepare_cuda(cfg):
         if cfg.use_bf16 and cfg.policy_type == "external_pm":
             _bf16.compile_ops(device)
             _rotations.compile_rotation(device)
+            if os.getenv("URA_JOIN_HEADS", "1") == "1":
+                from ura.model import _heads
+                _heads.compile_heads(device)
     except (OSError, RuntimeError):
         # Normal preparation retries with the final layout and handles fallback.
         return

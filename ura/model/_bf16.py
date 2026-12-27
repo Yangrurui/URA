@@ -110,6 +110,21 @@ def _launch(op, grid, block, args):
         op(grid=grid, block=block, args=args)
 
 
+def _projection_grads(grads, matrix):
+    # The fused layout change returns Q, K, V as three adjacent views. Batched
+    # GEMM preserves the K=256 reduction. K=1024 in the MLP needs separate GEMMs.
+    batch = grads[0]._base
+    if (len(grads) == 3 and matrix.shape == (768, 256) and matrix.is_contiguous()
+            and batch is not None and batch.is_contiguous() and batch.shape == (3, *grads[0].shape)
+            and grads[0].numel() // 256 in (32, 64, 128, 256, 320, 512, 640)
+            and all(g._base is batch and g.is_contiguous() and not g.is_neg() and g.storage_offset() == i * g.numel()
+                    for i, g in enumerate(grads))):
+        products = torch.bmm(batch.view(3, -1, 256), matrix.view(3, 256, 256))
+        return list(reversed(products.unbind()))
+    branches = zip(grads, matrix.chunk(len(grads)), strict=True)
+    return [g.reshape(-1, w.shape[0]) @ w for g, w in reversed(tuple(branches))]
+
+
 class _RMS(torch.autograd.Function):
     @staticmethod
     def forward(ctx, x, norm_input, weight, eps, op, matrix, parts):
@@ -127,13 +142,11 @@ class _RMS(torch.autograd.Function):
     @torch.autograd.function.once_differentiable
     def backward(ctx, *grads):
         x, weight, inv, matrix = ctx.saved_tensors
-        # Each branch has a separate BF16 GEMM. Accumulate the resulting
-        # adjoints in FP32 in reverse order, inside the normalization kernel.
+        # Accumulate per-branch BF16 products in FP32 in reverse order.
         if matrix is None:
             inputs = [grads[0].contiguous()]
         else:
-            branches = zip(grads, matrix.chunk(len(grads)), strict=True)
-            inputs = [g.reshape(-1, w.shape[0]) @ w for g, w in reversed(tuple(branches))]
+            inputs = _projection_grads(grads, matrix)
         a, b, c = inputs + [x] * (3 - len(inputs))
         dx, dn = torch.empty_like(x), torch.empty_like(x)
         _launch(ctx.op, ctx.grid, (32, 4, 1), [x, weight, x, inv, a, dx, dn, 0.0, 1, len(inputs), b, c])
@@ -215,6 +228,7 @@ def supported(device):
 def prepare(wav):
     """Opt in only the local adaptation model and the validated runtime."""
     from ura._rotations import compile_rotation
+    from . import _heads
     from .wav_transformer import MoTLayer, RMSNorm, SwiGLU
 
     device = wav.pos_old.device
@@ -222,15 +236,18 @@ def prepare(wav):
         return False
     try:
         rms, rope, activation = compile_ops(device)
-        wav._rotations = compile_rotation(device)
+        rotation = compile_rotation(device)
+        heads = _heads.compile_heads(device) if os.getenv("URA_JOIN_HEADS", "1") == "1" else None
     except (OSError, RuntimeError) as exc:
         warnings.warn(f"NVRTC unavailable, using PyTorch operators: {exc}", RuntimeWarning, stacklevel=2)
         return False
+    wav._rotations = rotation
     for layer in wav.modules():
         if isinstance(layer, RMSNorm):
             layer._rms_op = device, rms
         if isinstance(layer, MoTLayer):
             layer._rope_op = device, rope
+            layer._heads_op = (device, heads) if heads is not None else None
         if isinstance(layer, SwiGLU):
             layer._gate_op = device, activation
     return True

@@ -22,7 +22,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from ura.model import _bf16
+from ura.model import _bf16, _heads
 
 
 # Exact 7x7 block attention mask from URA Fig. 1 / SPEC.md Section 3.2
@@ -184,7 +184,7 @@ class MoTLayer(nn.Module):
         self.n_heads = cfg.n_heads
         self.d_head = cfg.d_model // cfg.n_heads
         self.rope_theta = cfg.rope_theta
-        self._rope_op = None
+        self._rope_op = self._heads_op = None
         self.ctx = RoleSubLayer(cfg.d_model, cfg.d_ff, eps=cfg.eps)
         self.wm = RoleSubLayer(cfg.d_model, cfg.d_ff, eps=cfg.eps)
         self.act = RoleSubLayer(cfg.d_model, cfg.d_ff, eps=cfg.eps)
@@ -226,34 +226,34 @@ class MoTLayer(nn.Module):
         """
         return self._groups(xs, roles, rope_pos, attn_mask, return_kv)
 
-    def _groups(self, xs, roles, rope_pos, attn_mask, return_kv, morph=None, old_only=False, paired=False):
-        qs, ks, vs = [], [], []
-        lengths = []
-        for i, (x, role, pos) in enumerate(zip(xs, roles, rope_pos)):
-            sub = self._get_role(role)
-            q, k, v = morph["qkv"] if i == 0 and morph else sub.qkv(x)
-            if i == 0 and morph is not None and not morph:
-                morph["qkv"] = (q.detach(), k.detach(), v.detach())
-            qh = self._split_heads(q)
-            kh = self._split_heads(k)
-            vh = self._split_heads(v)
+    def _join(self, groups, rope, frozen):
+        if frozen and self._heads_op is not None:
+            joined = _heads.join(self._heads_op, groups, rope)
+            if joined is not None:
+                return joined
+        heads = []
+        for triple, pos in zip(groups, rope, strict=True):
+            q, k, v = map(self._split_heads, triple)
             if pos is not None:
-                qh = self._rotate(qh, pos)
-                kh = self._rotate(kh, pos)
-            qs.append(qh)
-            ks.append(kh)
-            vs.append(vh)
-            lengths.append(x.shape[1])
+                q, k = self._rotate(q, pos), self._rotate(k, pos)
+            heads.append((q, k, v))
+        return tuple(torch.cat(t, dim=2) for t in zip(*heads, strict=True))
+
+    def _groups(self, xs, roles, rope_pos, attn_mask, return_kv, morph=None, old_only=False, paired=False):
+        groups = []
+        lengths = [x.shape[1] for x in xs]
+        for i, (x, role) in enumerate(zip(xs, roles, strict=True)):
+            triple = morph["qkv"] if i == 0 and morph else self._get_role(role).qkv(x)
+            if i == 0 and morph is not None and not morph:
+                morph["qkv"] = tuple(x.detach() for x in triple)
+            groups.append(triple)
 
         if paired:
-            # State never attends to the action. Only the per-token linear maps
-            # share a batch, and both SDPA calls keep their original masks.
-            qs[-1], q_action = qs[-1].split(1, dim=2)
-            ks[-1], k_action = ks[-1].split(1, dim=2)
-            vs[-1], v_action = vs[-1].split(1, dim=2)
-        Q = torch.cat(qs, dim=2)  # (B, H, L_tot, Dh)
-        K = torch.cat(ks, dim=2)
-        V = torch.cat(vs, dim=2)
+            # The action keeps its own attention call and never enters state attention.
+            state, action = zip(*(x.split(1, dim=1) for x in groups[-1]), strict=True)
+            groups[-1] = state
+            q_action, k_action, v_action = map(self._split_heads, action)
+        Q, K, V = self._join(groups, rope_pos, morph is not None)
 
         attn = F.scaled_dot_product_attention(Q, K, V, attn_mask=attn_mask)
         attn_merged = self._merge_heads(attn)  # (B, L_tot, D)
