@@ -14,7 +14,9 @@ cd "$out"
 case "$1" in
     dance)
         entry="$src/scripts/run_ura_adapt.py"
-        if [[ -n ${URA_OPERATOR_PROFILE:-} ]]; then
+        if [[ -n ${URA_SOLVER_PROFILE:-} ]]; then
+            entry="$checks/profile_solver.py"
+        elif [[ -n ${URA_OPERATOR_PROFILE:-} ]]; then
             entry="$checks/profile_operators.py"
         elif [[ -n ${URA_PHYSICS_PROFILE:-} ]]; then
             entry="$checks/profile_physics.py"
