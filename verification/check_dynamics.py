@@ -6,7 +6,7 @@ from pathlib import Path
 
 import torch
 import warp as wp
-from mujoco_warp._src import constraint, smooth
+from mujoco_warp._src import constraint, derivative, forward, smooth
 
 from check_newton import compare, make_env, randomize
 from ura.bench import _small_step
@@ -55,17 +55,49 @@ def contacts(step, dim, count):
     compare(dict(jac=e.J, jv=e.Jqvel), lambda: reference_contacts(m, d), step.contacts.jacobian)
 
 
+def actuation(step, scale):
+    m, d = step.m, step.d
+    randomize(d.ctrl, d.qvel, d.qpos, d.M)
+    wp.to_torch(d.ctrl).mul_(scale)
+
+    def decoded():
+        # Warp's atomic allocator can permute storage across warps. Compare each
+        # actuator's actual (DOF, coefficient) and also require a bijective layout.
+        rows = wp.to_torch(d.moment_rowadr).long()
+        torch.testing.assert_close(rows.sort().values, torch.arange(25, device=rows.device).expand_as(rows))
+        return [wp.to_torch(x).gather(1, rows) for x in (d.moment_colind, d.actuator_moment)]
+
+    original = []
+
+    def reference():
+        smooth.transmission(m, d)
+        original.extend(decoded())
+        forward.fwd_velocity(m, d)
+        forward.fwd_actuation(m, d)
+        derivative.deriv_smooth_vel(m, d, step.drive.matrix)
+
+    keys = ("actuator_length", "actuator_velocity", "actuator_force", "moment_rownnz",
+            "qfrc_actuator", "qfrc_spring",
+            "qfrc_damper", "qfrc_gravcomp", "qfrc_passive")
+    outputs = {key: getattr(d, key) for key in keys}
+    outputs["implicit"] = step.drive.matrix
+    compare(outputs, reference, step.drive.forces)
+    for actual, expected in zip(decoded(), original, strict=True):
+        torch.testing.assert_close(actual, expected, atol=0, rtol=0)
+
+
 def check(width):
     env = make_env(width)
     sim = env._sim_env.sim
     step = _small_step.prepare(sim, torch.device(env.device))
     assert step is not None
-    for _ in range(100):
+    for i in range(100):
         body_reductions(step)
+        actuation(step, (0, 0.1, 100, 1000)[i % 4])
     for dim in (1, 3, 4, 6):
         for count in (0, 1, 5, 11, 17, 40, 112):
             contacts(step, dim, count)
-    return dict(width=width, samples=100, contact_cases=28, atol=0, rtol=0)
+    return dict(width=width, samples=100, drive_cases=100, contact_cases=28, atol=0, rtol=0)
 
 
 @torch.no_grad()

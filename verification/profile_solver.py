@@ -13,7 +13,7 @@ import warp as wp
 from mujoco_warp._src import forward as dynamics
 
 from scripts.run_ura_adapt import main
-from ura.bench import _small_step
+from ura.bench import _drive, _small_step
 from ura.bench.mismatch_env import BlackBoxTargetEnv
 
 
@@ -55,6 +55,7 @@ def instrument(sim, capture, env, action):
         (smooth, "kinematics"), (smooth, "com_pos"), (smooth, "crb"),
         (dynamics.collision_driver, "collision"), (dynamics.constraint, "make_constraint"),
         (tree, "com_pos"), (tree, "crb"), (tree, "rne"),
+        (_drive.Drive, "forces"), (_drive.Drive, "implicit"),
         (smooth, "transmission"), (smooth, "com_vel"), (smooth, "rne"),
         (dynamics, "fwd_actuation"), (dynamics, "fwd_acceleration"),
         (dynamics.solver, "solve"), (_small_step.AdamStep, "solve"), (dynamics, "implicit"),

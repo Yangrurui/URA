@@ -138,6 +138,7 @@ def _compile(device):
 
 def compatible(m, d):
     from mujoco_warp._src import types
+    from . import _drive
 
     n = d.nworld
     return (
@@ -148,7 +149,7 @@ def compatible(m, d):
         and not m.opt.enableflags and not m.opt.disableflags
         and m.opt.graph_conditional and m.opt.iterations > 0
         and m.nbody == 28 and m.njnt == 26 and m.nu == 25 and not m.na
-        and not m.ntendon and not m.nflex and not m.has_fluid
+        and not m.ntendon and not m.nflex and not m.has_fluid and _drive.supported(m, d)
     )
 
 
@@ -189,10 +190,12 @@ class AdamStep:
         import warp as wp
         from mujoco_warp._src import solver, types
         from ._contact import Contacts
+        from ._drive import Drive
 
         self.m, self.d = model, data
         self.tree = BodyTree(model, data)
         self.contacts = Contacts(model, data)
+        self.drive = Drive(model, data)
         self.mass, self.update = kernels
         # The generic simulator normally compiles only the variant with in-line Jv.
         opt = model.opt
@@ -263,7 +266,6 @@ class AdamStep:
                   inputs=[d.qfrc_smooth, d.efc.Ma, ctx.grad, ctx.grad_scale], outputs=[d.qfrc_constraint])
 
     def step(self):
-        import warp as wp
         from mujoco_warp._src import forward, smooth
 
         m, d = self.m, self.d
@@ -274,16 +276,11 @@ class AdamStep:
         if m.opt.run_collision_detection:
             forward.collision_driver.collision(m, d)
         self.contacts.assemble()
-        smooth.transmission(m, d)
+        self.drive.forces()
         d.sensordata.zero_()
         d.energy.zero_()
-        wp.launch(forward._actuator_velocity, dim=(d.nworld, m.nu), inputs=[
-            d.qvel, d.moment_rownnz, d.moment_rowadr, d.moment_colind, d.actuator_moment],
-            outputs=[d.actuator_velocity], block_dim=m.block_dim.actuator_velocity)
         smooth.com_vel(m, d)
-        forward.passive.passive(m, d)
         self.tree.rne()
-        forward.fwd_actuation(m, d)
         forward.fwd_acceleration(m, d, factorize=True)
         self.solve()
-        forward.implicit(m, d)
+        self.drive.implicit()
