@@ -18,9 +18,14 @@ def body_reductions(step):
     compare(dict(com=d.subtree_com, cinert=d.cinert, cdof=d.cdof),
             lambda: smooth.com_pos(m, d), step.tree.com_pos)
     compare(dict(crb=d.crb, mass=d.M), lambda: smooth.crb(m, d), step.tree.crb)
-    randomize(d.cvel, d.cdof_dot, d.qvel)
-    compare(dict(cfrc=d.cfrc_int, bias=d.qfrc_bias),
-            lambda: smooth.rne(m, d), step.tree.rne)
+    randomize(d.cvel, d.cdof_dot, d.qvel, d.cacc, d.cfrc_int)
+
+    def reference():
+        smooth.com_vel(m, d)
+        smooth.rne(m, d)
+
+    compare(dict(vel=d.cvel, rate=d.cdof_dot, acc=d.cacc, cfrc=d.cfrc_int, bias=d.qfrc_bias),
+            reference, step.tree.rne)
 
 
 def reference_contacts(m, d):

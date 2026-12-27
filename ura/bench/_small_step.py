@@ -138,7 +138,7 @@ def _compile(device):
 
 def compatible(m, d):
     from mujoco_warp._src import types
-    from . import _drive
+    from . import _drive, _spatial
 
     n = d.nworld
     return (
@@ -150,6 +150,7 @@ def compatible(m, d):
         and m.opt.graph_conditional and m.opt.iterations > 0
         and m.nbody == 28 and m.njnt == 26 and m.nu == 25 and not m.na
         and not m.ntendon and not m.nflex and not m.has_fluid and _drive.supported(m, d)
+        and _spatial.supported(m)
     )
 
 
@@ -277,7 +278,6 @@ class AdamStep:
         self.drive.forces()
         d.sensordata.zero_()
         d.energy.zero_()
-        smooth.com_vel(m, d)
         self.tree.rne()
         self.drive.fwd_acceleration()
         self.solve()

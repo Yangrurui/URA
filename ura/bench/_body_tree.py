@@ -66,7 +66,10 @@ class BodyTree:
     def __init__(self, m, d):
         import warp as wp
 
+        from . import _spatial
+
         self.m, self.d = m, d
+        self.spatial = _spatial.prepare(m, d)
         device = wp.to_torch(d.qpos).device
         moves = schedule(m.body_parentid.numpy().tolist(), [x.numpy().tolist() for x in m.body_tree])
         self.kernel = _compile(device, moves)
@@ -107,9 +110,7 @@ class BodyTree:
         from mujoco_warp._src import smooth
 
         m, d = self.m, self.d
-        smooth._rne_cacc_world(m, d)
-        smooth._rne_cacc_forward(m, d, flg_acc=False)
-        smooth._rne_cfrc(m, d)
+        self.spatial()
         self.reduce(d.cfrc_int, d.cfrc_int)
         wp.launch(smooth._qfrc_bias, dim=(d.nworld, m.nv), inputs=[m.dof_bodyid, d.cdof, d.cfrc_int],
                   outputs=[d.qfrc_bias])
