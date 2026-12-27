@@ -209,6 +209,7 @@ def aged_repeats(prefix, versions, blocks, repeats):
                                outside_local=sum(x > 1.5 for x in local),
                                completion_median=median(comp), completion_range=[min(comp), max(comp)],
                                fall_median=median(r["fall_rate_pct"] for r in rows),
+                               global_median=median(r["g_mpjpe_cm"] for r in rows),
                                local_median=median(r["mpjpe_cm"] for r in rows))
     return result
 
