@@ -14,6 +14,7 @@ Implements URA (arXiv:2612.29055, SPEC.md Section 3):
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from typing import Dict, Optional, Tuple
 
@@ -225,7 +226,7 @@ class MoTLayer(nn.Module):
         """
         return self._groups(xs, roles, rope_pos, attn_mask, return_kv)
 
-    def _groups(self, xs, roles, rope_pos, attn_mask, return_kv, morph=None, old_only=False):
+    def _groups(self, xs, roles, rope_pos, attn_mask, return_kv, morph=None, old_only=False, paired=False):
         qs, ks, vs = [], [], []
         lengths = []
         for i, (x, role, pos) in enumerate(zip(xs, roles, rope_pos)):
@@ -244,6 +245,12 @@ class MoTLayer(nn.Module):
             vs.append(vh)
             lengths.append(x.shape[1])
 
+        if paired:
+            # State never attends to the action. Only the per-token linear maps
+            # share a batch, and both SDPA calls keep their original masks.
+            qs[-1], q_action = qs[-1].split(1, dim=2)
+            ks[-1], k_action = ks[-1].split(1, dim=2)
+            vs[-1], v_action = vs[-1].split(1, dim=2)
         Q = torch.cat(qs, dim=2)  # (B, H, L_tot, Dh)
         K = torch.cat(ks, dim=2)
         V = torch.cat(vs, dim=2)
@@ -251,17 +258,23 @@ class MoTLayer(nn.Module):
         attn = F.scaled_dot_product_attention(Q, K, V, attn_mask=attn_mask)
         attn_merged = self._merge_heads(attn)  # (B, L_tot, D)
 
+        if paired:
+            query = F.scaled_dot_product_attention(
+                q_action, torch.cat((K, k_action), dim=2), torch.cat((V, v_action), dim=2))
+            attn_merged = torch.cat((attn_merged, self._merge_heads(query)), 1)
+
         outs = []
-        offset = 0
-        for i, (x, role, length) in enumerate(zip(xs, roles, lengths)):
-            offset += length
-            if old_only and i != 1:
+        # The groups partition the token dimension. One split also gives
+        # autograd one concatenation instead of one scatter per group.
+        chunks = attn_merged.split(lengths, dim=1)
+        for i, (x, role, chunk) in enumerate(zip(xs, roles, chunks, strict=True)):
+            if old_only and i != 1 and not (paired and i == 3):
                 outs.append(None)
                 continue
             if i == 0 and morph is not None and "out" in morph:
                 outs.append(morph["out"])
                 continue
-            result = self._get_role(role).out_and_ffn(x, attn_merged[:, offset - length : offset, :])
+            result = self._get_role(role).out_and_ffn(x, chunk)
             if i == 0 and morph is not None:
                 morph["out"] = result.detach()
             outs.append(result)
@@ -686,30 +699,39 @@ class WAVTransformer(nn.Module):
             recent = tuple(x.to(dtype) for x in recent)
         return morphology, (None, old, recent, None)
 
-    def _encode_context(self, h_old, h_recent, base_state, morphology, rope, cache=None):
+    def _encode_context(self, h_old, h_recent, base_state, morphology, rope, cache=None, action=None):
         e_j, m_mask, M_ctx, glob_in = morphology
         t_old = self.hist_proj(h_old)
         t_rec = self.hist_proj(h_recent)
         t_s = self.base_state_proj(base_state).unsqueeze(1)  # (B, 1, D)
 
+        if action is not None:
+            query = self.action_query_proj(action * m_mask).unsqueeze(1)
+            t_s = torch.cat((t_s, query), dim=1)
         xs = (M_ctx, t_old, t_rec, t_s)
         roles = ("ctx", "ctx", "ctx", "wm")
         kv_cache = []
         for i, layer in enumerate(self.layers):
             # Last layer consumers read only the old-token output and the pre-attention KV.
             fixed = cache[i] if cache is not None else None
-            xs, kv = layer._groups(xs, roles, rope, self.wm_ctx_mask, True, fixed, i + 1 == len(self.layers))
+            xs, kv = layer._groups(xs, roles, rope, self.wm_ctx_mask, True, fixed,
+                                   old_only=i + 1 == len(self.layers), paired=action is not None)
             kv_cache.append(kv)
 
         h_old_out = self.ctx_norm(xs[1])  # (B, 8, D)
         h_old_pooled = h_old_out.mean(dim=1)  # (B, D)
-        return {
+        result = {
             "kv_cache": kv_cache,
             "h_old_pooled": h_old_pooled,
             "e_j": e_j,
             "m_mask": m_mask,
             "morph_summary": glob_in,
         }
+
+        if action is not None:
+            h_s = self.wm_norm(xs[3][:, 1].contiguous())
+            result["delta"] = self.dynamics_head(h_s) * self.delta_std + self.delta_mean
+        return result
 
     def prepare_frozen_context(self):
         """Validate the actual checkpoint mask once, outside of CUDA capture."""
@@ -729,8 +751,12 @@ class WAVTransformer(nn.Module):
             return None
         morphology, rope = self._fixed_context(kappa_r)
         cache = [{} for _ in self.layers]
+        paired = (bool(self.layers) and self.layers[0].wm._qkv is not None and len(kappa_r) == 32
+                  and os.getenv("URA_PACK_QUERY", "1") == "1")
 
         def step(old, recent, base, action):
+            if paired:
+                return self._encode_context(old, recent, base, morphology, rope, cache, action)
             context = self._encode_context(old, recent, base, morphology, rope, cache)
             context["delta"] = self.predict_delta_from_cache(context, action)
             return context
