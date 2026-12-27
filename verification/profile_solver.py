@@ -49,11 +49,12 @@ def instrument(sim, capture, env, action):
         timing.append(points.copy())
         rows.append(torch.cat(counters))
 
-    smooth = dynamics.smooth
+    smooth, tree = dynamics.smooth, _small_step.BodyTree
     # Each interval ends on entry to the next phase, including intervening housekeeping.
     phases = (
         (smooth, "kinematics"), (smooth, "com_pos"), (smooth, "crb"),
         (dynamics.collision_driver, "collision"), (dynamics.constraint, "make_constraint"),
+        (tree, "com_pos"), (tree, "crb"), (tree, "rne"),
         (smooth, "transmission"), (smooth, "com_vel"), (smooth, "rne"),
         (dynamics, "fwd_actuation"), (dynamics, "fwd_acceleration"),
         (dynamics.solver, "solve"), (_small_step.AdamStep, "solve"), (dynamics, "implicit"),

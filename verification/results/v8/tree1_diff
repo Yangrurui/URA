@@ -1,0 +1,14 @@
+[
+  {
+    "width": 1,
+    "samples": 100,
+    "atol": 0,
+    "rtol": 0
+  },
+  {
+    "width": 2,
+    "samples": 100,
+    "atol": 0,
+    "rtol": 0
+  }
+]

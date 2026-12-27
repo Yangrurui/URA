@@ -6,6 +6,8 @@ from functools import lru_cache
 
 import torch
 
+from ._body_tree import BodyTree
+
 
 _MASS = r"""
 __global__ void multiply_mass(const int *starts, const int *columns, const int *indices,
@@ -188,6 +190,7 @@ class AdamStep:
         from mujoco_warp._src import solver, types
 
         self.m, self.d = model, data
+        self.tree = BodyTree(model, data)
         self.mass, self.update = kernels
         # The generic simulator normally compiles only the variant with in-line Jv.
         opt = model.opt
@@ -258,13 +261,26 @@ class AdamStep:
                   inputs=[d.qfrc_smooth, d.efc.Ma, ctx.grad, ctx.grad_scale], outputs=[d.qfrc_constraint])
 
     def step(self):
-        from mujoco_warp._src import forward
+        import warp as wp
+        from mujoco_warp._src import forward, smooth
 
         m, d = self.m, self.d
-        forward.fwd_position(m, d, factorize=False)
+        smooth.kinematics(m, d)
+        self.tree.com_pos()
+        smooth.camlight(m, d)
+        self.tree.crb()
+        if m.opt.run_collision_detection:
+            forward.collision_driver.collision(m, d)
+        forward.constraint.make_constraint(m, d)
+        smooth.transmission(m, d)
         d.sensordata.zero_()
         d.energy.zero_()
-        forward.fwd_velocity(m, d)
+        wp.launch(forward._actuator_velocity, dim=(d.nworld, m.nu), inputs=[
+            d.qvel, d.moment_rownnz, d.moment_rowadr, d.moment_colind, d.actuator_moment],
+            outputs=[d.actuator_velocity], block_dim=m.block_dim.actuator_velocity)
+        smooth.com_vel(m, d)
+        forward.passive.passive(m, d)
+        self.tree.rne()
         forward.fwd_actuation(m, d)
         forward.fwd_acceleration(m, d, factorize=True)
         self.solve()
