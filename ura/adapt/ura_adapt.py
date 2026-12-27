@@ -21,6 +21,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import torch
 
+from ura import _rotations
 from ura.adapt.collection import ActorHistory, EpisodeWriter
 from ura.bench.collector import rollout_plan
 from ura.bench.evaluation import evaluate_blackbox
@@ -221,7 +222,8 @@ def _calibrate_wm_on_target(
         return {"wm_cal_loss": 0.0, "wm_cal_steps": 0}
 
     def backward(win):
-        loss, _, _ = prediction_loss(wav, win, kappa_r, slot_mask, length_scale, use_bf16)
+        with _rotations.using(getattr(wav, "_rotations", None)):
+            loss, _, _ = prediction_loss(wav, win, kappa_r, slot_mask, length_scale, use_bf16)
         loss.backward()
         return loss.detach()
 

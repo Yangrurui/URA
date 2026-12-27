@@ -1,0 +1,502 @@
+{
+  "intervals": {
+    "span_ms": 1425.745421875,
+    "occupied_ms": 102.710708984375,
+    "gaps_ms": 1323.034712890625
+  },
+  "kernels": 52924,
+  "median_us": 1.441,
+  "kernel_ms": 102.460172,
+  "under_2us": {
+    "n": 38912,
+    "ms": 51.571441
+  },
+  "families": {
+    "gemm": {
+      "n": 12700,
+      "ms": 42.9139
+    },
+    "pointwise": {
+      "n": 24337,
+      "ms": 31.8883
+    },
+    "copy/cast": {
+      "n": 9067,
+      "ms": 13.4459
+    },
+    "other": {
+      "n": 3801,
+      "ms": 6.4597
+    },
+    "reduce": {
+      "n": 1532,
+      "ms": 4.0131
+    },
+    "cat": {
+      "n": 1263,
+      "ms": 3.0018
+    },
+    "index": {
+      "n": 224,
+      "ms": 0.7374
+    }
+  },
+  "scopes": {
+    "grad/SwiGLU": {
+      "n": 4620,
+      "ms": 9.9046
+    },
+    "forward_canonical": {
+      "n": 2560,
+      "ms": 8.8409
+    },
+    "grad/qkv": {
+      "n": 3858,
+      "ms": 8.3333
+    },
+    "SwiGLU": {
+      "n": 3712,
+      "ms": 7.8531
+    },
+    "qkv": {
+      "n": 3192,
+      "ms": 6.2449
+    },
+    "grad/RMSNorm": {
+      "n": 4158,
+      "ms": 5.9053
+    },
+    "_encode_context": {
+      "n": 3252,
+      "ms": 5.6051
+    },
+    "grad/_encode_context": {
+      "n": 2757,
+      "ms": 5.2734
+    },
+    "grad/forward_canonical": {
+      "n": 1297,
+      "ms": 5.232
+    },
+    "RMSNorm": {
+      "n": 2431,
+      "ms": 4.1967
+    },
+    "grad/integrate_state": {
+      "n": 3053,
+      "ms": 4.0063
+    },
+    "grad/imagine": {
+      "n": 2633,
+      "ms": 3.2573
+    },
+    "imagine": {
+      "n": 2084,
+      "ms": 3.0274
+    },
+    "grad/scaled_dot_product_attention": {
+      "n": 667,
+      "ms": 2.9344
+    },
+    "grad/trajectory_bodies": {
+      "n": 1519,
+      "ms": 2.565
+    },
+    "scaled_dot_product_attention": {
+      "n": 920,
+      "ms": 2.5342
+    },
+    "grad/trajectory_row": {
+      "n": 1952,
+      "ms": 2.4032
+    },
+    "integrate_state": {
+      "n": 1696,
+      "ms": 2.3233
+    },
+    "forward_value": {
+      "n": 977,
+      "ms": 2.0058
+    },
+    "grad/forward_value": {
+      "n": 774,
+      "ms": 1.684
+    },
+    "predict_delta_from_cache": {
+      "n": 928,
+      "ms": 1.6366
+    },
+    "window": {
+      "n": 825,
+      "ms": 1.5447
+    },
+    "grad/predict_delta_from_cache": {
+      "n": 704,
+      "ms": 1.3678
+    },
+    "trajectory_bodies": {
+      "n": 745,
+      "ms": 1.1264
+    },
+    "trajectory_row": {
+      "n": 480,
+      "ms": 0.6399
+    },
+    "grad/history_groups": {
+      "n": 222,
+      "ms": 0.5401
+    },
+    "history_groups": {
+      "n": 165,
+      "ms": 0.3988
+    },
+    "bc_anchor_loss": {
+      "n": 256,
+      "ms": 0.3985
+    },
+    "grad/bc_anchor_loss": {
+      "n": 224,
+      "ms": 0.3018
+    },
+    "compute_tracking_reward_and_done": {
+      "n": 89,
+      "ms": 0.1139
+    },
+    "grad/compute_tracking_reward_and_done": {
+      "n": 85,
+      "ms": 0.1049
+    },
+    "encode_wm_context": {
+      "n": 34,
+      "ms": 0.0615
+    },
+    "grad/window": {
+      "n": 30,
+      "ms": 0.0545
+    },
+    "_score": {
+      "n": 5,
+      "ms": 0.016
+    },
+    "eager_actor": {
+      "n": 8,
+      "ms": 0.01
+    },
+    "grad/eager_actor": {
+      "n": 4,
+      "ms": 0.0044
+    },
+    "critic_loss": {
+      "n": 3,
+      "ms": 0.0044
+    },
+    "grad/critic_loss": {
+      "n": 2,
+      "ms": 0.0024
+    },
+    "backward": {
+      "n": 2,
+      "ms": 0.0018
+    },
+    "unmapped": {
+      "n": 1,
+      "ms": 0.0017
+    }
+  },
+  "operators": {
+    "aten::mm": {
+      "n": 8817,
+      "ms": 25.9054
+    },
+    "aten::copy_": {
+      "n": 9002,
+      "ms": 13.3629
+    },
+    "aten::addmm": {
+      "n": 1816,
+      "ms": 8.4449
+    },
+    "aten::add_": {
+      "n": 5893,
+      "ms": 7.637
+    },
+    "aten::mul": {
+      "n": 5175,
+      "ms": 7.0347
+    },
+    "aten::bmm": {
+      "n": 1391,
+      "ms": 4.4874
+    },
+    "aten::add": {
+      "n": 2729,
+      "ms": 3.3984
+    },
+    "aten::div": {
+      "n": 2399,
+      "ms": 3.1156
+    },
+    "aten::cat": {
+      "n": 1263,
+      "ms": 3.0018
+    },
+    "aten::sum": {
+      "n": 934,
+      "ms": 2.5487
+    },
+    "_RMSBackward": {
+      "n": 968,
+      "ms": 2.0529
+    },
+    "_RMS": {
+      "n": 1063,
+      "ms": 1.932
+    },
+    "aten::fill_": {
+      "n": 1842,
+      "ms": 1.7043
+    },
+    "aten::_flash_attention_backward": {
+      "n": 384,
+      "ms": 1.592
+    },
+    "aten::silu_backward": {
+      "n": 519,
+      "ms": 0.9573
+    },
+    "aten::neg": {
+      "n": 847,
+      "ms": 0.9507
+    },
+    "aten::_efficient_attention_backward": {
+      "n": 97,
+      "ms": 0.9441
+    },
+    "aten::_flash_attention_forward": {
+      "n": 128,
+      "ms": 0.9235
+    },
+    "aten::silu": {
+      "n": 663,
+      "ms": 0.9213
+    },
+    "aten::mean": {
+      "n": 334,
+      "ms": 0.9158
+    },
+    "aten::where": {
+      "n": 595,
+      "ms": 0.9003
+    },
+    "_RoPE": {
+      "n": 528,
+      "ms": 0.7602
+    },
+    "aten::elu": {
+      "n": 448,
+      "ms": 0.715
+    },
+    "aten::sub": {
+      "n": 526,
+      "ms": 0.702
+    },
+    "_RoPEBackward": {
+      "n": 450,
+      "ms": 0.7016
+    },
+    "aten::_efficient_attention_forward": {
+      "n": 132,
+      "ms": 0.6996
+    },
+    "aten::linalg_vector_norm": {
+      "n": 261,
+      "ms": 0.5396
+    },
+    "aten::index_add_": {
+      "n": 157,
+      "ms": 0.4641
+    },
+    "_Rotation": {
+      "n": 354,
+      "ms": 0.412
+    },
+    "_RotationBackward": {
+      "n": 288,
+      "ms": 0.3999
+    },
+    "aten::gather": {
+      "n": 131,
+      "ms": 0.3718
+    },
+    "aten::index": {
+      "n": 106,
+      "ms": 0.3708
+    },
+    "aten::pow": {
+      "n": 306,
+      "ms": 0.3207
+    },
+    "aten::clamp_min": {
+      "n": 263,
+      "ms": 0.2977
+    },
+    "aten::masked_fill_": {
+      "n": 227,
+      "ms": 0.2905
+    }
+  },
+  "transfers": {
+    "Memcpy DtoD (Device -> Device)": {
+      "n": 231,
+      "ms": 0.2263
+    },
+    "Memset (Device)": {
+      "n": 64,
+      "ms": 0.0238
+    }
+  },
+  "runtime": {
+    "cudaLaunchKernel": {
+      "n": 42841,
+      "ms": 170.5887
+    },
+    "cudaMalloc": {
+      "n": 392,
+      "ms": 45.1036
+    },
+    "cudaMemcpyAsync": {
+      "n": 231,
+      "ms": 1.6405
+    },
+    "cudaDeviceGetAttribute": {
+      "n": 6560,
+      "ms": 1.4513
+    },
+    "cudaOccupancyMaxActiveBlocksPerMultiprocessor": {
+      "n": 1388,
+      "ms": 0.7941
+    },
+    "cudaStreamIsCapturing": {
+      "n": 782,
+      "ms": 0.4404
+    },
+    "cudaMemsetAsync": {
+      "n": 134,
+      "ms": 0.4234
+    },
+    "cudaFuncGetAttributes": {
+      "n": 129,
+      "ms": 0.3244
+    },
+    "cudaFuncSetAttribute": {
+      "n": 256,
+      "ms": 0.2918
+    },
+    "cudaDeviceSynchronize": {
+      "n": 2,
+      "ms": 0.0288
+    }
+  },
+  "top_kernels": {
+    "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)": {
+      "n": 4412,
+      "ms": 6.0061
+    },
+    "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8::Params)": {
+      "n": 1784,
+      "ms": 5.1937
+    },
+    "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)": {
+      "n": 2688,
+      "ms": 5.1299
+    },
+    "void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul>)": {
+      "n": 4133,
+      "ms": 4.4416
+    },
+    "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_nn_align8::Params)": {
+      "n": 1451,
+      "ms": 4.3759
+    },
+    "rms": {
+      "n": 2031,
+      "ms": 3.9849
+    },
+    "ampere_sgemm_32x32_sliced1x4_tn": {
+      "n": 608,
+      "ms": 3.3895
+    },
+    "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul>)": {
+      "n": 2933,
+      "ms": 3.1276
+    },
+    "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1} const&)::{lambda(int)#1})": {
+      "n": 1676,
+      "ms": 3.0829
+    },
+    "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})": {
+      "n": 1757,
+      "ms": 2.5248
+    },
+    "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, float, __nv_bfloat16, false, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, true, false, false>(cublasLt::cublasSplitKParams<float>, __nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, float const*, float const*, __nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, void*, long, float*, int*, float*, float*, float const*, float const*, float const*, float const*, float const*)": {
+      "n": 1467,
+      "ms": 2.1014
+    },
+    "ampere_sgemm_128x32_sliced1x4_tn": {
+      "n": 64,
+      "ms": 2.021
+    },
+    "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::DivFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::DivFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::DivFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::DivFunctor<float> > const&)::{lambda(int)#1})": {
+      "n": 1480,
+      "ms": 2.0133
+    },
+    "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)": {
+      "n": 1307,
+      "ms": 1.8731
+    },
+    "void cublasLt::splitKreduce_kernel<32, 16, int, float, float, float, float, false, float, float, float, true, true, false>(cublasLt::cublasSplitKParams<float>, float const*, float const*, float*, float*, float const*, float const*, float const*, float const*, float*, void*, long, float*, int*, float*, float*, float const*, float const*, float const*, float const*, float const*)": {
+      "n": 544,
+      "ms": 1.6767
+    },
+    "ampere_bf16_s16816gemm_bf16_64x64_ldg8_f2f_stages_64x5_nn": {
+      "n": 386,
+      "ms": 1.5325
+    },
+    "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<float> >(at::TensorIteratorBase&, at::native::CUDAFunctor_add<float> const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<float> >(at::TensorIteratorBase&, at::native::CUDAFunctor_add<float> const&)::{lambda(int)#1})": {
+      "n": 991,
+      "ms": 1.5227
+    },
+    "ampere_sgemm_32x32_sliced1x4_nn": {
+      "n": 191,
+      "ms": 1.5162
+    },
+    "rotate": {
+      "n": 978,
+      "ms": 1.4618
+    },
+    "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)": {
+      "n": 1317,
+      "ms": 1.3886
+    },
+    "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::operator()(at::TensorIterator&)::{lambda(float, float)#1}>, unsigned int, float, 4, 4> >(at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::operator()(at::TensorIterator&)::{lambda(float, float)#1}>, unsigned int, float, 4, 4>)": {
+      "n": 608,
+      "ms": 1.3447
+    },
+    "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_64x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_64x2_nn_align8::Params)": {
+      "n": 454,
+      "ms": 1.3003
+    },
+    "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_64x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_64x2_nn_align8::Params)": {
+      "n": 292,
+      "ms": 1.2353
+    },
+    "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned int, 4, 64, 64>(at::native::(anonymous namespace)::OpaqueType<2u>*, at::native::(anonymous namespace)::CatArrInputTensorMetadata<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned int, 64, 64>, at::native::(anonymous namespace)::TensorSizeStride<unsigned int, 4u>, int, unsigned int)": {
+      "n": 396,
+      "ms": 1.2341
+    },
+    "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::operator()(at::TensorIterator&)::{lambda(float, float)#1}>, unsigned int, float, 4, 4> >(at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::operator()(at::TensorIterator&)::{lambda(float, float)#1}>, unsigned int, float, 4, 4>)": {
+      "n": 323,
+      "ms": 1.196
+    }
+  }
+}

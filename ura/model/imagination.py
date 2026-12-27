@@ -5,6 +5,7 @@ from __future__ import annotations
 import torch
 from torch.nn import functional as F
 
+from ura import _rotations
 from ura.interfaces import WAVState, history_groups, integrate_state
 from .external_policy_bridge import compute_pm_goal_from_ref
 from .rewards import compute_imagined_return, compute_td_lambda_targets, compute_tracking_reward_and_done
@@ -91,7 +92,8 @@ class _FrozenRollout(torch.nn.Module):
 def imagine(wav, env, fk, starts, cfg, reward_cfg, bridge=None, *, pretraining=False):
     args = env, fk, starts, cfg, reward_cfg, bridge, pretraining
     if not pretraining and bridge is not None and cfg.use_bf16 and starts["state_0"].is_cuda:
-        return _FrozenRollout(wav).run(*args)
+        with _rotations.using(getattr(wav, "_rotations", None)):
+            return _FrozenRollout(wav).run(*args)
     return _unroll(wav, *args)
 
 

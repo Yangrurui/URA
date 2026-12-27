@@ -2,7 +2,7 @@
 
 import pytest
 import torch
-from hypothesis import given, settings, strategies as st
+from hypothesis import example, given, settings, strategies as st
 
 from ura.model import _bf16
 from ura.model.wav_transformer import RMSNorm, _apply_rope
@@ -63,3 +63,29 @@ def test_fused_ops_refuse_unvalidated_layouts(kernels):
     assert _bf16.norm(kernels[0], x, weight.requires_grad_(), 1e-6) is None
     pos = tuple(x[:, :32] for _ in range(2))
     assert _bf16.rotate(kernels[1], x.view(1, 4, 32, 64), pos) is None
+
+
+@pytest.fixture(scope="module")
+def rotation(kernels):
+    from ura._rotations import compile_rotation
+    return compile_rotation(kernels[0][0])
+
+
+@settings(max_examples=64)
+@example(49, 1)
+@given(st.integers(1, 1025), st.integers(0, 65535))
+def test_rotation_values_and_adjoint(rotation, count, seed):
+    from ura import _rotations
+    from ura.interfaces import mat_to_quat, quat_to_mat, yaw_mat
+
+    rng = torch.Generator(device="cuda").manual_seed(seed)
+    x = torch.randn((count, 4), generator=rng, device="cuda")
+    edge = x.new_tensor([[1,0,0,0], [0,1,0,0], [0,0,-1,0], [0,0,0,1], [1,1,1,1], [1,0,1,0], [0,0,0,0]])
+    x = torch.cat((x, edge)).requires_grad_()
+    matrix = quat_to_mat(x).detach().requires_grad_()
+    for fn, value in ((quat_to_mat, x), (yaw_mat, matrix), (mat_to_quat, matrix)):
+        expected = fn(value)
+        with _rotations.using(rotation):
+            actual = fn(value)
+        check(value, actual, expected, torch.randn(expected.shape, generator=rng, device="cuda"))
+    assert _rotations.transform(matrix, _rotations.HEADING) is None

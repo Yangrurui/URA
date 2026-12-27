@@ -145,6 +145,7 @@ def supported(device):
 
 def prepare(wav):
     """Opt in only the local adaptation model and the validated runtime."""
+    from ura._rotations import compile_rotation
     from .wav_transformer import MoTLayer, RMSNorm
 
     device = wav.pos_old.device
@@ -152,6 +153,7 @@ def prepare(wav):
         return False
     try:
         rms, rope = compile_ops(device)
+        wav._rotations = compile_rotation(device)
     except (OSError, RuntimeError) as exc:
         warnings.warn(f"NVRTC unavailable, using PyTorch operators: {exc}", RuntimeWarning, stacklevel=2)
         return False

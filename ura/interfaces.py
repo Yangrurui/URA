@@ -17,6 +17,8 @@ from typing import Sequence
 import torch
 import torch.nn.functional as F
 
+from . import _rotations
+
 CONTROL_DT: float = 0.02  # 50 Hz
 NUM_SLOTS: int = 31
 OBS_DIM: int = 68  # 31 + 31 + 3 + 3
@@ -158,6 +160,9 @@ def quat_mul(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
 
 def quat_to_mat(q: torch.Tensor) -> torch.Tensor:
     q = F.normalize(q, dim=-1, eps=1e-12)
+    fast = _rotations.transform(q, _rotations.TO_MATRIX)
+    if fast is not None:
+        return fast
     w, x, y, z = q.unbind(-1)
     xx, yy, zz = x * x, y * y, z * z
     xy, xz, yz = x * y, x * z, y * z
@@ -173,6 +178,9 @@ def quat_to_mat(q: torch.Tensor) -> torch.Tensor:
 
 
 def mat_to_quat(m: torch.Tensor) -> torch.Tensor:
+    fast = _rotations.transform(m, _rotations.TO_QUAT)
+    if fast is not None:
+        return quat_normalize(fast)
     m00, m01, m02 = m[..., 0, 0], m[..., 0, 1], m[..., 0, 2]
     m10, m11, m12 = m[..., 1, 0], m[..., 1, 1], m[..., 1, 2]
     m20, m21, m22 = m[..., 2, 0], m[..., 2, 1], m[..., 2, 2]
@@ -244,6 +252,9 @@ def so3_log(R: torch.Tensor) -> torch.Tensor:
 
 def yaw_mat(R: torch.Tensor) -> torch.Tensor:
     """Heading (yaw-only) rotation matrix from R with smooth gimbal-lock fallback."""
+    fast = _rotations.transform(R, _rotations.HEADING)
+    if fast is not None:
+        return fast
     fx, fy = R[..., 0, 0], R[..., 1, 0]
     nx2 = fx * fx + fy * fy
     w = torch.clamp((0.25 - nx2) / 0.20, 0.0, 1.0)
