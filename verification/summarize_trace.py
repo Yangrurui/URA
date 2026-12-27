@@ -34,18 +34,21 @@ def annotate(events):
 
 def family(name):
     key = name.lower()
+    # Fused attention kernels can name CUTLASS template types in their
+    # demangled arguments. Match the operation before the backend library.
     for label, pattern in (
+        ("attention", ("fmha", "attention", "flash_")),
+        ("split_k", ("splitkreduce",)),
         ("copy/cast", ("copy_kernel", "copy_device", "copy_internal")),
         ("gemm", ("gemm", "cutlass", "cublas", "gemv")),
-        ("attention", ("fmha", "attention", "flash_")),
-        ("pointwise", ("elementwise", "pointwise")),
         ("reduce", ("reduce_", "reduction", "scan_")),
         ("cat", ("catarray", "cat_array", "catnarrow")),
-        ("index", ("index", "scatter", "gather")),
+        ("index", ("index_elementwise", "index_kernel", "index_select", "scatter", "gather")),
+        ("pointwise", ("elementwise", "pointwise")),
     ):
         if any(p in key for p in pattern):
             return label
-    return "other"
+    return key if key in {"rms", "gate", "heads", "rotate", "rotations"} else "other"
 
 
 def breakdown(events, key, limit=None):
