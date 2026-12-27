@@ -1,0 +1,77 @@
+{
+  "equal_rng": true,
+  "parameters": {
+    "initial_wm": {
+      "max_abs": 0.0,
+      "update_relative_l2": 0.0
+    },
+    "initial_actor": {
+      "max_abs": 0.0,
+      "update_relative_l2": 0.0
+    },
+    "initial_critic": {
+      "max_abs": 0.0,
+      "update_relative_l2": 0.0
+    },
+    "wm": {
+      "max_abs": 0.0,
+      "update_relative_l2": 0.0
+    },
+    "actor_1": {
+      "max_abs": 0.0,
+      "update_relative_l2": 0.0
+    },
+    "critic_1": {
+      "max_abs": 0.0,
+      "update_relative_l2": 0.0
+    },
+    "actor_2": {
+      "max_abs": 0.0,
+      "update_relative_l2": 0.0
+    },
+    "critic_2": {
+      "max_abs": 0.0,
+      "update_relative_l2": 0.0
+    },
+    "actor_3": {
+      "max_abs": 0.0,
+      "update_relative_l2": 0.0
+    },
+    "critic_3": {
+      "max_abs": 0.0,
+      "update_relative_l2": 0.0
+    },
+    "actor_4": {
+      "max_abs": 0.0,
+      "update_relative_l2": 0.0
+    },
+    "critic_4": {
+      "max_abs": 0.0,
+      "update_relative_l2": 0.0
+    },
+    "actor_8": {
+      "max_abs": 0.0,
+      "update_relative_l2": 0.0
+    },
+    "critic_8": {
+      "max_abs": 0.0,
+      "update_relative_l2": 0.0
+    },
+    "actor_16": {
+      "max_abs": 0.0,
+      "update_relative_l2": 0.0
+    },
+    "critic_16": {
+      "max_abs": 0.0,
+      "update_relative_l2": 0.0
+    },
+    "actor_30": {
+      "max_abs": 0.0,
+      "update_relative_l2": 0.0
+    },
+    "critic_30": {
+      "max_abs": 0.0,
+      "update_relative_l2": 0.0
+    }
+  }
+}

@@ -1,0 +1,663 @@
+Proofs 86 counterexamples 36
+Warp 1.16.0 initialized:
+   CUDA Toolkit 12.9, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.16.0
+Module _advantage_suffix_7343cc98 7343cc9 load on device 'cuda:0' took 0.62 ms  (cached)
+Caught PPO sum regrouped (4, 4)
+Caught cached PPO FK (4,)
+Caught log mean rounded twice ([0, 0, 1],)
+Caught negative reset (1, 2, 1)
+Caught score after gap (1, 1, 1)
+Caught stale spec (2, 1, 1, True)
+Caught actor frozen after critic (2,)
+Caught one extra frame ([(2, 1)],)
+Caught failed XML published (False, 'reject')
+Caught short horizons lost (1, 1)
+Caught cross-clip reads ([1, 1], 1)
+Caught unanchored inputs ((0, 1), 1)
+Caught missing reset ([1], 1)
+Caught match outside cell (2, 1)
+Caught uncleared pair gaps (1, 1, 0.0001)
+Caught reused logger storage (2, 0, False)
+Caught minimal window lost (1, 1)
+Caught GC enabled during CUDA capture (True, False)
+Caught last rotation reused (0, 1, 1, False)
+Caught specialist inherits generalist BC (True, False, None)
+Caught critic split during pretraining (2, 1, True)
+Caught history adjoint changed (1, 127)
+Caught hinge adjoint flushed (0, 1, 127)
+....................................................                     [100%]
+============================ Hypothesis Statistics =============================
+candidate/tests/test_algebra.py::test_history_order_and_offsets:
+
+  - during generate phase (0.03 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_algebra.py::test_injective_action_mapping_and_adjoint:
+
+  - during generate phase (0.03 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_algebra.py::test_state_delta_roundtrip_on_active_slots:
+
+  - during generate phase (0.08 seconds):
+    - Typical runtimes: ~ 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_algebra.py::test_advantage_preserves_original_rounding:
+
+  - during generate phase (0.46 seconds):
+    - Typical runtimes: ~ 0-4 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_algebra.py::test_ppo_reference_recomputes_all_reward_fields_in_one_batch:
+
+  - during generate phase (0.01 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_algebra.py::test_advantage_scan_matches_scalar_recurrence:
+
+  - during generate phase (0.08 seconds):
+    - Typical runtimes: ~ 0-2 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_algebra.py::test_first_clip_end_and_td_lambda:
+
+  - during generate phase (0.12 seconds):
+    - Typical runtimes: ~ 0-4 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_algebra.py::test_delay_and_backlash_model:
+
+  - during generate phase (0.03 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_algebra.py::test_per_clip_velocity_never_crosses_gaps:
+
+  - during generate phase (0.04 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 17 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_algebra.py::test_explicit_training_paths_exclude_holdout:
+
+  - during generate phase (0.01 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 40 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+candidate/tests/test_algebra.py::test_local_global_scores_and_no_invented_alive_samples:
+
+  - during generate phase (0.06 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_algebra.py::test_reset_cannot_cross_into_a_neighbour:
+
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_algebra.py::test_valid_score_requires_one_alive_prefix_and_active_joints:
+
+  - during generate phase (0.10 seconds):
+    - Typical runtimes: ~ 1-2 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_buffers.py::test_short_diagnostics_preserve_training_rng_and_valid_horizons:
+
+  - during generate phase (0.12 seconds):
+    - Typical runtimes: ~ 0-3 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_buffers.py::test_rounds_never_execute_an_extra_physics_step:
+
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_buffers.py::test_ring_matches_chronological_oracle:
+
+  - during generate phase (0.09 seconds):
+    - Typical runtimes: ~ 0-2 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 5 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_buffers.py::test_exact_horizon_and_cache_invalidation:
+
+  - during generate phase (0.10 seconds):
+    - Typical runtimes: ~ 1-2 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_buffers.py::test_buffer_owns_snapshots_when_a_logger_reuses_its_inputs:
+
+  - during generate phase (0.04 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_buffers.py::test_stats_match_independent_episodes:
+
+  - during generate phase (0.58 seconds):
+    - Typical runtimes: ~ 0-28 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 34 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_buffers.py::test_reset_only_changes_selected_history_lanes:
+
+  - during generate phase (0.03 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 5 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_buffers.py::test_blackbox_stable_order_and_no_cpu_alias:
+
+  - during generate phase (0.31 seconds):
+    - Typical runtimes: ~ 0-15 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 15 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_history.py::test_rotation_discards_other_morphologies:
+
+  - during generate phase (0.16 seconds):
+    - Typical runtimes: ~ 1-5 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_history.py::test_every_actor_step_restores_gradients:
+
+  - during generate phase (0.12 seconds):
+    - Typical runtimes: ~ 10-23 ms, of which < 1ms in data generation
+    - 7 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+candidate/tests/test_history.py::test_ragged_eval_counts_transitions_including_first_fall:
+
+  - during generate phase (0.05 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 8 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_history.py::test_reference_window_stays_in_clip:
+
+  - during generate phase (0.09 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 6 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_history.py::test_actor_reward_and_terminal_value_share_anchor:
+
+  - during generate phase (0.08 seconds):
+    - Typical runtimes: ~ 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_history.py::test_unseen_resets_and_partial_final_batches:
+
+  - during generate phase (0.26 seconds):
+    - Typical runtimes: ~ 0-9 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 15 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_history.py::test_final_round_must_be_in_correct_table_cell:
+
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_history.py::test_multiccd_margins_and_gaps:
+
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_inputs.py::test_only_validated_xml_replaces_a_model:
+
+  - during generate phase (0.01 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 6 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+candidate/tests/test_inputs.py::test_specialist_bc_default_never_overrides_an_explicit_value:
+
+  - during generate phase (0.03 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 24 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+candidate/tests/test_inputs.py::test_motion_layouts_preserve_half_open_slice_and_joint_order:
+
+  - during generate phase (0.07 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_inputs.py::test_incomplete_video_keeps_the_last_good_file:
+
+  - during generate phase (0.38 seconds):
+    - Typical runtimes: ~ 5-8 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_inputs.py::test_motion_packing_keeps_one_velocity_neighbor_inside_source:
+
+  - during generate phase (0.03 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_rollout.py::test_history_adjoint_matches_recorded_indexing:
+
+  - during generate phase (0.39 seconds):
+    - Typical runtimes: ~ 1-3 ms, of which < 1ms in data generation
+    - 24 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=24
+
+
+candidate/tests/test_rollout.py::test_value_update_batch_order:
+
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_rollout.py::test_log_means_preserve_python_scalar_order:
+
+  - during generate phase (0.03 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 7 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_rollout.py::test_joint_backward_uses_pre_update_targets_and_preserves_each_loss:
+
+  - during generate phase (0.51 seconds):
+    - Typical runtimes: ~ 0-360 ms, of which < 1ms in data generation
+    - 12 passing, 0 failing, and 1 invalid test cases
+
+  - Stopped because settings.max_examples=12
+
+
+candidate/tests/test_rollout.py::test_actual_actor_critic_and_terminal_query_share_anchor:
+
+  - during generate phase (0.21 seconds):
+    - Typical runtimes: ~ 2-7 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_rollout.py::test_open_loop_does_not_observe_future_labels_or_call_auxiliary_head:
+
+  - during generate phase (0.51 seconds):
+    - Typical runtimes: ~ 11-50 ms, of which < 1ms in data generation
+    - 16 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=16
+
+
+candidate/tests/test_rollout.py::test_graph_capture_defers_warp_finalizers_and_restores_gc:
+
+  - during generate phase (0.00 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 4 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+candidate/tests/test_rollout.py::test_graph_replay_has_fresh_inputs_gradients_and_randomness:
+
+  - during generate phase (0.08 seconds):
+    - Typical runtimes: ~ 6-35 ms, of which < 1ms in data generation
+    - 6 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=6
+
+
+candidate/tests/test_structure.py::test_rotation_epoch_count_on_every_resume_boundary:
+
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_structure.py::test_learning_rate_continuity_and_plateau:
+
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_structure.py::test_nominal_mode_skips_even_the_first_dynamics_draw:
+
+  - during generate phase (0.04 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_structure.py::test_shuffled_training_schedule_is_balanced_and_covers_when_possible:
+
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_structure.py::test_checkpoint_roundtrip_and_reject_missing_keys:
+
+  - during generate phase (0.24 seconds):
+    - Typical runtimes: ~ 17-43 ms, of which < 1ms in data generation
+    - 8 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=8
+
+
+candidate/tests/test_structure.py::test_injective_hinges_preserve_small_gradients:
+
+  - during generate phase (0.14 seconds):
+    - Typical runtimes: ~ 0-12 ms, of which < 1ms in data generation
+    - 24 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=24
+
+
+candidate/tests/test_structure.py::test_fk_pivot_offset_fixed_links_and_autograd_against_mujoco:
+
+  - during generate phase (0.11 seconds):
+    - Typical runtimes: ~ 4ms, of which < 1ms in data generation
+    - 25 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=25
+
+
+52 passed in 8.85s
+
+=== Zoo Audit (CPU-Only, 0 GPU) ===
+  [PASS] split_and_procedural_lineage (0.02s): Total=68 (commercial=23, procedural=45; train=66, eval=['fourier_n1', 'pal_talos']); 0 overlap, 0 held-out lineage leaks
+  [PASS] retarget_adam_excludes_all_eval_clips (0.81s): Excluded all 20 eval filenames from 4566 Adam clips (4546 train); runtime retarget OK
+  [PASS] all_68_models_kappa_fk_and_axis_signs (51.01s): 68/68 MjModel+kappa+FK PASS (worst pos=4.77e-07m [pndbotics_adam_sp], lv=1.91e-06m/s); DoF 18-31, mass 3.1-100.0kg, h 0.51-1.95m; axis_anomalies=0
+  [PASS] retarget_pd_stability_sample (13.67s): Retarget + 60-step (240 substeps) CPU PD tracking finite & stable on 15 diverse robots
+
+ZOO AUDIT SUMMARY: PASS=4 FAIL=0 SKIP=0
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:72: UserWarning: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+  return self._spec.compile()
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:72: UserWarning: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+  return self._spec.compile()
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+Warp 1.16.0 initialized:
+   CUDA Toolkit 12.9, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.16.0
+Module mujoco_warp._src.smooth c4020f1 load on device 'cuda:0' took 3.31 ms  (cached)
+Module _nxn_broadphase__locals__kernel_af72a12e af72a12 load on device 'cuda:0' took 0.47 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_825d8f9b 825d8f9 load on device 'cuda:0' took 0.84 ms  (cached)
+Module mujoco_warp._src.constraint 36c8060 load on device 'cuda:0' took 0.47 ms  (cached)
+Module _friction_dof__locals__kernel_f2a43f82 f2a43f8 load on device 'cuda:0' took 0.67 ms  (cached)
+Module _limit_slide_hinge__locals__kernel_db2fd87c db2fd87 load on device 'cuda:0' took 0.62 ms  (cached)
+Module _efc_contact_init__locals__kernel_95598c78 95598c7 load on device 'cuda:0' took 0.51 ms  (cached)
+Module _efc_contact_jac_dense__locals__kernel_5df4708f 78a94ac load on device 'cuda:0' took 0.58 ms  (cached)
+Module _efc_contact_update__locals__kernel_d8fb6a36 d8fb6a3 load on device 'cuda:0' took 0.49 ms  (cached)
+Module mujoco_warp._src.forward bfd9fb5 load on device 'cuda:0' took 1.21 ms  (cached)
+Module mujoco_warp._src.passive d8c18c6 load on device 'cuda:0' took 1.91 ms  (cached)
+Module mujoco_warp._src.sensor de892d8 load on device 'cuda:0' took 2.98 ms  (cached)
+Module mujoco_warp._src.forward b068ad6 load on device 'cuda:0' took 1.17 ms  (cached)
+Module _qfrc_smooth__locals__kernel_4658f88b 4658f88 load on device 'cuda:0' took 0.42 ms  (cached)
+Module mujoco_warp._src.support ca784c5 load on device 'cuda:0' took 0.43 ms  (cached)
+Module _tile_cholesky_factorize_solve_block__locals__kernel_8b474c29 8c94b26 load on device 'cuda:0' took 37.72 ms  (cached)
+Module _solve_init_dof__locals__kernel_6cf817af 6cf817a load on device 'cuda:0' took 0.42 ms  (cached)
+Module mujoco_warp._src.solver 3a105a0 load on device 'cuda:0' took 1.71 ms  (cached)
+Module _solve_init_jaref_kernel__locals__kernel_010a4da8 010a4da load on device 'cuda:0' took 0.43 ms  (cached)
+Module mul_m_kernel__locals___mul_m_4f80c25f 4f80c25 load on device 'cuda:0' took 0.42 ms  (cached)
+Module _update_constraint_efc__locals__kernel_2874152a 2874152 load on device 'cuda:0' took 0.43 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_96700b92 96700b9 load on device 'cuda:0' took 0.41 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_dc20e701 dc20e70 load on device 'cuda:0' took 0.38 ms  (cached)
+Module _update_gradient_grad__locals__kernel_75e45f77 75e45f7 load on device 'cuda:0' took 0.39 ms  (cached)
+Module _update_gradient_JTDAJ_dense_tiled__locals__kernel_c9de15b0 d4dccdc load on device 'cuda:0' took 0.90 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_ec98799f db279b9 load on device 'cuda:0' took 37.20 ms  (cached)
+Module _linesearch_iterative_kernel__locals__kernel_3035b41f a8c17fa load on device 'cuda:0' took 0.86 ms  (cached)
+Module _update_constraint_efc__locals__kernel_c5c7ee21 c5c7ee2 load on device 'cuda:0' took 0.46 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_97f7aa4d 97f7aa4 load on device 'cuda:0' took 0.43 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_c8324c35 c8324c3 load on device 'cuda:0' took 0.41 ms  (cached)
+Module _update_gradient_grad__locals__kernel_5d6ef3e8 5d6ef3e load on device 'cuda:0' took 0.41 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_8ec900f5 c8bd438 load on device 'cuda:0' took 37.51 ms  (cached)
+Module mujoco_warp._src.derivative 833f5d0 load on device 'cuda:0' took 0.94 ms  (cached)
+Module _next_time_builder__locals___next_time_b0eef204 b0eef20 load on device 'cuda:0' took 0.50 ms  (cached)
+Module reset_data__locals__reset_xfrc_applied_fb15556a fb15556 load on device 'cuda:0' took 0.48 ms  (cached)
+Module reset_data__locals__reset_M_7fe3caab 7fe3caa load on device 'cuda:0' took 0.46 ms  (cached)
+Module reset_data__locals__reset_mocap_72adcc80 72adcc8 load on device 'cuda:0' took 0.52 ms  (cached)
+Module reset_data__locals__reset_contact_d045dbe7 d045dbe load on device 'cuda:0' took 0.52 ms  (cached)
+Module reset_data__locals__reset_sleep_a443f67b a443f67 load on device 'cuda:0' took 0.51 ms  (cached)
+Module reset_data__locals__reset_nworld_afd827a5 afd827a load on device 'cuda:0' took 0.65 ms  (cached)
+Module repeat_array_kernel_f3ffbc3f f56645b load on device 'cuda:0' took 0.56 ms  (cached)
+Module repeat_array_kernel_f3ffbc3f 43f7a6f load on device 'cuda:0' took 0.52 ms  (cached)
+
+[Zero-Shot | nominal] (20.3s)
+  hard_dance: Succ= 60.0% Fall=  0.0% Comp=100.0% | MPJPE= 1.70cm G-MPJPE= 33.25cm (P95= 53.34cm) J.MAE=0.0346rad EE= 2.87cm
+  agile     : Succ= 40.0% Fall=  0.0% Comp=100.0% | MPJPE= 1.91cm G-MPJPE= 52.39cm (P95=110.52cm) J.MAE=0.0404rad EE= 3.12cm
+  held_out  : Succ= 70.0% Fall=  0.0% Comp=100.0% | MPJPE= 1.17cm G-MPJPE= 30.21cm (P95= 48.98cm) J.MAE=0.0261rad EE= 1.95cm
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+
+[Zero-Shot | suite_a_worn] (16.6s)
+  hard_dance: Succ= 20.0% Fall= 20.0% Comp= 88.0% | MPJPE= 3.70cm G-MPJPE= 68.22cm (P95=139.34cm) J.MAE=0.0594rad EE= 5.96cm
+  agile     : Succ= 20.0% Fall= 40.0% Comp= 90.1% | MPJPE= 6.57cm G-MPJPE=105.73cm (P95=262.90cm) J.MAE=0.0930rad EE= 9.98cm
+  held_out  : Succ= 10.0% Fall=  0.0% Comp=100.0% | MPJPE= 1.74cm G-MPJPE= 59.21cm (P95= 99.06cm) J.MAE=0.0346rad EE= 2.94cm
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+Module mujoco_warp._src.io 466491b load on device 'cuda:0' took 1.55 ms  (cached)
+Module _tile_cholesky_factorize_block__locals__kernel_b6aea41c be3609c load on device 'cuda:0' took 23.31 ms  (cached)
+Module _tile_cholesky_solve_block__locals__kernel_4fcf28f3 c408557 load on device 'cuda:0' took 21.36 ms  (cached)
+
+[Zero-Shot | suite_b_aged] (7.6s)
+  hard_dance: Succ=  0.0% Fall=100.0% Comp= 12.0% | MPJPE= 9.22cm G-MPJPE= 39.30cm (P95=112.79cm) J.MAE=0.1143rad EE=14.28cm
+  agile     : Succ=  0.0% Fall=100.0% Comp= 34.4% | MPJPE= 8.23cm G-MPJPE= 45.53cm (P95=102.56cm) J.MAE=0.0966rad EE=12.56cm
+  held_out  : Succ=  0.0% Fall=100.0% Comp= 29.6% | MPJPE= 8.04cm G-MPJPE= 47.88cm (P95=125.33cm) J.MAE=0.1125rad EE=11.69cm
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+[Collected 4-min buffer] /root/URA-repro/optimization/validation/release_v6_coverage/full/buffer_4min_suite_a_worn_core10.pt | steps=12000 eps=26 falls=5
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+[Collected 4-min buffer] /root/URA-repro/optimization/validation/release_v6_coverage/full/buffer_4min_suite_a_worn_hard_dance.pt | steps=12000 eps=21 falls=4
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+[Collected 4-min buffer] /root/URA-repro/optimization/validation/release_v6_coverage/full/buffer_4min_suite_b_aged_core10.pt | steps=12000 eps=119 falls=109
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+[Collected 4-min buffer] /root/URA-repro/optimization/validation/release_v6_coverage/full/buffer_4min_suite_b_aged_hard_dance.pt | steps=12000 eps=149 falls=144
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+Module _advantage_suffix_f8b50383 f8b5038 load on device 'cuda:0' took 0.52 ms  (cached)
+
+[Model-Free PPO 4-min | suite_a_worn] (49.5s)
+  -- Generalist (core_10) --
+    hard_dance: Succ=  0.0% Fall=  0.0% Comp=100.0% | MPJPE= 3.45cm G-MPJPE=110.12cm (P95=181.77cm) J.MAE=0.0591rad EE= 5.78cm
+    agile     : Succ= 20.0% Fall= 60.0% Comp= 95.1% | MPJPE= 6.34cm G-MPJPE= 79.43cm (P95=169.62cm) J.MAE=0.0898rad EE= 9.70cm
+    held_out  : Succ=  0.0% Fall=  0.0% Comp=100.0% | MPJPE= 2.65cm G-MPJPE= 81.33cm (P95=134.92cm) J.MAE=0.0453rad EE= 4.29cm
+  -- Dance-Spec (hard_dance) --
+    hard_dance: Succ=  0.0% Fall= 80.0% Comp= 41.8% | MPJPE=17.22cm G-MPJPE=248.17cm (P95=484.47cm) J.MAE=0.2294rad EE=24.48cm
+    held_out  : Succ=  0.0% Fall= 40.0% Comp= 91.7% | MPJPE= 9.84cm G-MPJPE=359.29cm (P95=638.21cm) J.MAE=0.1617rad EE=14.89cm
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+
+[Model-Free PPO 4-min | suite_b_aged] (35.4s)
+  -- Generalist (core_10) --
+    hard_dance: Succ=  0.0% Fall=100.0% Comp= 12.4% | MPJPE=10.45cm G-MPJPE= 42.62cm (P95=125.08cm) J.MAE=0.1287rad EE=15.71cm
+    agile     : Succ=  0.0% Fall=100.0% Comp= 28.3% | MPJPE= 8.68cm G-MPJPE= 48.73cm (P95=114.79cm) J.MAE=0.1044rad EE=13.23cm
+    held_out  : Succ=  0.0% Fall=100.0% Comp= 33.1% | MPJPE= 7.27cm G-MPJPE= 52.76cm (P95=116.52cm) J.MAE=0.1142rad EE=10.82cm
+  -- Dance-Spec (hard_dance) --
+    hard_dance: Succ=  0.0% Fall=100.0% Comp=  9.9% | MPJPE=15.53cm G-MPJPE= 30.72cm (P95= 75.66cm) J.MAE=0.2040rad EE=22.10cm
+    held_out  : Succ=  0.0% Fall=100.0% Comp= 13.2% | MPJPE=16.14cm G-MPJPE= 41.32cm (P95=107.64cm) J.MAE=0.2010rad EE=22.30cm
+
+Saved full baseline report -> /root/URA-repro/optimization/validation/release_v6_coverage/full/baselines_full_report.json (total wall=173.4s)

@@ -1,0 +1,15 @@
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:66: UserWarning: Entity 'robot' has non-default <option> fields (integrator, timestep) that will not be propagated by MjSpec.attach(). Use MujocoCfg instead.
+  self._add_entities()
+WARNING: Attach conflict when attaching 'talos' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.001, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:72: UserWarning: Attach conflict when attaching 'talos' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.001, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+  return self._spec.compile()
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mujoco_warp/_src/io.py:713: UserWarning: MULTICCD is enabled, but the scene contains CCD pairs without multicontact support: [('CYLINDER', 'CYLINDER'), ('CYLINDER', 'BOX'), ('CYLINDER', 'MESH')]. At most 1 contact will be generated for these pairs.
+  warnings.warn(
+[pal_talos] reset-fixed buffers: train=12232 (232 eps), test=4086 (86 eps)
+[pal_talos | trained           ] ZS NSE32=0.3752 Leg32=0.0929 -> CAL NSE32=0.3520 Leg32=0.0955
+[pal_talos | scratch           ] ZS NSE32=8.7657 Leg32=0.3974 -> CAL NSE32=5.4680 Leg32=0.3691

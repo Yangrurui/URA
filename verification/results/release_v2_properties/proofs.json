@@ -1,0 +1,1420 @@
+{
+  "z3_version": "5.5.0",
+  "finite": {
+    "mask_closure": [
+      [
+        0
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        0,
+        2,
+        4
+      ],
+      [
+        0,
+        2,
+        4,
+        5
+      ],
+      [
+        0,
+        1,
+        2,
+        3,
+        6
+      ]
+    ],
+    "role_transitions": {
+      "combinations": 1024,
+      "distinct_parameters": 155,
+      "elements": {
+        "context": 4625664,
+        "world_model": 4225098,
+        "action": 4644127,
+        "shared_sequence": 13494889,
+        "value": 912385,
+        "wav_total": 14407274,
+        "aux_sysid_pretrain_only": 67848
+      }
+    },
+    "delay_substep_combinations": 52,
+    "old_offsets": [
+      -49,
+      -44,
+      -39,
+      -34,
+      -29,
+      -24,
+      -19,
+      -14
+    ],
+    "recent_offsets": [
+      -9,
+      -8,
+      -7,
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0
+    ],
+    "kappa": 722,
+    "reference": 158,
+    "history": 99
+  },
+  "obligations": [
+    {
+      "name": "clip inclusive bounds",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "start >= 0",
+        "start < end",
+        "start <= frame",
+        "frame <= end",
+        "offset >= 0",
+        "offset <= 33"
+      ],
+      "claim": "And(start <= If(frame + offset <= end, frame + offset, end),\n    If(frame + offset <= end, frame + offset, end) <= end,\n    If(frame + offset <= end, frame + offset, end) >= frame)",
+      "group": "indexing"
+    },
+    {
+      "name": "clip preserves valid frames",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "start >= 0",
+        "start < end",
+        "start <= frame",
+        "frame <= end",
+        "offset >= 0",
+        "offset <= 33",
+        "frame + offset <= end"
+      ],
+      "claim": "If(frame + offset <= end, frame + offset, end) ==\nframe + offset",
+      "group": "indexing"
+    },
+    {
+      "name": "unclamped clip is isolated",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "start >= 0",
+        "start < end",
+        "start <= frame",
+        "frame <= end",
+        "offset >= 0",
+        "offset <= 33"
+      ],
+      "claim": "frame + offset <= end",
+      "witness": {
+        "start": "0",
+        "frame": "0",
+        "end": "1",
+        "offset": "2"
+      },
+      "group": "indexing"
+    },
+    {
+      "name": "last legal transition",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "length >= 2",
+        "tick >= 0"
+      ],
+      "claim": "(tick < length - 1) == (tick + 1 < length)",
+      "group": "indexing"
+    },
+    {
+      "name": "length frames allow length transitions",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "length >= 2",
+        "tick == length - 1"
+      ],
+      "claim": "tick + 1 < length",
+      "witness": {
+        "length": "2",
+        "tick": "1"
+      },
+      "group": "indexing"
+    },
+    {
+      "name": "ring image in bounds",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "capacity >= 1",
+        "head >= 0",
+        "head < capacity",
+        "a >= 0",
+        "a < capacity"
+      ],
+      "claim": "And(If(head + a >= capacity, head + a - capacity, head + a) >=\n    0,\n    If(head + a >= capacity, head + a - capacity, head + a) <\n    capacity)",
+      "group": "indexing"
+    },
+    {
+      "name": "ring injection",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "capacity >= 1",
+        "head >= 0",
+        "head < capacity",
+        "a >= 0",
+        "a < capacity",
+        "b >= 0",
+        "b < capacity",
+        "a != b"
+      ],
+      "claim": "If(head + a >= capacity, head + a - capacity, head + a) !=\nIf(head + b >= capacity, head + b - capacity, head + b)",
+      "group": "indexing"
+    },
+    {
+      "name": "left padding cannot enter another episode",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "history >= 1",
+        "horizon >= 1",
+        "horizon <= end",
+        "episode_age >= horizon + 1",
+        "index >= 0",
+        "index < history + horizon"
+      ],
+      "claim": "And(If(end - episode_age + 1 < 0, 0, end - episode_age + 1) <=\n    If(end - horizon - history + 1 + index <\n       If(end - episode_age + 1 < 0,\n          0,\n          end - episode_age + 1),\n       If(end - episode_age + 1 < 0,\n          0,\n          end - episode_age + 1),\n       end - horizon - history + 1 + index),\n    If(end - horizon - history + 1 + index <\n       If(end - episode_age + 1 < 0,\n          0,\n          end - episode_age + 1),\n       If(end - episode_age + 1 < 0,\n          0,\n          end - episode_age + 1),\n       end - horizon - history + 1 + index) <=\n    end)",
+      "group": "indexing"
+    },
+    {
+      "name": "anchor and future never padded",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "history >= 1",
+        "horizon >= 1",
+        "horizon <= end",
+        "episode_age >= horizon + 1",
+        "index >= 0",
+        "index < history + horizon",
+        "index >= history - 1"
+      ],
+      "claim": "If(end - horizon - history + 1 + index <\n   If(end - episode_age + 1 < 0, 0, end - episode_age + 1),\n   If(end - episode_age + 1 < 0, 0, end - episode_age + 1),\n   end - horizon - history + 1 + index) ==\nend - horizon + index - history + 1",
+      "group": "indexing"
+    },
+    {
+      "name": "exactly k plus one rows suffice",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "horizon > 0",
+        "length == horizon + 1",
+        "end == length - 1"
+      ],
+      "claim": "end - horizon == 0",
+      "group": "indexing"
+    },
+    {
+      "name": "stale replay has current spec",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "episode_age > 0",
+        "a != b"
+      ],
+      "claim": "a == b",
+      "witness": {
+        "b": "3",
+        "a": "2",
+        "episode_age": "1"
+      },
+      "group": "indexing"
+    },
+    {
+      "name": "rotation hides every prior spec",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "capacity >= 1",
+        "size >= 0",
+        "size <= capacity",
+        "ptr >= 0",
+        "ptr < capacity",
+        "Or(size == capacity, ptr == size)",
+        "size == 0"
+      ],
+      "claim": "Not(And(lane >= 0, lane < size))",
+      "group": "indexing"
+    },
+    {
+      "name": "until full pointer equals size",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "capacity >= 1",
+        "size >= 0",
+        "size <= capacity",
+        "ptr >= 0",
+        "ptr < capacity",
+        "Or(size == capacity, ptr == size)"
+      ],
+      "claim": "Or(If(size < capacity, size + 1, size) == capacity,\n   If(ptr + 1 == capacity, 0, ptr + 1) ==\n   If(size < capacity, size + 1, size))",
+      "group": "indexing"
+    },
+    {
+      "name": "appending preserves the current spec on visible slots",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "capacity >= 1",
+        "size >= 0",
+        "size <= capacity",
+        "ptr >= 0",
+        "ptr < capacity",
+        "Or(size == capacity, ptr == size)",
+        "Implies(And(lane >= 0, lane < size), spec_at[lane] == spec)",
+        "lane >= 0",
+        "lane < If(size < capacity, size + 1, size)"
+      ],
+      "claim": "Store(spec_at, ptr, spec)[lane] == spec",
+      "group": "indexing"
+    },
+    {
+      "name": "budget base",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "rounds > 0",
+        "width > 0",
+        "base > 0",
+        "remainder >= 0",
+        "remainder < rounds"
+      ],
+      "claim": "0*base + If(remainder > 0, 0, remainder) == 0",
+      "group": "budgets"
+    },
+    {
+      "name": "budget induction",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "rounds > 0",
+        "width > 0",
+        "base > 0",
+        "remainder >= 0",
+        "remainder < rounds",
+        "i >= 0",
+        "i < rounds"
+      ],
+      "claim": "(i + 1)*base + If(i + 1 < remainder, i + 1, remainder) ==\ni*base +\nIf(i < remainder, i, remainder) +\nbase +\nIf(i < remainder, 1, 0)",
+      "group": "budgets"
+    },
+    {
+      "name": "budget prefix bounded",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "rounds > 0",
+        "width > 0",
+        "base > 0",
+        "remainder >= 0",
+        "remainder < rounds",
+        "i >= 0",
+        "i <= rounds"
+      ],
+      "claim": "And(i*base + If(i < remainder, i, remainder) >= 0,\n    i*base + If(i < remainder, i, remainder) <=\n    rounds*base + remainder)",
+      "group": "budgets"
+    },
+    {
+      "name": "budget exact final transition count",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "rounds > 0",
+        "width > 0",
+        "base > 0",
+        "remainder >= 0",
+        "remainder < rounds"
+      ],
+      "claim": "(rounds*base + If(rounds < remainder, rounds, remainder))*\nwidth ==\n(rounds*base + remainder)*width",
+      "group": "budgets"
+    },
+    {
+      "name": "independent nearest rounding never overspends",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "rounds == 3",
+        "width == 1",
+        "remainder == 2",
+        "base > 0"
+      ],
+      "claim": "rounds*(base + 1) <= (rounds*base + remainder)*width",
+      "witness": {
+        "width": "1",
+        "rounds": "3",
+        "remainder": "2",
+        "base": "1"
+      },
+      "group": "budgets"
+    },
+    {
+      "name": "one extra terminal per episode",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "rows >= 2*episodes",
+        "episodes >= 0",
+        "transitions_in_episode > 0"
+      ],
+      "claim": "rows + transitions_in_episode + 1 - (episodes + 1) ==\nrows - episodes + transitions_in_episode",
+      "group": "budgets"
+    },
+    {
+      "name": "direct partial vector consumes only retained lanes",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "transitions_in_episode > 0",
+        "transitions_in_episode < width"
+      ],
+      "claim": "transitions_in_episode == width",
+      "witness": {
+        "width": "2",
+        "transitions_in_episode": "1"
+      },
+      "group": "budgets"
+    },
+    {
+      "name": "XY anchor preserves subsequent drift",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "shift == root - ref"
+      ],
+      "claim": "root + drift - (ref + shift) == drift",
+      "group": "algebra"
+    },
+    {
+      "name": "reward-only anchor agrees with policy",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "root != ref",
+        "shift == root - ref"
+      ],
+      "claim": "ref == ref + shift",
+      "witness": {
+        "ref": "0",
+        "shift": "1/2",
+        "root": "1/2"
+      },
+      "group": "algebra"
+    },
+    {
+      "name": "positive-scale native round trip",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "1/100000000 <= scale"
+      ],
+      "claim": "(action*scale)/scale == action",
+      "group": "algebra"
+    },
+    {
+      "name": "arbitrarily tiny scale is invertible",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "scale > 0",
+        "1/100000000 > scale",
+        "action == 1"
+      ],
+      "claim": "(action*scale)/1/100000000 == action",
+      "witness": {
+        "action": "1",
+        "scale": "1/200000000"
+      },
+      "group": "algebra"
+    },
+    {
+      "name": "backlash projection",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "deadband >= 0"
+      ],
+      "claim": "And(If(root -\n       If(root - previous > deadband,\n          root - deadband,\n          If(root - previous < -deadband,\n             root + deadband,\n             previous)) >\n       0,\n       root -\n       If(root - previous > deadband,\n          root - deadband,\n          If(root - previous < -deadband,\n             root + deadband,\n             previous)),\n       -(root -\n         If(root - previous > deadband,\n            root - deadband,\n            If(root - previous < -deadband,\n               root + deadband,\n               previous)))) <=\n    deadband,\n    If(If(root - previous > deadband,\n          root - deadband,\n          If(root - previous < -deadband,\n             root + deadband,\n             previous)) -\n       previous >\n       0,\n       If(root - previous > deadband,\n          root - deadband,\n          If(root - previous < -deadband,\n             root + deadband,\n             previous)) -\n       previous,\n       -(If(root - previous > deadband,\n            root - deadband,\n            If(root - previous < -deadband,\n               root + deadband,\n               previous)) -\n         previous)) <=\n    If(root - previous > 0,\n       root - previous,\n       -(root - previous)))",
+      "group": "algebra"
+    },
+    {
+      "name": "backlash deadband stability",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "deadband >= 0",
+        "If(root - previous > 0, root - previous, -(root - previous)) <=\ndeadband"
+      ],
+      "claim": "If(root - previous > deadband,\n   root - deadband,\n   If(root - previous < -deadband,\n      root + deadband,\n      previous)) ==\nprevious",
+      "group": "algebra"
+    },
+    {
+      "name": "equal batch total variance",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [],
+      "claim": "((action - (action + velocity)/2)**2 +\n (velocity - (action + velocity)/2)**2)/\n2 ==\n(action**2 + velocity**2)/2 - ((action + velocity)/2)**2",
+      "group": "algebra"
+    },
+    {
+      "name": "rank-local variance equals global variance",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "action == -1",
+        "velocity == 1"
+      ],
+      "claim": "(action**2 + velocity**2)/2 - ((action + velocity)/2)**2 ==\n0",
+      "witness": {
+        "action": "-1",
+        "velocity": "1"
+      },
+      "group": "algebra"
+    },
+    {
+      "name": "GAE affine map composition",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [],
+      "claim": "a + b*(c + d*tail) == a + b*c + b*d*tail",
+      "group": "algebra"
+    },
+    {
+      "name": "GAE terminal cuts all suffixes",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "b == 0"
+      ],
+      "claim": "a + b*(c + d*tail) == a",
+      "group": "algebra"
+    },
+    {
+      "name": "survival induction",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "cont >= 0",
+        "cont <= 1",
+        "done >= 0",
+        "done <= 1",
+        "Or(active == 0, active == 1)",
+        "Or(clip_end == 0, clip_end == 1)"
+      ],
+      "claim": "And(cont*(1 - done) >= 0, cont*(1 - done) <= cont)",
+      "group": "algebra"
+    },
+    {
+      "name": "first truncation allocates surviving mass once",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "cont >= 0",
+        "cont <= 1",
+        "done >= 0",
+        "done <= 1",
+        "Or(active == 0, active == 1)",
+        "Or(clip_end == 0, clip_end == 1)"
+      ],
+      "claim": "cont*(1 - done)*active*clip_end +\ncont*(1 - done)*active*(1 - clip_end) ==\ncont*(1 - done)*active",
+      "group": "algebra"
+    },
+    {
+      "name": "truncation is absorbing",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "cont >= 0",
+        "cont <= 1",
+        "done >= 0",
+        "done <= 1",
+        "Or(active == 0, active == 1)",
+        "Or(clip_end == 0, clip_end == 1)",
+        "Or(clip_end == 1, active == 0)"
+      ],
+      "claim": "active*(1 - clip_end) == 0",
+      "group": "algebra"
+    },
+    {
+      "name": "hard fall removes future reward and bootstrap",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "cont >= 0",
+        "cont <= 1",
+        "done >= 0",
+        "done <= 1",
+        "Or(active == 0, active == 1)",
+        "Or(clip_end == 0, clip_end == 1)",
+        "done == 1"
+      ],
+      "claim": "cont*(1 - done) == 0",
+      "group": "algebra"
+    },
+    {
+      "name": "TD terminal is reward",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "done == 1"
+      ],
+      "claim": "reward +\ngamma*(1 - done)*((1 - lambda)*action + lambda*tail) ==\nreward",
+      "group": "algebra"
+    },
+    {
+      "name": "TD final target independent of lambda",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "action == tail"
+      ],
+      "claim": "reward +\ngamma*(1 - done)*((1 - lambda)*action + lambda*tail) ==\nreward + gamma*(1 - done)*action",
+      "group": "algebra"
+    },
+    {
+      "name": "last retained row in a vector lane",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "width > 0",
+        "lane >= 0",
+        "lane < width",
+        "remaining > 0"
+      ],
+      "claim": "And(lane < remaining,\n    lane >= If(remaining >= width, remaining - width, 0)) ==\nAnd(lane < remaining, lane + width >= remaining)",
+      "group": "storage_and_evaluation"
+    },
+    {
+      "name": "stable sorting keeps per-lane time",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "width > 0",
+        "lane >= 0",
+        "lane < width",
+        "remaining > 0",
+        "tick >= 0"
+      ],
+      "claim": "tick*width + lane < (tick + 1)*width + lane",
+      "group": "storage_and_evaluation"
+    },
+    {
+      "name": "alive prefix includes the falling transition",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "length >= 2",
+        "tick >= 0",
+        "fall >= 0"
+      ],
+      "claim": "And(And(tick < length - 1, tick <= fall),\n    tick != fall,\n    tick + 1 < length - 1) ==\nAnd(tick + 1 < length - 1, tick + 1 <= fall)",
+      "group": "storage_and_evaluation"
+    },
+    {
+      "name": "late falls cannot invalidate a completed shorter clip",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "length >= 2",
+        "tick >= 0",
+        "fall >= 0",
+        "fall >= length - 1"
+      ],
+      "claim": "Not(And(And(tick < length - 1, tick <= fall), tick == fall))",
+      "group": "storage_and_evaluation"
+    },
+    {
+      "name": "success implies full completion",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "required_steps > 0",
+        "alive_steps > 0",
+        "alive_steps <= required_steps",
+        "max_error >= 0",
+        "length_scale > 0"
+      ],
+      "claim": "Implies(And(alive_steps >= required_steps,\n            max_error <= length_scale/2,\n            fall >= required_steps),\n        alive_steps == required_steps)",
+      "group": "storage_and_evaluation"
+    },
+    {
+      "name": "completion alone implies success",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "required_steps > 0",
+        "alive_steps > 0",
+        "alive_steps <= required_steps",
+        "max_error >= 0",
+        "length_scale > 0",
+        "alive_steps == required_steps",
+        "fall == required_steps"
+      ],
+      "claim": "And(alive_steps >= required_steps,\n    max_error <= length_scale/2,\n    fall >= required_steps)",
+      "witness": {
+        "max_error": "3/4",
+        "fall": "1",
+        "length_scale": "1/2",
+        "required_steps": "1",
+        "alive_steps": "1"
+      },
+      "group": "storage_and_evaluation"
+    },
+    {
+      "name": "fabricating a frame preserves failure",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "required_steps == 1",
+        "alive_steps == 0",
+        "fall == 1",
+        "length_scale == 1",
+        "max_error == 0"
+      ],
+      "claim": "And(alive_steps >= required_steps,\n    max_error <= length_scale/2,\n    fall >= required_steps) ==\nAnd(1 >= required_steps,\n    max_error <= length_scale/2,\n    fall >= required_steps)",
+      "witness": {
+        "max_error": "0",
+        "fall": "1",
+        "length_scale": "1",
+        "required_steps": "1",
+        "alive_steps": "0"
+      },
+      "group": "storage_and_evaluation"
+    },
+    {
+      "name": "strict length test admits every valid window",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "episode_rows >= 2",
+        "horizon >= 1",
+        "episode_rows >= horizon + 1"
+      ],
+      "claim": "episode_rows > horizon + 1",
+      "witness": {
+        "horizon": "1",
+        "episode_rows": "2"
+      },
+      "group": "storage_and_evaluation"
+    },
+    {
+      "name": "per-clip velocity ignores constant translation",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [],
+      "claim": "frame_end + offset - (frame_start + offset) ==\nframe_end - frame_start",
+      "group": "storage_and_evaluation"
+    },
+    {
+      "name": "differencing across clip boundary is translation invariant",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "offset != 0"
+      ],
+      "claim": "frame_end + offset - frame_start == frame_end - frame_start",
+      "witness": {
+        "offset": "2"
+      },
+      "group": "storage_and_evaluation"
+    },
+    {
+      "name": "every mixed gradient layout is rejected",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "ranks >= 1",
+        "active >= 0",
+        "active <= ranks",
+        "finite >= 0",
+        "finite <= ranks",
+        "active > 0",
+        "active < ranks"
+      ],
+      "claim": "Not(And(finite == ranks, Or(active == 0, active == ranks)))",
+      "group": "consensus"
+    },
+    {
+      "name": "one invalid norm vetoes averaging",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "ranks >= 1",
+        "active >= 0",
+        "active <= ranks",
+        "finite >= 0",
+        "finite <= ranks",
+        "finite < ranks"
+      ],
+      "claim": "Not(And(finite == ranks, Or(active == 0, active == ranks)))",
+      "group": "consensus"
+    },
+    {
+      "name": "adding inactive rank preserves unanimous absence",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "ranks >= 1",
+        "active >= 0",
+        "active <= ranks",
+        "finite >= 0",
+        "finite <= ranks",
+        "active == 0"
+      ],
+      "claim": "And(finite + 1 == ranks + 1,\n    Or(active == 0, active == ranks + 1)) ==\nAnd(finite == ranks, Or(active == 0, active == ranks))",
+      "group": "consensus"
+    },
+    {
+      "name": "mixed layout remains mixed after adding a rank",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "ranks >= 1",
+        "active >= 0",
+        "active <= ranks",
+        "finite >= 0",
+        "finite <= ranks",
+        "active > 0",
+        "active < ranks"
+      ],
+      "claim": "And(active > 0, active + 1 < ranks + 1)",
+      "group": "consensus"
+    },
+    {
+      "name": "average of clipped scalar gradients is bounded",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "max_norm >= 0",
+        "If(local_gradient > 0, local_gradient, -local_gradient) <=\nmax_norm",
+        "If(next_gradient > 0, next_gradient, -next_gradient) <=\nmax_norm"
+      ],
+      "claim": "If((local_gradient + next_gradient)/2 > 0,\n   (local_gradient + next_gradient)/2,\n   -((local_gradient + next_gradient)/2)) <=\nmax_norm",
+      "group": "consensus"
+    },
+    {
+      "name": "between-rank variance restores pooled second moment",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "pooled_mean == (rank1_mean + rank2_mean)/2"
+      ],
+      "claim": "(local_gradient - rank1_mean**2 + next_gradient -\n rank2_mean**2 +\n (rank1_mean - pooled_mean)**2 +\n (rank2_mean - pooled_mean)**2)/\n2 ==\n(local_gradient + next_gradient)/2 - pooled_mean**2",
+      "group": "consensus"
+    },
+    {
+      "name": "averaging rank means tolerates unequal counts",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "rank1_mean == 1",
+        "rank2_mean == 4"
+      ],
+      "claim": "(rank1_mean + rank2_mean)/2 == (rank1_mean + 2*rank2_mean)/3",
+      "witness": {
+        "rank2_mean": "4",
+        "rank1_mean": "1"
+      },
+      "group": "consensus"
+    },
+    {
+      "name": "planar rotation preserves squared error",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "cos*cos + sin*sin == 1"
+      ],
+      "claim": "(cos*x - sin*y)**2 + (sin*x + cos*y)**2 == x*x + y*y",
+      "group": "geometry"
+    },
+    {
+      "name": "heading columns are perpendicular",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [],
+      "claim": "cos*-sin + sin*cos == 0",
+      "group": "geometry"
+    },
+    {
+      "name": "smoothed heading contracts",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "heading_norm_squared >= 0"
+      ],
+      "claim": "And(heading_norm_squared/(heading_norm_squared + 1/1000000) >=\n    0,\n    heading_norm_squared/(heading_norm_squared + 1/1000000) <\n    1)",
+      "group": "geometry"
+    },
+    {
+      "name": "smoothed heading is exactly orthonormal",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "heading_norm_squared == 1"
+      ],
+      "claim": "heading_norm_squared/(heading_norm_squared + 1/1000000) == 1",
+      "witness": {
+        "heading_norm_squared": "1"
+      },
+      "group": "geometry"
+    },
+    {
+      "name": "mask is a projection",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "Or(active == 0, active == 1)"
+      ],
+      "claim": "active*active*x == active*x",
+      "group": "geometry"
+    },
+    {
+      "name": "inactive finite slot has zero loss and derivative",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "active == 0"
+      ],
+      "claim": "And(active*(x - y)**2 == 0, 2*active*(x - y) == 0)",
+      "group": "geometry"
+    },
+    {
+      "name": "other slot writes preserve the native value",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "i >= 0",
+        "i < 31",
+        "j >= 0",
+        "j < 31",
+        "i != j"
+      ],
+      "claim": "Store(Store(slots, i, x), j, y)[i] == x",
+      "group": "geometry"
+    },
+    {
+      "name": "duplicate slot mapping is lossless",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "i >= 0",
+        "i < 31",
+        "j >= 0",
+        "j < 31",
+        "i == j",
+        "x != y"
+      ],
+      "claim": "Store(Store(slots, i, x), j, y)[i] == x",
+      "witness": {
+        "x": "2",
+        "y": "3",
+        "i": "0",
+        "j": "0"
+      },
+      "group": "geometry"
+    },
+    {
+      "name": "symmetric motor envelope respects force limit",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "motoring >= 0",
+        "braking >= 0",
+        "force_limit >= 0"
+      ],
+      "claim": "And(-force_limit <=\n    If(raw_torque <\n       -If(braking < force_limit, braking, force_limit),\n       -If(braking < force_limit, braking, force_limit),\n       If(raw_torque >\n          If(motoring < force_limit, motoring, force_limit),\n          If(motoring < force_limit, motoring, force_limit),\n          raw_torque)),\n    If(raw_torque <\n       -If(braking < force_limit, braking, force_limit),\n       -If(braking < force_limit, braking, force_limit),\n       If(raw_torque >\n          If(motoring < force_limit, motoring, force_limit),\n          If(motoring < force_limit, motoring, force_limit),\n          raw_torque)) <=\n    force_limit,\n    -If(braking < force_limit, braking, force_limit) <=\n    If(raw_torque <\n       -If(braking < force_limit, braking, force_limit),\n       -If(braking < force_limit, braking, force_limit),\n       If(raw_torque >\n          If(motoring < force_limit, motoring, force_limit),\n          If(motoring < force_limit, motoring, force_limit),\n          raw_torque)),\n    If(raw_torque <\n       -If(braking < force_limit, braking, force_limit),\n       -If(braking < force_limit, braking, force_limit),\n       If(raw_torque >\n          If(motoring < force_limit, motoring, force_limit),\n          If(motoring < force_limit, motoring, force_limit),\n          raw_torque)) <=\n    If(motoring < force_limit, motoring, force_limit))",
+      "group": "geometry"
+    },
+    {
+      "name": "all anchors have successors",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "start >= 0",
+        "rows >= 2",
+        "history >= 1",
+        "horizon >= 0",
+        "anchor >= 0",
+        "anchor < rows - If(horizon == 0, 1, horizon)"
+      ],
+      "claim": "And(anchor + 1 < rows, anchor + horizon < rows)",
+      "group": "trajectory"
+    },
+    {
+      "name": "packed history never crosses a boundary",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "start >= 0",
+        "rows >= 2",
+        "history >= 1",
+        "horizon >= 0",
+        "anchor >= 0",
+        "anchor < rows - If(horizon == 0, 1, horizon)",
+        "j >= 0",
+        "j < history"
+      ],
+      "claim": "And(start <=\n    If(start + anchor + j - history + 1 < start,\n       start,\n       start + anchor + j - history + 1),\n    If(start + anchor + j - history + 1 < start,\n       start,\n       start + anchor + j - history + 1) <=\n    start + anchor)",
+      "group": "trajectory"
+    },
+    {
+      "name": "the j-th action has an in-episode label",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "start >= 0",
+        "rows >= 2",
+        "history >= 1",
+        "horizon >= 0",
+        "anchor >= 0",
+        "anchor < rows - If(horizon == 0, 1, horizon)",
+        "j >= 0",
+        "j < horizon"
+      ],
+      "claim": "And(start <= start + anchor + j,\n    start + anchor + j + 1 < start + rows)",
+      "group": "trajectory"
+    },
+    {
+      "name": "sampling all rows skips terminal actions",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "rows >= 2",
+        "anchor >= 0",
+        "anchor < rows"
+      ],
+      "claim": "anchor + 1 < rows",
+      "witness": {
+        "anchor": "1",
+        "rows": "2"
+      },
+      "group": "trajectory"
+    },
+    {
+      "name": "disjoint snapshot survives logger writes",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "snapshot_slot != logger_slot"
+      ],
+      "claim": "Store(Store(store, snapshot_slot, saved_sensor),\n      logger_slot,\n      reused_sensor)[snapshot_slot] ==\nsaved_sensor",
+      "group": "trajectory"
+    },
+    {
+      "name": "detach alone protects the snapshot",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "snapshot_slot == logger_slot",
+        "saved_sensor != reused_sensor"
+      ],
+      "claim": "Store(Store(store, snapshot_slot, saved_sensor),\n      logger_slot,\n      reused_sensor)[snapshot_slot] ==\nsaved_sensor",
+      "witness": {
+        "logger_slot": "2",
+        "reused_sensor": "3",
+        "snapshot_slot": "2",
+        "saved_sensor": "2"
+      },
+      "group": "trajectory"
+    },
+    {
+      "name": "reset before the next action",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "tick >= 0",
+        "tick < end",
+        "done == (tick + 1 == end)",
+        "reset == done"
+      ],
+      "claim": "And(If(reset, 0, tick + 1) >= 0,\n    If(reset, 0, tick + 1) < end)",
+      "group": "trajectory"
+    },
+    {
+      "name": "omitting a reset stays in bounds",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "tick >= 0",
+        "tick < end",
+        "done == (tick + 1 == end)",
+        "Not(reset)"
+      ],
+      "claim": "If(reset, 0, tick + 1) < end",
+      "witness": {
+        "reset": "False",
+        "tick": "0",
+        "done": "True",
+        "end": "1"
+      },
+      "group": "trajectory"
+    },
+    {
+      "name": "age zero marks a new episode",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "age >= 0"
+      ],
+      "claim": "(If(done, 0, age + 1) == 0) ==\nIf(done, generation + 1, generation) != generation",
+      "group": "trajectory"
+    },
+    {
+      "name": "action continuity respects reset",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "age >= 0"
+      ],
+      "claim": "Implies(If(done, 0, age + 1) > 0,\n        If(done, 0, age + 1) == age + 1)",
+      "group": "trajectory"
+    },
+    {
+      "name": "FP32 rebracketing preserves a sum",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "-1*(2**24) == x",
+        "y == -x",
+        "1 == w"
+      ],
+      "claim": "fpEQ(x + y + w, x + y + w)",
+      "witness": {
+        "y": "1*(2**24)",
+        "x": "-1*(2**24)",
+        "w": "1"
+      },
+      "group": "numerical"
+    },
+    {
+      "name": "zero masks every finite FP32 value",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "Not(fpIsNaN(x))",
+        "Not(fpIsInf(x))"
+      ],
+      "claim": "fpEQ(+0.0 * x, +0.0)",
+      "group": "numerical"
+    },
+    {
+      "name": "zero masks NaN",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "fpIsNaN(x)"
+      ],
+      "claim": "fpEQ(+0.0 * x, +0.0)",
+      "witness": {
+        "x": "NaN"
+      },
+      "group": "numerical"
+    },
+    {
+      "name": "zero masks infinity",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "fpIsInf(x)"
+      ],
+      "claim": "fpEQ(+0.0 * x, +0.0)",
+      "witness": {
+        "x": "+oo"
+      },
+      "group": "numerical"
+    },
+    {
+      "name": "a complete cycle visits distinct offsets",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "slot >= 0",
+        "count > 0",
+        "delta > 0",
+        "delta < count"
+      ],
+      "claim": "slot%count != (slot + delta)%count",
+      "group": "schedules"
+    },
+    {
+      "name": "cycling repeats exactly after a permutation",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "slot >= 0",
+        "count > 0"
+      ],
+      "claim": "(slot + count)%count == slot%count",
+      "group": "schedules"
+    },
+    {
+      "name": "linear warmup is bounded",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "floor >= 0",
+        "peak >= floor",
+        "warmup_weight >= 0",
+        "warmup_weight <= 1"
+      ],
+      "claim": "And(floor <= floor + (peak - floor)*warmup_weight,\n    floor + (peak - floor)*warmup_weight <= peak)",
+      "group": "schedules"
+    },
+    {
+      "name": "cosine schedule is bounded",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "floor >= 0",
+        "peak >= floor",
+        "cosine >= -1",
+        "cosine <= 1"
+      ],
+      "claim": "And(floor <= floor + ((peak - floor)*(1 + cosine))/2,\n    floor + ((peak - floor)*(1 + cosine))/2 <= peak)",
+      "group": "schedules"
+    },
+    {
+      "name": "warmup to cosine is continuous",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "floor >= 0",
+        "peak >= floor",
+        "warmup_weight == 1",
+        "cosine == 1"
+      ],
+      "claim": "floor + (peak - floor)*warmup_weight ==\nfloor + ((peak - floor)*(1 + cosine))/2",
+      "group": "schedules"
+    },
+    {
+      "name": "absolute rotation is strictly after resume",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "resume == quotient*stride + remainder",
+        "quotient >= 0",
+        "stride > 0",
+        "remainder >= 0",
+        "remainder < stride"
+      ],
+      "claim": "And(resume < (quotient + 1)*stride,\n    (quotient + 1)*stride <= resume + stride)",
+      "group": "schedules"
+    },
+    {
+      "name": "interior updates are within one stride of the previous boundary",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "resume == quotient*stride + remainder",
+        "quotient >= 0",
+        "stride > 0",
+        "remainder >= 0",
+        "remainder < stride",
+        "step > resume",
+        "step < (quotient + 1)*stride"
+      ],
+      "claim": "And(step - quotient*stride > 0,\n    step - quotient*stride < stride)",
+      "group": "schedules"
+    },
+    {
+      "name": "no absolute boundary is skipped",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "stride > 0",
+        "distance > 0",
+        "distance < stride"
+      ],
+      "claim": "distance != multiple*stride",
+      "group": "schedules"
+    },
+    {
+      "name": "ceil of duration counts all absolute epochs",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "resume == quotient*stride + remainder",
+        "quotient >= 0",
+        "stride > 0",
+        "remainder >= 0",
+        "remainder < stride",
+        "stride >= 2",
+        "resume == 0",
+        "step == stride"
+      ],
+      "claim": "(step - resume + stride - 1)/stride == 1 + step/stride",
+      "witness": {
+        "resume": "0",
+        "step": "2",
+        "stride": "2",
+        "quotient": "0",
+        "remainder": "0",
+        "div0": "[else -> 1]"
+      },
+      "group": "schedules"
+    },
+    {
+      "name": "freezing before first reset preserves nominal physics",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "fixed"
+      ],
+      "claim": "If(fixed, nominal_physics, nominal_physics + hidden_change) ==\nnominal_physics",
+      "group": "initialization"
+    },
+    {
+      "name": "freezing only after reset restores nominal physics",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "Not(fixed)",
+        "hidden_change != 0"
+      ],
+      "claim": "If(fixed, nominal_physics, nominal_physics + hidden_change) ==\nnominal_physics",
+      "witness": {
+        "fixed": "False",
+        "hidden_change": "2"
+      },
+      "group": "initialization"
+    },
+    {
+      "name": "a critic-only update leaves the actor trainable",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "Not(policy)",
+        "value",
+        "Not(sysid)"
+      ],
+      "claim": "policy",
+      "witness": {
+        "value": "True",
+        "sysid": "False",
+        "policy": "False"
+      },
+      "group": "initialization"
+    },
+    {
+      "name": "clearing geom arrays also clears explicit contact pairs",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "pair_margin > 0",
+        "pair_gap > 0"
+      ],
+      "claim": "And(pair_margin == 0, pair_gap == 0)",
+      "witness": {
+        "pair_gap": "1/2",
+        "pair_margin": "1/2"
+      },
+      "group": "initialization"
+    },
+    {
+      "name": "a document-wide match certifies a cell",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "Or(terminal_pair_in_expected_cell, pair_in_other_cell)"
+      ],
+      "claim": "terminal_pair_in_expected_cell",
+      "witness": {
+        "terminal_pair_in_expected_cell": "False",
+        "pair_in_other_cell": "True"
+      },
+      "group": "initialization"
+    },
+    {
+      "name": "IEEE add into an empty slot preserves finite gradients",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "Not(fpIsNaN(incoming))",
+        "Not(fpIsInf(incoming))"
+      ],
+      "claim": "fpEQ(+0.0 + incoming, incoming)",
+      "group": "training_adjoint"
+    },
+    {
+      "name": "flushing preserves normal gradients",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "fpIsNormal(incoming)"
+      ],
+      "claim": "fpEQ(If(fpIsSubnormal(+0.0 + incoming), +0.0, +0.0 + incoming),\n     incoming)",
+      "group": "training_adjoint"
+    },
+    {
+      "name": "flushing preserves all finite gradients",
+      "premises": "sat",
+      "negation": "sat",
+      "assume": [
+        "0.5*(2**-126) == incoming"
+      ],
+      "claim": "fpEQ(If(fpIsSubnormal(+0.0 + incoming), +0.0, +0.0 + incoming),\n     incoming)",
+      "witness": {
+        "incoming": "0.5*(2**-126)"
+      },
+      "group": "training_adjoint"
+    },
+    {
+      "name": "time-major critic index in bounds",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "time >= 0",
+        "time < steps",
+        "row >= 0",
+        "row < width"
+      ],
+      "claim": "And(time*width + row >= 0, time*width + row < steps*width)",
+      "group": "training_adjoint"
+    },
+    {
+      "name": "later critic steps cannot overwrite earlier rows",
+      "premises": "sat",
+      "negation": "unsat",
+      "assume": [
+        "time >= 0",
+        "time < steps",
+        "row >= 0",
+        "row < width",
+        "time < other",
+        "other < steps",
+        "col >= 0",
+        "col < width"
+      ],
+      "claim": "time*width + row < other*width + col",
+      "group": "training_adjoint"
+    }
+  ]
+}

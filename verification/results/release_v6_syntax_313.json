@@ -1,0 +1,8 @@
+{
+  "python": "3.13.18",
+  "file": "tests/common.py",
+  "old_sha256": "926c15b5b3e7b72b228a40106e1e9ea529ee3f69d56a521562f6222219b99e59",
+  "new_sha256": "b325dc71dfa208e0082d6a7369fd10acb618d96da0141fd91f0c2f98497e4fb0",
+  "ast_including_positions": true,
+  "compiled_code": true
+}

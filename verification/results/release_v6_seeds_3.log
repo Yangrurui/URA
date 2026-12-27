@@ -1,0 +1,25 @@
+card 3 SEED 45 at 2026-12-27T08:34:29Z
+Saved report -> /root/URA-repro/optimization/validation/release_v6_45/
+card 3 SEED 51 at 2026-12-27T08:36:01Z
+Saved report -> /root/URA-repro/optimization/validation/release_v6_51/
+card 3 SEED 57 at 2026-12-27T08:37:32Z
+Saved report -> /root/URA-repro/optimization/validation/release_v6_57/
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mujoco_warp/_src/io.py:713: UserWarning: MULTICCD is enabled, but the scene contains CCD pairs without multicontact support: [('CYLINDER', 'CYLINDER'), ('CYLINDER', 'MESH')]. At most 1 contact will be generated for these pairs.
+  warnings.warn(
+[ZERO-SHOT | fourier_n1 | wav_cross_66_6000] Succ=80.0% Fall=20.0% Comp=83.4% MPJPE=6.42cm G-MPJPE=15.03cm JMAE=0.1615
+[EVAL 0min_240 | wav_cross_66_6000 | rnd 1/1 st=240] Succ=80.0% Fall=20.0% Comp=92.6% MPJPE=5.19cm G-MPJPE=15.67cm JMAE=0.1469 | WM32 n/a->n/a
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:66: UserWarning: Entity 'robot' has non-default <option> fields (integrator, timestep) that will not be propagated by MjSpec.attach(). Use MujocoCfg instead.
+  self._add_entities()
+WARNING: Attach conflict when attaching 'talos' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.001, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:72: UserWarning: Attach conflict when attaching 'talos' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.001, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+  return self._spec.compile()
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mujoco_warp/_src/io.py:713: UserWarning: MULTICCD is enabled, but the scene contains CCD pairs without multicontact support: [('CYLINDER', 'CYLINDER'), ('CYLINDER', 'BOX'), ('CYLINDER', 'MESH')]. At most 1 contact will be generated for these pairs.
+  warnings.warn(
+[pal_talos] reset-fixed buffers: train=12227 (227 eps), test=4085 (85 eps)
+[pal_talos | trained           ] ZS NSE32=0.3799 Leg32=0.0975 -> CAL NSE32=0.3121 Leg32=0.0891
+[pal_talos | scratch           ] ZS NSE32=9.5176 Leg32=0.4024 -> CAL NSE32=6.1747 Leg32=0.3900

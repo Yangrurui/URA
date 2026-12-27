@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>URA 适配的配对实测</title>
+<style>
+:root{color-scheme:light dark;--old:var(--chart-1,#5d78b9);--new:var(--chart-3,#008971);--line:var(--border,#aaaaaa55);--sub:var(--muted-foreground,#878787)}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--foreground,inherit);font-variant-numeric:tabular-nums}
+main{padding:8px 10px 12px;max-width:960px;margin:auto}
+@media(prefers-color-scheme:light){:root{--sub:var(--muted-foreground,#5d6777)}}
+@media(prefers-color-scheme:dark){:root{--sub:var(--muted-foreground,#adb4bf)}}
+section{margin:0 0 18px}section:last-child{margin:0}h2{font-size:14px;font-weight:620;margin:0}
+.row,.head,.legend,.read{display:flex;align-items:center;gap:10px}
+.head,.read{justify-content:space-between;flex-wrap:wrap;gap:6px}
+.head{margin:0 0 9px}small,.sub{font-size:12px;color:var(--sub)}
+.row{margin:8px 0}.row b{font-weight:600;font-size:13px;width:72px;text-align:right}
+.row span{width:44px;font-size:13px}.lane{flex:1}.bar{border-radius:2px;min-width:1px;height:14px}
+.old{background:var(--old)}.new{background:var(--new)}
+strong{font-size:18px;font-weight:660}
+select{font:inherit;font-size:12px;background:var(--background,Field);color:var(--foreground,FieldText);border:1px solid var(--line);border-radius:5px;padding:4px}
+.legend{font-size:12px;gap:16px}.legend span{display:flex;align-items:center;gap:5px}.dot{width:8px;height:8px;display:inline-block;border-radius:50%}
+#plot{height:210px;width:100%;display:block;overflow:visible;touch-action:pan-y}
+#plot text{font-size:11px;fill:var(--sub)}
+#plot .hover{opacity:0;fill:var(--foreground,currentColor)}
+#plot g:focus-visible{outline:1px dashed var(--ring,currentColor)}
+#plot g.selected .hover{opacity:.065}
+#plot g.selected text{fill:currentColor;font-weight:bold}
+#readout{font-size:13px;min-height:21px;overflow-wrap:anywhere}
+#readout b{font-weight:600}
+#note{margin:4px 0 0;font-size:12px;color:var(--sub)}
+
+.codegrid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:10px}
+.codegrid span{font-size:13px}.codegrid b{font-weight:600}
+.codegrid .group{display:flex;gap:8px;margin-top:6px;align-items:center;font-size:12px}.group i{height:10px;border-radius:2px;display:block}.group .lane{width:auto}
+.codegrid .group span{width:48px;text-align:right;font-size:12px;}
+@media(max-width:510px){#plot text{font-size:10px}.head h2{font-size:13px}.head strong{font-size:16px}}
+</style></head>
+<body><main>
+<section>
+<div class="head"><h2>4 分钟交互的适配耗时中位数</h2><strong id="ratio"></strong></div>
+<div class="row"><span>原版</span><div class="lane"><div class="bar old" style="width:100%"></div></div><b id="oldTime"></b></div>
+<div class="row"><span>候选版</span><div class="lane"><div class="bar new" id="newBar"></div></div><b id="newTime"></b></div>
+<small>磨损环境 · 同一舞段 · 每次 12,000 步 · 18 对种子</small>
+</section>
+<section>
+<div class="head"><h2>各随机种子的配对结果</h2>
+<select id="metric" aria-label="选择指标"><option value="global_cm">G-MPJPE (cm)</option><option value="local_cm">MPJPE (cm)</option><option value="seconds">耗时 (s)</option></select></div>
+<div class="read"><div class="legend"><span><i class="dot old"></i>原版</span><span><i class="dot new"></i>候选版</span></div><small id="wins"></small></div>
+<svg id="plot" role="group" aria-label="每列连接同一种子的两版结果，下方更优"></svg>
+<div id="readout" aria-live="polite"></div>
+<div id="note">点击或用方向键选择种子。纵轴越低越好。</div>
+</section>
+<section>
+<div class="head"><h2>源码行数</h2><div class="legend"><span><i class="dot old"></i>原版</span><span><i class="dot new"></i>候选版</span></div></div>
+<div class="codegrid" id="sizes"></div>
+<div id="note2" class="sub" style="margin-top:8px">合计包括生产代码、测试、审计和复验工具的 Python 与 Shell 源码。</div>
+</section>
+<section>
+<div class="head"><h2>极端老化下的留出动作</h2><select id="phase" aria-label="选择复测批次"><option value="confirmation">确认 · 各 96 次</option><option value="held_out">初测 · 各 24 次</option></select></div>
+<div class="sub">第四版 · 固定 6k 策略 · 每次 10 个动作 · 条形表示平均跌倒率</div>
+<div class="row"><span>原版</span><div class="lane"><div class="bar old" id="aFall"></div></div><b id="aRate"></b></div>
+<div class="row"><span>第四版</span><div class="lane"><div class="bar new" id="bFall"></div></div><b id="bRate"></b></div>
+<div id="pass" aria-live="polite" class="read"></div>
+<small>每次平均完播率至少 88%，跌倒率不超过 20% 才通过。两批结果分开计。</small>
+</section></main>
+<script>
+const trials={"confirmation": {"archive": {"count": 96, "passed": 96, "falls": {"10.0": 78, "20.0": 18}, "mean_fall_pct": 11.875, "fall_pct_by_device": [11.875, 10.0, 10.0, 13.75, 13.125, 12.5], "falls_per_clip": {"ho_lafan_walk3_a": 96, "ho_100s_aeroplane": 17, "ho_nas_turn_l_a003": 1}, "completion": [89.69600011838659, 90.92092092092092, 90.92092092092092]}, "candidate": {"count": 96, "passed": 95, "falls": {"10.0": 78, "20.0": 18}, "mean_fall_pct": 11.875, "fall_pct_by_device": [11.875, 12.5, 11.875, 10.625, 13.125, 11.25], "falls_per_clip": {"ho_lafan_walk3_a": 96, "ho_100s_aeroplane": 14, "ho_100s_cat": 2, "ho_nas_turn_r_a004": 2}, "completion": [87.37993731436354, 90.92092092092092, 90.92092092092092]}}, "held_out": {"archive": {"count": 24, "passed": 24, "falls": {"10.0": 22, "20.0": 2}, "mean_fall_pct": 10.833333333333334, "fall_pct_by_device": [10.0, 10.0, 12.5, 10.0, 12.5, 10.0], "falls_per_clip": {"ho_lafan_walk3_a": 24, "ho_100s_aeroplane": 2}, "completion": [90.58023955819547, 90.92092092092092, 90.92092092092092]}, "candidate": {"count": 24, "passed": 23, "falls": {"10.0": 14, "20.0": 9, "30.0": 1}, "mean_fall_pct": 14.583333333333334, "fall_pct_by_device": [10.0, 10.0, 20.0, 15.0, 12.5, 20.0], "falls_per_clip": {"ho_lafan_walk3_a": 24, "ho_100s_aeroplane": 10, "ho_nas_turn_l_a003": 1}, "completion": [90.2420975931672, 90.92092092092092, 90.92092092092092]}}};
+const data=[{"seed":42,"old":{"seconds":692.92,"global_cm":32.88828432559967,"local_cm":4.737862199544907,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.5613512992859},"new":{"seconds":89.75,"global_cm":63.866448402404785,"local_cm":4.033487290143967,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.5613751411438}},{"seed":43,"old":{"seconds":680.81,"global_cm":29.41240668296814,"local_cm":4.394731298089027,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.32715272903442},"new":{"seconds":91.08,"global_cm":73.30313324928284,"local_cm":4.297981783747673,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":153.34830284118652}},{"seed":44,"old":{"seconds":684.65,"global_cm":45.496729016304016,"local_cm":4.721244052052498,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.56130361557007},"new":{"seconds":89.29,"global_cm":27.683743834495544,"local_cm":5.086583644151688,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.56133937835693}},{"seed":45,"old":{"seconds":729.34,"global_cm":38.931795954704285,"local_cm":4.856143519282341,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.5613512992859},"new":{"seconds":89.49,"global_cm":33.337464928627014,"local_cm":4.63004894554615,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.56132745742798}},{"seed":46,"old":{"seconds":730.32,"global_cm":28.325101733207703,"local_cm":4.688969999551773,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.61807107925415},"new":{"seconds":92.67,"global_cm":42.487818002700806,"local_cm":4.417912662029266,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":153.38239669799805}},{"seed":47,"old":{"seconds":691.25,"global_cm":29.11314070224762,"local_cm":4.000747948884964,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.5613512992859},"new":{"seconds":88.44,"global_cm":56.83220624923706,"local_cm":4.454062879085541,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.56136322021484}},{"seed":48,"old":{"seconds":680.52,"global_cm":52.42106914520264,"local_cm":5.188005790114403,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.56133937835693},"new":{"seconds":87.83,"global_cm":61.12591624259949,"local_cm":4.562161862850189,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.56132745742798}},{"seed":49,"old":{"seconds":685.67,"global_cm":38.899973034858704,"local_cm":4.794023185968399,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":153.89084815979004},"new":{"seconds":90.25,"global_cm":56.24598264694214,"local_cm":4.50914092361927,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.32715272903442}},{"seed":50,"old":{"seconds":649.26,"global_cm":57.92088508605957,"local_cm":4.460911080241203,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.56132745742798},"new":{"seconds":88.62,"global_cm":32.7183872461319,"local_cm":4.69244159758091,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.56132745742798}},{"seed":51,"old":{"seconds":687.5,"global_cm":59.07963514328003,"local_cm":4.6954866498708725,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.56132745742798},"new":{"seconds":87.51,"global_cm":65.39554595947266,"local_cm":4.6436164528131485,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.56136322021484}},{"seed":52,"old":{"seconds":650.15,"global_cm":48.59672784805298,"local_cm":4.335065931081772,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.25995445251465},"new":{"seconds":92.07,"global_cm":34.52242612838745,"local_cm":4.328854754567146,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.32717657089233}},{"seed":53,"old":{"seconds":733.12,"global_cm":79.55421209335327,"local_cm":4.931345582008362,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.56132745742798},"new":{"seconds":90.85,"global_cm":27.391743659973145,"local_cm":4.7170862555503845,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":153.09042930603027}},{"seed":54,"old":{"seconds":683.04,"global_cm":64.09664750099182,"local_cm":4.6386003494262695,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.56132745742798},"new":{"seconds":88.37,"global_cm":30.991244316101074,"local_cm":5.0205618143081665,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.56133937835693}},{"seed":55,"old":{"seconds":681.24,"global_cm":28.076189756393433,"local_cm":4.457676038146019,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.3114767074585},"new":{"seconds":90.15,"global_cm":43.81045401096344,"local_cm":4.375065863132477,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":153.7858486175537}},{"seed":56,"old":{"seconds":692.47,"global_cm":52.88538932800293,"local_cm":4.655562713742256,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.56204271316528},"new":{"seconds":88.03,"global_cm":30.25827407836914,"local_cm":4.278118535876274,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.5612916946411}},{"seed":57,"old":{"seconds":676.43,"global_cm":21.743936836719513,"local_cm":4.6783581376075745,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.56133937835693},"new":{"seconds":88.14,"global_cm":36.33819818496704,"local_cm":5.503987520933151,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.56204271316528}},{"seed":58,"old":{"seconds":749.02,"global_cm":38.090795278549194,"local_cm":4.3227266520261765,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.19101572036743},"new":{"seconds":92.1,"global_cm":41.04868769645691,"local_cm":4.569565504789352,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.3114767074585}},{"seed":59,"old":{"seconds":740.91,"global_cm":53.04948687553406,"local_cm":4.804844409227371,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.56133937835693},"new":{"seconds":89.49,"global_cm":31.230077147483826,"local_cm":4.447280243039131,"completion":100.0,"fall":0.0,"success":0.0,"zero_shot_cm":143.56132745742798}}];
+const $=id=>document.getElementById(id),svg=$('plot'),metric=$('metric');
+const fmt=(x,n=2)=>Number(x).toFixed(n);
+const med=side=>{const a=data.map(d=>d[side].seconds).sort((a,b)=>a-b);return (a[8]+a[9])/2};
+const old=med('old'),fresh=med('new');
+$('oldTime').textContent=fmt(old,1)+' s';$('newTime').textContent=fmt(fresh,1)+' s';
+$('newBar').style.width=100*fresh/old+'%';$('ratio').textContent='提速 '+fmt(old/fresh)+' 倍';
+let selected=0;
+function node(tag,fields,parent=svg,txt){
+ const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const k in fields)n.setAttribute(k,fields[k]);
+ if(txt!==undefined)n.textContent=txt;parent.append(n);return n;
+}
+function label(i){
+ const d=data[i],k=metric.value,a=d.old[k],b=d.new[k],unit=k==='seconds'?' s':' cm';
+ return '种子 '+d.seed+'　'+fmt(a)+' → '+fmt(b)+unit+'　差值 '+(b>a?'+':'')+fmt(b-a)+unit;
+}
+function choose(i){
+ selected=i;svg.querySelectorAll('g').forEach((g,j)=>g.classList.toggle('selected',i===j));
+ $('readout').textContent=label(i);
+}
+function draw(){
+ const w=svg.clientWidth,k=metric.value,m=Math.max(...data.flatMap(d=>[d.old[k],d.new[k]]));
+ const step=k==='seconds'?200:k==='global_cm'?Math.ceil(m/40)*10:Math.ceil(m/4);
+ const top=step*4,left=29,dx=(w-left-1)/data.length,y=v=>178-163*v/top;
+ svg.replaceChildren();
+ $('wins').textContent=data.filter(d=>d.new[k]<d.old[k]).length+' / '+data.length+' 组候选版更低';
+ for(let i=0;i<=4;i++){
+  const t=i*step;node('line',{x1:left,x2:w,y1:y(t),y2:y(t),stroke:'var(--line)'});
+  node('text',{x:left-6,y:y(t)+4,'text-anchor':'end'},svg,t);
+ }
+ data.forEach((d,i)=>{
+  const x=left+dx*(i+.5),a=y(d.old[k]),b=y(d.new[k]);
+  const g=node('g',{tabindex:0,role:'button','aria-label':label(i)});
+  node('rect',{class:'hover',x:x-dx/2,y:4,width:dx,height:199,rx:3},g);
+  node('line',{x1:x,x2:x,y1:a,y2:b,stroke:'var(--sub)','stroke-opacity':.6,'stroke-width':1.5},g);
+  node('circle',{cx:x,cy:a,r:4.3,fill:'var(--old)'},g);node('circle',{cx:x,cy:b,r:3.45,fill:'var(--new)'},g);
+  node('text',{x,y:197,'text-anchor':'middle'},g,d.seed);
+  for(const ev of ['click','pointerenter','focus'])g.addEventListener(ev,()=>choose(i));
+  g.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();svg.querySelectorAll('g')[Math.min(data.length-1,Math.max(0,i+(e.key==='ArrowLeft'?-1:1)))].focus()}});
+ });choose(selected);
+}
+const sizes={"production": {"before": 13202, "after": 10641, "removed": 5492, "added": 2931}, "tests": {"before": 3210, "after": 4559, "removed": 94, "added": 1443}, "verification": {"before": 0, "after": 2937, "removed": 0, "added": 2937}};
+const totals=side=>Object.values(sizes).reduce((sum,x)=>sum+x[side],0);
+for(const [name,a,b] of [['生产',sizes.production.before,sizes.production.after],['合计',totals('before'),totals('after')]]){
+ const g=document.createElement('div');
+ const delta=(b-a)*100/a;g.innerHTML='<div class="read"><span>'+name+'</span><b>'+(delta>0?'+':'')+fmt(delta,1)+'%</b></div>';
+ for(const [val,side] of [[a,'old'],[b,'new']]){
+  g.innerHTML+='<div class="group"><div class="lane"><i class="'+side+'" style="width:'+val*100/Math.max(totals('before'),totals('after'))+'%"></i></div><span>'+val.toLocaleString('en-US')+'</span></div>'
+ }
+ $('sizes').append(g);
+}
+function holdout(){
+ const series=trials[$('phase').value],a=series.archive,b=series.candidate;
+ for(const [key,group] of [['a',a],['b',b]]){
+    $(key+'Fall').style.width=group.mean_fall_pct+'%';
+    $(key+'Rate').textContent=fmt(group.mean_fall_pct,group.count===96?3:2)+'%';
+ }
+ $('pass').textContent='通过次数　原版 '+a.passed+'/'+a.count+'　第四版 '+b.passed+'/'+b.count;
+}
+$('phase').addEventListener('change',holdout);holdout();
+metric.addEventListener('change',draw);window.addEventListener('resize',draw);draw();
+</script></body></html>

@@ -1,0 +1,17 @@
+{
+  "nominal": {
+    "max_abs": 0.0,
+    "physics_ticks": 400,
+    "torques": 160000
+  },
+  "suite_a_worn": {
+    "max_abs": 0.0,
+    "physics_ticks": 400,
+    "torques": 160000
+  },
+  "suite_b_aged": {
+    "max_abs": 0.0,
+    "physics_ticks": 400,
+    "torques": 160000
+  }
+}

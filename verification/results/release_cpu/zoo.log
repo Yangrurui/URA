@@ -1,0 +1,8 @@
+
+=== Zoo Audit (CPU-Only, 0 GPU) ===
+  [PASS] split_and_procedural_lineage (0.02s): Total=68 (commercial=23, procedural=45; train=66, eval=['fourier_n1', 'pal_talos']); 0 overlap, 0 held-out lineage leaks
+  [PASS] retarget_adam_excludes_all_eval_clips (0.80s): Excluded all 20 eval filenames from 4566 Adam clips (4546 train); runtime retarget OK
+  [PASS] all_68_models_kappa_fk_and_axis_signs (51.99s): 68/68 MjModel+kappa+FK PASS (worst pos=4.77e-07m [pndbotics_adam_sp], lv=1.91e-06m/s); DoF 18-31, mass 3.1-100.0kg, h 0.51-1.95m; axis_anomalies=0
+  [PASS] retarget_pd_stability_sample (13.60s): Retarget + 60-step (240 substeps) CPU PD tracking finite & stable on 15 diverse robots
+
+ZOO AUDIT SUMMARY: PASS=4 FAIL=0 SKIP=0

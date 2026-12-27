@@ -1,0 +1,32 @@
+{
+  "identical": 16,
+  "total": 26,
+  "maximum": {
+    "ref_q0": 0.0,
+    "ref_alpha": 0.0,
+    "enc.0.weight": 0.0,
+    "enc.0.bias": 0.0,
+    "enc.2.weight": 0.0,
+    "enc.2.bias": 0.0,
+    "enc.4.weight": 0.0,
+    "enc.4.bias": 0.0,
+    "enc.6.weight": 0.0,
+    "enc.6.bias": 0.0,
+    "dec.0.weight": 0.002576927188783884,
+    "dec.0.bias": 0.0016442649066448212,
+    "dec.2.weight": 0.0025277547538280487,
+    "dec.2.bias": 0.0013853907585144043,
+    "dec.4.weight": 0.0024363286793231964,
+    "dec.4.bias": 0.0016028285026550293,
+    "dec.6.weight": 0.0020512044429779053,
+    "dec.6.bias": 0.0008372664451599121,
+    "dec.8.weight": 0.0018338561058044434,
+    "dec.8.bias": 0.0005132332444190979,
+    "obs_norm.mean": 0.0,
+    "obs_norm.var": 0.0,
+    "obs_norm.count": 0.0,
+    "goal_norm.mean": 0.0,
+    "goal_norm.var": 0.0,
+    "goal_norm.count": 0.0
+  }
+}

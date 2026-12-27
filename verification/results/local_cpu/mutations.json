@@ -1,0 +1,146 @@
+{
+  "PPO sum regrouped": {
+    "property": "test_advantage_preserves_original_rounding",
+    "witness": [
+      4,
+      4
+    ]
+  },
+  "cached PPO FK": {
+    "property": "test_ppo_reference_recomputes_all_reward_fields_in_one_batch",
+    "witness": [
+      4
+    ]
+  },
+  "stale spec": {
+    "property": "test_rotation_discards_other_morphologies",
+    "witness": [
+      2,
+      1,
+      1,
+      true
+    ]
+  },
+  "actor frozen after critic": {
+    "property": "test_every_actor_step_restores_gradients",
+    "witness": [
+      2
+    ]
+  },
+  "one extra frame": {
+    "property": "test_ragged_eval_counts_transitions_including_first_fall",
+    "witness": [
+      [
+        [
+          2,
+          1
+        ]
+      ]
+    ]
+  },
+  "failed XML published": {
+    "property": "test_only_validated_xml_replaces_a_model",
+    "witness": [
+      false,
+      "reject"
+    ]
+  },
+  "short horizons lost": {
+    "property": "test_short_diagnostics_preserve_training_rng_and_valid_horizons",
+    "witness": [
+      1,
+      1
+    ]
+  },
+  "cross-clip reads": {
+    "property": "test_reference_window_stays_in_clip",
+    "witness": [
+      [
+        1,
+        1
+      ],
+      1
+    ]
+  },
+  "unanchored inputs": {
+    "property": "test_actor_reward_and_terminal_value_share_anchor",
+    "witness": [
+      [
+        0,
+        1
+      ],
+      1
+    ]
+  },
+  "missing reset": {
+    "property": "test_unseen_resets_and_partial_final_batches",
+    "witness": [
+      [
+        1
+      ],
+      1
+    ]
+  },
+  "match outside cell": {
+    "property": "test_final_round_must_be_in_correct_table_cell",
+    "witness": [
+      2,
+      1
+    ]
+  },
+  "uncleared pair gaps": {
+    "property": "test_multiccd_margins_and_gaps",
+    "witness": [
+      1,
+      1,
+      0.0001
+    ]
+  },
+  "reused logger storage": {
+    "property": "test_buffer_owns_snapshots_when_a_logger_reuses_its_inputs",
+    "witness": [
+      2,
+      0,
+      false
+    ]
+  },
+  "minimal window lost": {
+    "property": "test_exact_horizon_and_cache_invalidation",
+    "witness": [
+      1,
+      1
+    ]
+  },
+  "GC enabled during CUDA capture": {
+    "property": "test_graph_capture_defers_warp_finalizers_and_restores_gc",
+    "witness": [
+      true,
+      false
+    ]
+  },
+  "last rotation reused": {
+    "property": "test_rotation_epoch_count_on_every_resume_boundary",
+    "witness": [
+      0,
+      1,
+      1,
+      false
+    ]
+  },
+  "specialist inherits generalist BC": {
+    "property": "test_specialist_bc_default_never_overrides_an_explicit_value",
+    "witness": [
+      true,
+      false,
+      null
+    ]
+  },
+  "critic split during pretraining": {
+    "property": "test_value_update_batch_order",
+    "witness": [
+      2,
+      1,
+      true
+    ]
+  }
+}

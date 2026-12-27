@@ -1,0 +1,19 @@
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mujoco_warp/_src/io.py:713: UserWarning: MULTICCD is enabled, but the scene contains CCD pairs without multicontact support: [('CYLINDER', 'CYLINDER'), ('CYLINDER', 'MESH')]. At most 1 contact will be generated for these pairs.
+  warnings.warn(
+[ZERO-SHOT | fourier_n1 | wav_cross_66_6000] Succ=80.0% Fall=20.0% Comp=87.0% MPJPE=6.29cm G-MPJPE=16.27cm JMAE=0.1609
+[EVAL 0min_240 | wav_cross_66_6000 | rnd 1/1 st=240] Succ=80.0% Fall=20.0% Comp=81.6% MPJPE=6.44cm G-MPJPE=13.70cm JMAE=0.1382 | WM32 n/a->n/a
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:66: UserWarning: Entity 'robot' has non-default <option> fields (integrator, timestep) that will not be propagated by MjSpec.attach(). Use MujocoCfg instead.
+  self._add_entities()
+WARNING: Attach conflict when attaching 'talos' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.001, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:72: UserWarning: Attach conflict when attaching 'talos' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.001, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+  return self._spec.compile()
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mujoco_warp/_src/io.py:713: UserWarning: MULTICCD is enabled, but the scene contains CCD pairs without multicontact support: [('CYLINDER', 'CYLINDER'), ('CYLINDER', 'BOX'), ('CYLINDER', 'MESH')]. At most 1 contact will be generated for these pairs.
+  warnings.warn(
+[pal_talos] reset-fixed buffers: train=12230 (230 eps), test=4084 (84 eps)
+[pal_talos | trained           ] ZS NSE32=0.3921 Leg32=0.1019 -> CAL NSE32=0.3189 Leg32=0.0910
+[pal_talos | scratch           ] ZS NSE32=9.8086 Leg32=0.3797 -> CAL NSE32=6.0767 Leg32=0.3580

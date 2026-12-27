@@ -1,0 +1,13 @@
+{
+  "identical_suites": {
+    "hard_dance": 5,
+    "hard_dance_full": 5,
+    "agile": 5,
+    "held_out": 10,
+    "core_10": 10,
+    "all_20": 20
+  },
+  "identical_cli_configs": 7,
+  "valid_morphologies": 68,
+  "identical_commercial_specs": 23
+}

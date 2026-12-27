@@ -1,0 +1,72 @@
+{
+  "stale spec": {
+    "property": "test_rotation_discards_other_morphologies",
+    "witness": [
+      2,
+      1,
+      1,
+      true
+    ]
+  },
+  "actor frozen after critic": {
+    "property": "test_every_actor_step_restores_gradients",
+    "witness": [
+      2
+    ]
+  },
+  "one extra frame": {
+    "property": "test_ragged_eval_counts_transitions_including_first_fall",
+    "witness": [
+      [
+        [
+          2,
+          1
+        ]
+      ]
+    ]
+  },
+  "cross-clip reads": {
+    "property": "test_reference_window_stays_in_clip",
+    "witness": [
+      [
+        1,
+        1
+      ],
+      1
+    ]
+  },
+  "unanchored inputs": {
+    "property": "test_actor_reward_and_terminal_value_share_anchor",
+    "witness": [
+      [
+        0,
+        1
+      ],
+      1
+    ]
+  },
+  "missing reset": {
+    "property": "test_unseen_resets_and_partial_final_batches",
+    "witness": [
+      [
+        1
+      ],
+      1
+    ]
+  },
+  "match outside cell": {
+    "property": "test_final_round_must_be_in_correct_table_cell",
+    "witness": [
+      2,
+      1
+    ]
+  },
+  "uncleared pair gaps": {
+    "property": "test_multiccd_margins_and_gaps",
+    "witness": [
+      1,
+      1,
+      0.0001
+    ]
+  }
+}

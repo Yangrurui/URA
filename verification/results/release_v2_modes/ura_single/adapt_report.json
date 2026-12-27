@@ -1,0 +1,167 @@
+{
+  "config": {
+    "mode": "ura_single",
+    "policy_type": "external_pm",
+    "suite": "suite_a_worn",
+    "estimator_mode": "low",
+    "adapt_clips_suite": "hard_dance",
+    "eval_suites": [],
+    "specialist_clip_id": "dance1_subj2_peak20s",
+    "budget_min": 0.065,
+    "num_rounds": 2,
+    "collect_num_envs": 2,
+    "collect_expl_noise": 0.01,
+    "wm_steps_per_round": 2,
+    "scratch_wm_steps_per_round": 2,
+    "policy_steps_per_round": 2,
+    "wm_batch_size": 8,
+    "imag_batch_size": 4,
+    "wm_horizon": 8,
+    "imag_horizon": 32,
+    "lr_wm": 4.8e-05,
+    "lr_actor": 2.4e-05,
+    "lr_critic": 4.8e-05,
+    "weight_decay": 0.0001,
+    "grad_clip": 1.0,
+    "adapt_context": false,
+    "alpha_bc": 0.0,
+    "reference_forcing": "none",
+    "anchor_imag_start_xy": true,
+    "imag_action_noise": 0.02,
+    "imag_height_noise": 0.01,
+    "imag_vel_noise": 0.05,
+    "sigma_pos": 0.3,
+    "sigma_rot": 0.4,
+    "use_bf16": true,
+    "wav_ckpt": "/root/autodl-tmp/URA-repro-data/phase5_1a_scale30k/run_20k_to_30k/ckpt_30000.pt",
+    "pm_ckpt": "/root/PartyMimic/logs/adam_v2_avatar_v1_k1_s2r_v4_strong_fast_250k_s0/ckpt_250000.pt",
+    "seed": 0,
+    "device": "cuda:0",
+    "save_dir": "/root/URA-repro/optimization/validation/release_v2_modes/ura_single"
+  },
+  "total_target_steps_used": 195,
+  "max_target_steps_budget": 195,
+  "total_wall_s": 29.88,
+  "before": {
+    "dance1_subj2_peak20s": {
+      "suite": "dance1_subj2_peak20s",
+      "num_clips": 1,
+      "success_rate_pct": 0.0,
+      "fall_rate_pct": 0.0,
+      "completion_pct": 100.0,
+      "mpjpe_cm": 4.456071183085442,
+      "g_mpjpe_cm": 143.56133937835693,
+      "g_mpjpe_p95_cm": 280.5842399597168,
+      "joint_mae_rad": 0.07534703612327576,
+      "joint_rmse_rad": 0.10882602632045746,
+      "root_height_mae_cm": 2.1203462034463882,
+      "root_yaw_mae_deg": 4.158179893116035,
+      "ee_err_cm": 7.458413392305374
+    }
+  },
+  "after": {
+    "dance1_subj2_peak20s": {
+      "suite": "dance1_subj2_peak20s",
+      "num_clips": 1,
+      "success_rate_pct": 0.0,
+      "fall_rate_pct": 0.0,
+      "completion_pct": 100.0,
+      "mpjpe_cm": 6.6550858318805695,
+      "g_mpjpe_cm": 303.7529468536377,
+      "g_mpjpe_p95_cm": 601.3474941253662,
+      "joint_mae_rad": 0.09176497161388397,
+      "joint_rmse_rad": 0.13196463882923126,
+      "root_height_mae_cm": 3.514254465699196,
+      "root_yaw_mae_deg": 4.886869296889424,
+      "ee_err_cm": 10.162735730409622
+    }
+  },
+  "after_per_clip": {
+    "dance1_subj2_peak20s": [
+      {
+        "clip_id": "dance1_subj2_peak20s",
+        "suite": "dance1_subj2_peak20s",
+        "total_steps": 999,
+        "alive_steps": 999,
+        "success": false,
+        "fell": false,
+        "completion": 1.0,
+        "max_global_err_m": 6.248898983001709,
+        "mpjpe_cm": 6.6550858318805695,
+        "g_mpjpe_cm": 303.7529468536377,
+        "g_mpjpe_p95_cm": 601.3474941253662,
+        "joint_mae_rad": 0.09176497161388397,
+        "joint_rmse_rad": 0.13196463882923126,
+        "root_height_mae_cm": 3.514254465699196,
+        "root_yaw_mae_deg": 4.886869296889424,
+        "ee_err_cm": 10.162735730409622
+      }
+    ]
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "steps_collected": 98,
+      "total_steps_used": 98,
+      "round_wall_s": 5.2,
+      "wm_before": {
+        "target_nse_8": 0.27931,
+        "target_q_rmse_8": 0.08244,
+        "target_leg_rmse_8": 0.1104,
+        "target_nse_32": 0.23721,
+        "target_q_rmse_32": 0.10999,
+        "target_leg_rmse_32": 0.14187
+      },
+      "wm_after": {
+        "target_nse_8": 0.17446,
+        "target_q_rmse_8": 0.06122,
+        "target_leg_rmse_8": 0.08075,
+        "target_nse_32": 0.21268,
+        "target_q_rmse_32": 0.07976,
+        "target_leg_rmse_32": 0.10003
+      },
+      "wm_train": {
+        "wm_cal_loss": 1.27163,
+        "wm_cal_steps": 2
+      },
+      "policy_train": {
+        "imag_return": 313.24023,
+        "bc_loss": 0.0,
+        "val_loss": 8638.32129,
+        "policy_steps": 2
+      }
+    },
+    {
+      "round": 2,
+      "steps_collected": 97,
+      "total_steps_used": 195,
+      "round_wall_s": 4.77,
+      "wm_before": {
+        "target_nse_8": 0.15773,
+        "target_q_rmse_8": 0.06112,
+        "target_leg_rmse_8": 0.07873,
+        "target_nse_32": 0.27514,
+        "target_q_rmse_32": 0.08062,
+        "target_leg_rmse_32": 0.10638
+      },
+      "wm_after": {
+        "target_nse_8": 0.12607,
+        "target_q_rmse_8": 0.05213,
+        "target_leg_rmse_8": 0.0657,
+        "target_nse_32": 0.19988,
+        "target_q_rmse_32": 0.07113,
+        "target_leg_rmse_32": 0.09146
+      },
+      "wm_train": {
+        "wm_cal_loss": 0.90781,
+        "wm_cal_steps": 2
+      },
+      "policy_train": {
+        "imag_return": 212.68715,
+        "bc_loss": 0.0,
+        "val_loss": 11594.16797,
+        "policy_steps": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "compiled": {
+    "pndbotics_adam_sp": [
+      "40ecf348468386871be1b60ecb5cb596df942bce7dcf8e82cc5725411ca503e8",
+      "40ecf348468386871be1b60ecb5cb596df942bce7dcf8e82cc5725411ca503e8"
+    ],
+    "pndbotics_adam_lite": [
+      "880186db80043d3a5a3d9ee52df112340112db0386b8a0223b654658b7de8210",
+      "880186db80043d3a5a3d9ee52df112340112db0386b8a0223b654658b7de8210"
+    ],
+    "apptronik_apollo": [
+      "3a1d97fbb85eadb71423d74a02fda043e4fdb468c998d558c71ee4165f7377a2",
+      "3a1d97fbb85eadb71423d74a02fda043e4fdb468c998d558c71ee4165f7377a2"
+    ]
+  },
+  "old_unused": [
+    "procedural/morph_43_berkeley_humanoid_lite/morph_43_berkeley_humanoid_lite.xml"
+  ],
+  "new_unused": []
+}

@@ -1,0 +1,73 @@
+{
+  "clip_id": "dance1_subj2_peak20s",
+  "suite": "suite_a_worn",
+  "steps_used": 300,
+  "budget_min": 0.1,
+  "num_rounds": 1,
+  "bc_weight": 0.0,
+  "seed": 42,
+  "wall_s": 15.75,
+  "before": {
+    "suite": "dance1_subj2_peak20s",
+    "num_clips": 1,
+    "success_rate_pct": 0.0,
+    "fall_rate_pct": 0.0,
+    "completion_pct": 100.0,
+    "mpjpe_cm": 4.428568482398987,
+    "g_mpjpe_cm": 143.25182437896729,
+    "g_mpjpe_p95_cm": 278.2893419265747,
+    "joint_mae_rad": 0.07507120817899704,
+    "joint_rmse_rad": 0.10837715119123459,
+    "root_height_mae_cm": 2.109036035835743,
+    "root_yaw_mae_deg": 4.138898269089089,
+    "ee_err_cm": 7.405558228492737
+  },
+  "after": {
+    "suite": "dance1_subj2_peak20s",
+    "num_clips": 1,
+    "success_rate_pct": 0.0,
+    "fall_rate_pct": 100.0,
+    "completion_pct": 86.88688688688688,
+    "mpjpe_cm": 10.619118809700012,
+    "g_mpjpe_cm": 348.2720375061035,
+    "g_mpjpe_p95_cm": 708.2980632781982,
+    "joint_mae_rad": 0.1418759524822235,
+    "joint_rmse_rad": 0.2049292027950287,
+    "root_height_mae_cm": 5.785155296325684,
+    "root_yaw_mae_deg": 8.689771350798544,
+    "ee_err_cm": 16.587787866592407
+  },
+  "after_per_clip": [
+    {
+      "clip_id": "dance1_subj2_peak20s",
+      "suite": "dance1_subj2_peak20s",
+      "total_steps": 999,
+      "alive_steps": 868,
+      "success": false,
+      "fell": true,
+      "completion": 0.8688688688688688,
+      "max_global_err_m": 8.361679077148438,
+      "mpjpe_cm": 10.619118809700012,
+      "g_mpjpe_cm": 348.2720375061035,
+      "g_mpjpe_p95_cm": 708.2980632781982,
+      "joint_mae_rad": 0.1418759524822235,
+      "joint_rmse_rad": 0.2049292027950287,
+      "root_height_mae_cm": 5.785155296325684,
+      "root_yaw_mae_deg": 8.689771350798544,
+      "ee_err_cm": 16.587787866592407
+    }
+  ],
+  "train_history": [
+    {
+      "round": 1,
+      "steps_round": 300,
+      "steps_cum": 300,
+      "mean_rew": 0.09801805019378662,
+      "fall_events": 0,
+      "ppo_loss": 0.25577094436933595,
+      "v_loss": 0.5219725420077642,
+      "bc_loss": 0.20043913926950416,
+      "action_std": 0.07999853044748306
+    }
+  ]
+}

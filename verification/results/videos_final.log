@@ -1,0 +1,48 @@
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:72: UserWarning: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+  return self._spec.compile()
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:72: UserWarning: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+  return self._spec.compile()
+[RENDERED] /root/URA-repro/optimization/validation/render_verified/01_dance1_worn_before_vs_after.mp4 | 1280x540 @ 25fps | 500 frames (20.00s) | 5.77 MB | render_wall=5.6s
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+[RENDERED] /root/URA-repro/optimization/validation/render_verified/02_zhiyuan_aged_before_vs_after.mp4 | 1280x540 @ 25fps | 258 frames (10.32s) | 1.35 MB | render_wall=2.7s
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mujoco_warp/_src/io.py:713: UserWarning: MULTICCD is enabled, but the scene contains CCD pairs without multicontact support: [('CYLINDER', 'CYLINDER'), ('CYLINDER', 'MESH')]. At most 1 contact will be generated for these pairs.
+  warnings.warn(
+[RENDERED] /root/URA-repro/optimization/validation/render_verified/03_unseen_fourier_n1_zeroshot_vs_adapted.mp4 | 1440x500 @ 25fps | 250 frames (10.00s) | 1.15 MB | render_wall=3.4s
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:66: UserWarning: Entity 'robot' has non-default <option> fields (integrator, timestep) that will not be propagated by MjSpec.attach(). Use MujocoCfg instead.
+  self._add_entities()
+WARNING: Attach conflict when attaching 'talos' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.001, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:72: UserWarning: Attach conflict when attaching 'talos' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.001, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+  return self._spec.compile()
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mujoco_warp/_src/io.py:713: UserWarning: MULTICCD is enabled, but the scene contains CCD pairs without multicontact support: [('CYLINDER', 'CYLINDER'), ('CYLINDER', 'BOX'), ('CYLINDER', 'MESH')]. At most 1 contact will be generated for these pairs.
+  warnings.warn(
+WARNING: Attach conflict when attaching 'talos' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.001, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+
+WARNING: Attach conflict when attaching 'talos' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.001, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+
+[RENDERED] /root/URA-repro/optimization/validation/render_verified/04_unseen_pal_talos_94kg_6k_vs_30k.mp4 | 1440x500 @ 25fps | 250 frames (10.00s) | 1.82 MB | render_wall=3.5s
+render_verified/01_dance1_worn_before_vs_after.mp4 OK
+render_verified/02_zhiyuan_aged_before_vs_after.mp4 OK
+render_verified/03_unseen_fourier_n1_zeroshot_vs_adapted.mp4 OK
+render_verified/04_unseen_pal_talos_94kg_6k_vs_30k.mp4 OK

@@ -1,0 +1,5 @@
+base {'adam_v2': 0.39446142315864563, 'fourier_n1': 0.3362095355987549}
+original_train {'adam_v2': 0.38670995831489563, 'fourier_n1': 0.327161967754364}
+release_train {'adam_v2': 0.3840925097465515, 'fourier_n1': 0.3243551254272461}
+original_ddp {'adam_v2': 0.35714635252952576, 'fourier_n1': 0.33594977855682373}
+verified_ddp {'adam_v2': 0.36198690533638, 'fourier_n1': 0.33505311608314514}

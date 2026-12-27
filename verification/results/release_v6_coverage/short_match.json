@@ -1,0 +1,18 @@
+{
+  "identical": 163,
+  "transitions": 240,
+  "diagnostics": [
+    {
+      "target_nse_8": 0.3339696526527405,
+      "target_q_rmse_8": 0.09808364510536194,
+      "target_leg_rmse_8": 0.07096481323242188,
+      "target_nse_32": null
+    },
+    {
+      "target_nse_8": 0.15252898633480072,
+      "target_q_rmse_8": 0.05086367577314377,
+      "target_leg_rmse_8": 0.038429442793130875,
+      "target_nse_32": null
+    }
+  ]
+}

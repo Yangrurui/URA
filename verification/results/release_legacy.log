@@ -1,0 +1,13 @@
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mujoco_warp/_src/io.py:713: UserWarning: MULTICCD is enabled, but the scene contains CCD pairs without multicontact support: [('CYLINDER', 'CYLINDER'), ('CYLINDER', 'MESH')]. At most 1 contact will be generated for these pairs.
+  warnings.warn(
+[ZERO-SHOT | fourier_n1 | wav_cross_66_6000] Succ=60.0% Fall=20.0% Comp=82.6% MPJPE=6.52cm G-MPJPE=16.01cm JMAE=0.1603
+[Rnd 1/10 | wav_cross_66_6000] st=3000/30000 (26.4s) WM32 0.3571->0.1184 imag_J=296.64
+[Rnd 2/10 | wav_cross_66_6000] st=6000/30000 (17.7s) WM32 0.1405->0.1036 imag_J=323.76
+[Rnd 3/10 | wav_cross_66_6000] st=9000/30000 (17.8s) WM32 0.1744->0.0965 imag_J=332.53
+[EVAL 4min_12k | wav_cross_66_6000 | rnd 4/10 st=12000] Succ=80.0% Fall=20.0% Comp=83.1% MPJPE=4.10cm G-MPJPE=11.92cm JMAE=0.0947 | WM32 0.1489->0.1445
+[Rnd 5/10 | wav_cross_66_6000] st=15000/30000 (18.0s) WM32 0.1317->0.1324 imag_J=333.31
+[Rnd 6/10 | wav_cross_66_6000] st=18000/30000 (17.8s) WM32 0.2427->0.1646 imag_J=335.60
+[Rnd 7/10 | wav_cross_66_6000] st=21000/30000 (17.8s) WM32 0.1559->0.1854 imag_J=337.29
+[Rnd 8/10 | wav_cross_66_6000] st=24000/30000 (17.8s) WM32 0.0905->0.1634 imag_J=341.51
+[Rnd 9/10 | wav_cross_66_6000] st=27000/30000 (17.8s) WM32 0.1820->0.1344 imag_J=343.69
+[EVAL 10min_30000 | wav_cross_66_6000 | rnd 10/10 st=30000] Succ=80.0% Fall=20.0% Comp=83.1% MPJPE=4.59cm G-MPJPE=13.56cm JMAE=0.1043 | WM32 0.1351->0.1217

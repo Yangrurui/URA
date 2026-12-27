@@ -1,0 +1,32 @@
+n1 on GPU 5: candidate at 2026-12-27T07:05:26Z
+/root/URA-repro/optimization/candidate/scripts/run_step3_unseen_policy.py
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mujoco_warp/_src/io.py:713: UserWarning: MULTICCD is enabled, but the scene contains CCD pairs without multicontact support: [('CYLINDER', 'CYLINDER'), ('CYLINDER', 'MESH')]. At most 1 contact will be generated for these pairs.
+  warnings.warn(
+0 zero 80.0 6.472050026059151
+0 adapted 80.0 4.352092854678631
+1 zero 60.0 6.664627343416214
+1 adapted 60.0 4.447527043521404
+2 zero 80.0 6.542356088757515
+2 adapted 80.0 4.388161636888981
+3 zero 60.0 7.039742395281792
+3 adapted 80.0 4.420751370489597
+4 zero 80.0 6.560441106557846
+4 adapted 80.0 4.468503408133984
+5 zero 60.0 7.015433385968208
+5 adapted 80.0 4.313209280371666
+n1 on GPU 5: archive at 2026-12-27T07:06:38Z
+/root/URA-repro/scripts/run_step3_unseen_policy.py
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mujoco_warp/_src/io.py:713: UserWarning: MULTICCD is enabled, but the scene contains CCD pairs without multicontact support: [('CYLINDER', 'CYLINDER'), ('CYLINDER', 'MESH')]. At most 1 contact will be generated for these pairs.
+  warnings.warn(
+0 zero 60.0 7.002656906843185
+0 adapted 80.0 4.45885855704546
+1 zero 60.0 6.667628437280655
+1 adapted 80.0 4.422682225704193
+2 zero 60.0 6.993958801031113
+2 adapted 80.0 4.341278821229935
+3 zero 60.0 6.791445314884186
+3 adapted 80.0 4.425214491784573
+4 zero 60.0 6.719695553183556
+4 adapted 80.0 4.370787255465984
+5 zero 60.0 6.948574110865593
+5 adapted 80.0 4.277720749378204

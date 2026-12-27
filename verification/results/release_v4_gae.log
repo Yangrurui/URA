@@ -1,0 +1,10 @@
+Warp 1.16.0 initialized:
+   CUDA Toolkit 12.9, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.16.0
+Module _advantage_suffix_7343cc98 7343cc9 load on device 'cuda:0' took 0.59 ms  (cached)
+3000 0.0 240.07016187533736 0.1333463005721569
+12000 0.0 951.4270187355578 0.15504984185099602

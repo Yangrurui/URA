@@ -1,0 +1,6 @@
+{
+  "seed": 0,
+  "budget_min": 0.065,
+  "zeroshot": {},
+  "mf_ppo": {}
+}

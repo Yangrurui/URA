@@ -1,0 +1,73 @@
+{
+  "clip_id": "dance1_subj2_peak20s",
+  "suite": "suite_a_worn",
+  "steps_used": 300,
+  "budget_min": 0.1,
+  "num_rounds": 1,
+  "bc_weight": 0.0,
+  "seed": 42,
+  "wall_s": 14.34,
+  "before": {
+    "suite": "dance1_subj2_peak20s",
+    "num_clips": 1,
+    "success_rate_pct": 0.0,
+    "fall_rate_pct": 0.0,
+    "completion_pct": 100.0,
+    "mpjpe_cm": 4.49882335960865,
+    "g_mpjpe_cm": 153.76006364822388,
+    "g_mpjpe_p95_cm": 306.05340003967285,
+    "joint_mae_rad": 0.07618625462055206,
+    "joint_rmse_rad": 0.10996878892183304,
+    "root_height_mae_cm": 2.205619215965271,
+    "root_yaw_mae_deg": 4.1260784309037986,
+    "ee_err_cm": 7.548537105321884
+  },
+  "after": {
+    "suite": "dance1_subj2_peak20s",
+    "num_clips": 1,
+    "success_rate_pct": 0.0,
+    "fall_rate_pct": 100.0,
+    "completion_pct": 37.23723723723724,
+    "mpjpe_cm": 12.729929387569427,
+    "g_mpjpe_cm": 109.43459272384644,
+    "g_mpjpe_p95_cm": 213.41354846954346,
+    "joint_mae_rad": 0.15119142830371857,
+    "joint_rmse_rad": 0.23238085210323334,
+    "root_height_mae_cm": 6.796330958604813,
+    "root_yaw_mae_deg": 11.029764278367296,
+    "ee_err_cm": 19.312819838523865
+  },
+  "after_per_clip": [
+    {
+      "clip_id": "dance1_subj2_peak20s",
+      "suite": "dance1_subj2_peak20s",
+      "total_steps": 999,
+      "alive_steps": 372,
+      "success": false,
+      "fell": true,
+      "completion": 0.37237237237237236,
+      "max_global_err_m": 3.3514397144317627,
+      "mpjpe_cm": 12.729929387569427,
+      "g_mpjpe_cm": 109.43459272384644,
+      "g_mpjpe_p95_cm": 213.41354846954346,
+      "joint_mae_rad": 0.15119142830371857,
+      "joint_rmse_rad": 0.23238085210323334,
+      "root_height_mae_cm": 6.796330958604813,
+      "root_yaw_mae_deg": 11.029764278367296,
+      "ee_err_cm": 19.312819838523865
+    }
+  ],
+  "train_history": [
+    {
+      "round": 1,
+      "steps_round": 300,
+      "steps_cum": 300,
+      "mean_rew": 0.09801806509494781,
+      "fall_events": 0,
+      "ppo_loss": 0.2557710039739807,
+      "v_loss": 0.5219728887702028,
+      "bc_loss": 0.20047099050155484,
+      "action_std": 0.07999853044748306
+    }
+  ]
+}

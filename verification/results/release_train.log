@@ -1,0 +1,71 @@
+[pretrain_wav cross66] n_epochs=1 world_size=1 unique_train_robots_covered=1/66
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:72: UserWarning: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+  return self._spec.compile()
+Warp 1.16.0 initialized:
+   CUDA Toolkit 12.9, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.16.0
+Module mujoco_warp._src.smooth c4020f1 load on device 'cuda:0' took 2.83 ms  (cached)
+Module _nxn_broadphase__locals__kernel_af72a12e af72a12 load on device 'cuda:0' took 0.45 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_825d8f9b 825d8f9 load on device 'cuda:0' took 0.62 ms  (cached)
+Module mujoco_warp._src.constraint 36c8060 load on device 'cuda:0' took 0.36 ms  (cached)
+Module _friction_dof__locals__kernel_f2a43f82 f2a43f8 load on device 'cuda:0' took 0.47 ms  (cached)
+Module _limit_slide_hinge__locals__kernel_db2fd87c db2fd87 load on device 'cuda:0' took 0.50 ms  (cached)
+Module _efc_contact_init__locals__kernel_95598c78 95598c7 load on device 'cuda:0' took 0.42 ms  (cached)
+Module _efc_contact_jac_dense__locals__kernel_5df4708f 78a94ac load on device 'cuda:0' took 0.50 ms  (cached)
+Module _efc_contact_update__locals__kernel_d8fb6a36 d8fb6a3 load on device 'cuda:0' took 0.48 ms  (cached)
+Module mujoco_warp._src.forward bfd9fb5 load on device 'cuda:0' took 1.14 ms  (cached)
+Module mujoco_warp._src.passive d8c18c6 load on device 'cuda:0' took 1.41 ms  (cached)
+Module mujoco_warp._src.sensor de892d8 load on device 'cuda:0' took 2.19 ms  (cached)
+Module mujoco_warp._src.forward b068ad6 load on device 'cuda:0' took 1.15 ms  (cached)
+Module _qfrc_smooth__locals__kernel_4658f88b 4658f88 load on device 'cuda:0' took 0.40 ms  (cached)
+Module mujoco_warp._src.support ca784c5 load on device 'cuda:0' took 0.43 ms  (cached)
+Module _tile_cholesky_factorize_solve_block__locals__kernel_8b474c29 8c94b26 load on device 'cuda:0' took 28.69 ms  (cached)
+Module _solve_init_dof__locals__kernel_6cf817af 6cf817a load on device 'cuda:0' took 0.39 ms  (cached)
+Module mujoco_warp._src.solver 3a105a0 load on device 'cuda:0' took 1.81 ms  (cached)
+Module _solve_init_jaref_kernel__locals__kernel_010a4da8 010a4da load on device 'cuda:0' took 0.43 ms  (cached)
+Module mul_m_kernel__locals___mul_m_4f80c25f 4f80c25 load on device 'cuda:0' took 0.42 ms  (cached)
+Module _update_constraint_efc__locals__kernel_2874152a 2874152 load on device 'cuda:0' took 0.44 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_96700b92 96700b9 load on device 'cuda:0' took 0.41 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_dc20e701 dc20e70 load on device 'cuda:0' took 0.36 ms  (cached)
+Module _update_gradient_grad__locals__kernel_75e45f77 75e45f7 load on device 'cuda:0' took 0.38 ms  (cached)
+Module _update_gradient_JTDAJ_dense_tiled__locals__kernel_c9de15b0 d4dccdc load on device 'cuda:0' took 0.91 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_ec98799f db279b9 load on device 'cuda:0' took 29.08 ms  (cached)
+Module _linesearch_iterative_kernel__locals__kernel_3035b41f a8c17fa load on device 'cuda:0' took 0.71 ms  (cached)
+Module _update_constraint_efc__locals__kernel_c5c7ee21 c5c7ee2 load on device 'cuda:0' took 0.43 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_97f7aa4d 97f7aa4 load on device 'cuda:0' took 0.39 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_c8324c35 c8324c3 load on device 'cuda:0' took 0.38 ms  (cached)
+Module _update_gradient_grad__locals__kernel_5d6ef3e8 5d6ef3e load on device 'cuda:0' took 0.37 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_8ec900f5 c8bd438 load on device 'cuda:0' took 30.88 ms  (cached)
+Module mujoco_warp._src.derivative 833f5d0 load on device 'cuda:0' took 0.97 ms  (cached)
+Module _next_time_builder__locals___next_time_b0eef204 b0eef20 load on device 'cuda:0' took 0.42 ms  (cached)
+Module reset_data__locals__reset_xfrc_applied_fb15556a fb15556 load on device 'cuda:0' took 0.39 ms  (cached)
+Module reset_data__locals__reset_M_7fe3caab 7fe3caa load on device 'cuda:0' took 0.33 ms  (cached)
+Module reset_data__locals__reset_mocap_72adcc80 72adcc8 load on device 'cuda:0' took 0.33 ms  (cached)
+Module reset_data__locals__reset_contact_d045dbe7 d045dbe load on device 'cuda:0' took 0.33 ms  (cached)
+Module reset_data__locals__reset_sleep_a443f67b a443f67 load on device 'cuda:0' took 0.32 ms  (cached)
+Module reset_data__locals__reset_nworld_afd827a5 afd827a load on device 'cuda:0' took 0.41 ms  (cached)
+Module repeat_array_kernel_f3ffbc3f f56645b load on device 'cuda:0' took 0.42 ms  (cached)
+Module repeat_array_kernel_f3ffbc3f 43f7a6f load on device 'cuda:0' took 0.50 ms  (cached)
+[pretrain_wav] Resumed weights from /root/autodl-tmp/URA-repro-data/phase5_1a_scale30k/run_20k_to_30k/ckpt_30000.pt at upd=30000 (prev best_nse32=0.06507)
+[pretrain_wav] mode=cross66 world_size=1 rank0_robot=adam_v2 params=14.41M total_updates=30012
+[upd 30001/30012] {'upd': 30001, 'elapsed_s': 5.7, 'lr_mult': 0.0307, 'k': 8, 'wm_loss': 0.32867, 'wm_step1': 0.06923, 'sysid_loss': 0.40118, 'imag_J': 340.69, 'val_loss': 452.7928, 'gn_wm': 4.707, 'gn_act': 1164.413, 'gn_val': 10784.189, 'nan_skips': 0, 'nse_1': 0.0578, 'q_rmse_1': 0.00465, 'leg_rmse_1': 0.00613, 'nse_8': 0.1099, 'q_rmse_8': 0.02524, 'leg_rmse_8': 0.0285, 'nse_32': 0.23887, 'q_rmse_32': 0.04469, 'leg_rmse_32': 0.0541}
+[upd 30002/30012] {'upd': 30002, 'elapsed_s': 9.4, 'lr_mult': 0.0315, 'k': 8, 'wm_loss': 0.28053, 'wm_step1': 0.07037, 'sysid_loss': 0.38981, 'imag_J': 376.688, 'val_loss': 373.3764, 'gn_wm': 3.296, 'gn_act': 756.166, 'gn_val': 5400.042, 'nan_skips': 0}
+[upd 30003/30012] {'upd': 30003, 'elapsed_s': 13.5, 'lr_mult': 0.0322, 'k': 8, 'wm_loss': 0.27762, 'wm_step1': 0.068, 'sysid_loss': 0.39644, 'imag_J': 345.338, 'val_loss': 527.9762, 'gn_wm': 3.294, 'gn_act': 1409.232, 'gn_val': 11210.021, 'nan_skips': 0}
+[upd 30004/30012] {'upd': 30004, 'elapsed_s': 14.1, 'lr_mult': 0.0329, 'k': 8, 'wm_loss': 0.26967, 'wm_step1': 0.06376, 'sysid_loss': 0.40034, 'imag_J': 342.588, 'val_loss': 362.1431, 'gn_wm': 3.336, 'gn_act': 659.934, 'gn_val': 6547.667, 'nan_skips': 0}
+[upd 30005/30012] {'upd': 30005, 'elapsed_s': 14.7, 'lr_mult': 0.0337, 'k': 8, 'wm_loss': 0.27297, 'wm_step1': 0.06222, 'sysid_loss': 0.39984, 'imag_J': 345.775, 'val_loss': 1123.4828, 'gn_wm': 3.259, 'gn_act': 706.521, 'gn_val': 21026.928, 'nan_skips': 0}
+[upd 30006/30012] {'upd': 30006, 'elapsed_s': 15.3, 'lr_mult': 0.0344, 'k': 8, 'wm_loss': 0.21032, 'wm_step1': 0.05422, 'sysid_loss': 0.39912, 'imag_J': 320.318, 'val_loss': 743.0469, 'gn_wm': 2.59, 'gn_act': 3089.552, 'gn_val': 13032.467, 'nan_skips': 0}
+[upd 30007/30012] {'upd': 30007, 'elapsed_s': 16.0, 'lr_mult': 0.0351, 'k': 8, 'wm_loss': 0.21328, 'wm_step1': 0.05098, 'sysid_loss': 0.39048, 'imag_J': 293.894, 'val_loss': 574.2923, 'gn_wm': 2.515, 'gn_act': 442.274, 'gn_val': 15698.455, 'nan_skips': 0}
+[upd 30008/30012] {'upd': 30008, 'elapsed_s': 16.6, 'lr_mult': 0.0359, 'k': 8, 'wm_loss': 0.23691, 'wm_step1': 0.05622, 'sysid_loss': 0.38195, 'imag_J': 345.195, 'val_loss': 787.1211, 'gn_wm': 2.826, 'gn_act': 1058.642, 'gn_val': 20756.395, 'nan_skips': 0}
+[upd 30009/30012] {'upd': 30009, 'elapsed_s': 17.2, 'lr_mult': 0.0366, 'k': 8, 'wm_loss': 0.19347, 'wm_step1': 0.05073, 'sysid_loss': 0.38387, 'imag_J': 312.693, 'val_loss': 503.1611, 'gn_wm': 2.357, 'gn_act': 2672.233, 'gn_val': 10227.406, 'nan_skips': 0}
+[upd 30010/30012] {'upd': 30010, 'elapsed_s': 17.8, 'lr_mult': 0.0373, 'k': 8, 'wm_loss': 0.18097, 'wm_step1': 0.04521, 'sysid_loss': 0.38089, 'imag_J': 327.652, 'val_loss': 449.2529, 'gn_wm': 2.075, 'gn_act': 537.424, 'gn_val': 5561.752, 'nan_skips': 0}
+[upd 30011/30012] {'upd': 30011, 'elapsed_s': 18.5, 'lr_mult': 0.0381, 'k': 8, 'wm_loss': 0.18302, 'wm_step1': 0.04251, 'sysid_loss': 0.38866, 'imag_J': 325.312, 'val_loss': 726.5775, 'gn_wm': 2.47, 'gn_act': 1039.564, 'gn_val': 10449.602, 'nan_skips': 0}
+[upd 30012/30012] {'upd': 30012, 'elapsed_s': 19.1, 'lr_mult': 0.0388, 'k': 8, 'wm_loss': 0.19022, 'wm_step1': 0.04612, 'sysid_loss': 0.38961, 'imag_J': 308.438, 'val_loss': 764.5007, 'gn_wm': 2.21, 'gn_act': 356.859, 'gn_val': 11412.031, 'nan_skips': 0, 'nse_1': 0.04581, 'q_rmse_1': 0.00396, 'leg_rmse_1': 0.00503, 'nse_8': 0.08672, 'q_rmse_8': 0.02487, 'leg_rmse_8': 0.02491, 'nse_32': 0.21788, 'q_rmse_32': 0.04741, 'leg_rmse_32': 0.05706}
+Pretraining complete. Checkpoint: /root/URA-repro/optimization/validation/release_train/ckpt_latest.pt

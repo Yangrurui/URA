@@ -1,0 +1,427 @@
+[pretrain_wav cross66] n_epochs=1 world_size=6 unique_train_robots_covered=6/66
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:66: UserWarning: Entity 'robot' has non-default <option> fields (integrator) that will not be propagated by MjSpec.attach(). Use MujocoCfg instead.
+  self._add_entities()
+WARNING: Attach conflict when attaching 'T1' to 'mjlab scene', policy is 'warning'
+integrator: parent has 0 (default), child has 3, keeping parent value
+
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:72: UserWarning: Attach conflict when attaching 'T1' to 'mjlab scene', policy is 'warning'
+integrator: parent has 0 (default), child has 3, keeping parent value
+  return self._spec.compile()
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:66: UserWarning: Entity 'robot' has non-default <option> fields (timestep) that will not be propagated by MjSpec.attach(). Use MujocoCfg instead.
+  self._add_entities()
+WARNING: Attach conflict when attaching 'H2' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.001, keeping parent value
+
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:72: UserWarning: Attach conflict when attaching 'H2' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.001, keeping parent value
+  return self._spec.compile()
+Warp 1.16.0 initialized:
+   CUDA Toolkit 12.9, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:1"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:2"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:3"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:4"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:5"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+   CUDA peer access:
+     Not supported
+   Kernel cache:
+     /root/.cache/warp/1.16.0
+Module mujoco_warp._src.smooth c4020f1 load on device 'cuda:5' took 2.94 ms  (cached)
+Module _nxn_broadphase__locals__kernel_af72a12e af72a12 load on device 'cuda:5' took 0.44 ms  (cached)
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+Module ccd_kernel_builder__locals__ccd_kernel_621e292a 621e292 load on device 'cuda:5' took 2.07 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_621e292a 8758c11 load on device 'cuda:5' took 2.08 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_dc2ca7f4 dc2ca7f load on device 'cuda:5' took 0.69 ms  (cached)
+Module mujoco_warp._src.constraint 36c8060 load on device 'cuda:5' took 0.33 ms  (cached)
+Module _friction_dof__locals__kernel_f2a43f82 f2a43f8 load on device 'cuda:5' took 0.45 ms  (cached)
+Module _limit_slide_hinge__locals__kernel_db2fd87c db2fd87 load on device 'cuda:5' took 0.44 ms  (cached)
+Module _efc_contact_init__locals__kernel_95598c78 95598c7 load on device 'cuda:5' took 0.39 ms  (cached)
+Module _efc_contact_jac_dense__locals__kernel_5df4708f 78a94ac load on device 'cuda:5' took 0.46 ms  (cached)
+Module _efc_contact_update__locals__kernel_d8fb6a36 d8fb6a3 load on device 'cuda:5' took 0.42 ms  (cached)
+Module mujoco_warp._src.forward bfd9fb5 load on device 'cuda:5' took 1.05 ms  (cached)
+Module mujoco_warp._src.passive d8c18c6 load on device 'cuda:5' took 1.31 ms  (cached)
+Module mujoco_warp._src.forward b068ad6 load on device 'cuda:5' took 1.05 ms  (cached)
+Module _qfrc_smooth__locals__kernel_4658f88b 4658f88 load on device 'cuda:5' took 0.94 ms  (cached)
+Module mujoco_warp._src.support ca784c5 load on device 'cuda:5' took 0.39 ms  (cached)
+Warp 1.16.0 initialized:
+   CUDA Toolkit 12.9, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:1"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:2"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:3"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:4"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:5"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+   CUDA peer access:
+     Not supported
+   Kernel cache:
+     /root/.cache/warp/1.16.0
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:72: UserWarning: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+  return self._spec.compile()
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mujoco_warp/_src/io.py:713: UserWarning: MULTICCD is enabled, but the scene contains CCD pairs without multicontact support: [('CYLINDER', 'CYLINDER'), ('CYLINDER', 'BOX')]. At most 1 contact will be generated for these pairs.
+  warnings.warn(
+Module _tile_cholesky_factorize_solve_block__locals__kernel_8b474c29 8c94b26 load on device 'cuda:5' took 30.87 ms  (cached)
+Module _solve_init_dof__locals__kernel_6cf817af 6cf817a load on device 'cuda:5' took 0.35 ms  (cached)
+Module mujoco_warp._src.solver 3a105a0 load on device 'cuda:5' took 1.67 ms  (cached)
+Module _solve_init_jaref_kernel__locals__kernel_010a4da8 010a4da load on device 'cuda:5' took 0.51 ms  (cached)
+Module mul_m_kernel__locals___mul_m_4f80c25f 4f80c25 load on device 'cuda:5' took 0.37 ms  (cached)
+Module _update_constraint_efc__locals__kernel_2874152a 2874152 load on device 'cuda:5' took 0.49 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_96700b92 96700b9 load on device 'cuda:5' took 0.38 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_dc20e701 dc20e70 load on device 'cuda:5' took 0.34 ms  (cached)
+Module _update_gradient_grad__locals__kernel_75e45f77 75e45f7 load on device 'cuda:5' took 0.34 ms  (cached)
+Module _update_gradient_JTDAJ_dense_tiled__locals__kernel_cb96c7f8 f825d2b load on device 'cuda:5' took 0.82 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_ec98799f db279b9 load on device 'cuda:5' took 32.79 ms  (cached)
+Module mujoco_warp._src.smooth c4020f1 load on device 'cuda:4' took 3.15 ms  (cached)
+Module _nxn_broadphase__locals__kernel_af72a12e af72a12 load on device 'cuda:4' took 0.47 ms  (cached)
+Module _linesearch_iterative_kernel__locals__kernel_3e9cf84c cf4a913 load on device 'cuda:5' took 0.67 ms  (cached)
+Module _update_constraint_efc__locals__kernel_c5c7ee21 c5c7ee2 load on device 'cuda:5' took 0.42 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_97f7aa4d 97f7aa4 load on device 'cuda:5' took 0.39 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_c8324c35 c8324c3 load on device 'cuda:5' took 0.36 ms  (cached)
+Module _update_gradient_grad__locals__kernel_5d6ef3e8 5d6ef3e load on device 'cuda:5' took 0.48 ms  (cached)
+Warp 1.16.0 initialized:
+   CUDA Toolkit 12.9, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:1"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:2"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:3"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:4"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:5"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+   CUDA peer access:
+     Not supported
+   Kernel cache:
+     /root/.cache/warp/1.16.0
+Module ccd_kernel_builder__locals__ccd_kernel_12bc27d9 12bc27d load on device 'cuda:4' took 1.26 ms  (cached)
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mujoco_warp/_src/io.py:713: UserWarning: MULTICCD is enabled, but the scene contains CCD pairs without multicontact support: [('CAPSULE', 'CYLINDER'), ('CYLINDER', 'CYLINDER'), ('CYLINDER', 'BOX')]. At most 1 contact will be generated for these pairs.
+  warnings.warn(
+Module ccd_kernel_builder__locals__ccd_kernel_12bc27d9 c0975c0 load on device 'cuda:4' took 1.30 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_8ec900f5 c8bd438 load on device 'cuda:5' took 34.80 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_45a261d6 45a261d load on device 'cuda:4' took 1.27 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_45a261d6 a8c2c17 load on device 'cuda:4' took 1.22 ms  (cached)
+Module mujoco_warp._src.sensor de892d8 load on device 'cuda:5' took 2.11 ms  (cached)
+Module mujoco_warp._src.derivative 833f5d0 load on device 'cuda:5' took 0.90 ms  (cached)
+Module _next_time_builder__locals___next_time_b0eef204 b0eef20 load on device 'cuda:5' took 0.40 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_7a6c3a19 7a6c3a1 load on device 'cuda:4' took 1.71 ms  (cached)
+Module reset_data__locals__reset_xfrc_applied_fb15556a fb15556 load on device 'cuda:5' took 0.37 ms  (cached)
+Module reset_data__locals__reset_M_7fe3caab 7fe3caa load on device 'cuda:5' took 0.30 ms  (cached)
+Module reset_data__locals__reset_mocap_72adcc80 72adcc8 load on device 'cuda:5' took 0.30 ms  (cached)
+Module reset_data__locals__reset_contact_d045dbe7 d045dbe load on device 'cuda:5' took 0.31 ms  (cached)
+Module reset_data__locals__reset_sleep_a443f67b a443f67 load on device 'cuda:5' took 0.30 ms  (cached)
+Module reset_data__locals__reset_nworld_afd827a5 afd827a load on device 'cuda:5' took 0.36 ms  (cached)
+Module mujoco_warp._src.smooth c4020f1 load on device 'cuda:2' took 2.76 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_7a6c3a19 5cfc93a load on device 'cuda:4' took 1.70 ms  (cached)
+Module _nxn_broadphase__locals__kernel_af72a12e af72a12 load on device 'cuda:2' took 0.47 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_2ca46f60 2ca46f6 load on device 'cuda:2' took 1.55 ms  (cached)
+Warp 1.16.0 initialized:
+   CUDA Toolkit 12.9, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:1"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:2"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:3"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:4"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:5"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+   CUDA peer access:
+     Not supported
+   Kernel cache:
+     /root/.cache/warp/1.16.0
+Module ccd_kernel_builder__locals__ccd_kernel_2ca46f60 c544a72 load on device 'cuda:2' took 1.54 ms  (cached)
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mujoco_warp/_src/io.py:713: UserWarning: MULTICCD is enabled, but the scene contains CCD pairs without multicontact support: [('CYLINDER', 'CYLINDER'), ('CYLINDER', 'BOX'), ('CYLINDER', 'MESH')]. At most 1 contact will be generated for these pairs.
+  warnings.warn(
+Module ccd_kernel_builder__locals__ccd_kernel_12bc27d9 12bc27d load on device 'cuda:2' took 1.18 ms  (cached)
+Warp 1.16.0 initialized:
+   CUDA Toolkit 12.9, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:1"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:2"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:3"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:4"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:5"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+   CUDA peer access:
+     Not supported
+   Kernel cache:
+     /root/.cache/warp/1.16.0
+Module ccd_kernel_builder__locals__ccd_kernel_12bc27d9 c0975c0 load on device 'cuda:2' took 1.19 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_67ea67c0 67ea67c load on device 'cuda:4' took 0.93 ms  (cached)
+Module mujoco_warp._src.constraint 36c8060 load on device 'cuda:4' took 0.36 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_45a261d6 45a261d load on device 'cuda:2' took 1.20 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_45a261d6 a8c2c17 load on device 'cuda:2' took 1.16 ms  (cached)
+Module _friction_dof__locals__kernel_f2a43f82 f2a43f8 load on device 'cuda:4' took 0.53 ms  (cached)
+Module _limit_slide_hinge__locals__kernel_db2fd87c db2fd87 load on device 'cuda:4' took 0.52 ms  (cached)
+Module _efc_contact_init__locals__kernel_95598c78 95598c7 load on device 'cuda:4' took 0.43 ms  (cached)
+Module _efc_contact_jac_dense__locals__kernel_5df4708f 78a94ac load on device 'cuda:4' took 0.50 ms  (cached)
+Module _efc_contact_update__locals__kernel_d8fb6a36 d8fb6a3 load on device 'cuda:4' took 0.45 ms  (cached)
+Module mujoco_warp._src.forward bfd9fb5 load on device 'cuda:4' took 1.17 ms  (cached)
+Module mujoco_warp._src.smooth c4020f1 load on device 'cuda:1' took 3.27 ms  (cached)
+Module mujoco_warp._src.passive d8c18c6 load on device 'cuda:4' took 1.41 ms  (cached)
+Module _nxn_broadphase__locals__kernel_af72a12e af72a12 load on device 'cuda:1' took 0.49 ms  (cached)
+Module mujoco_warp._src.forward b068ad6 load on device 'cuda:4' took 1.12 ms  (cached)
+Module _qfrc_smooth__locals__kernel_4658f88b 4658f88 load on device 'cuda:4' took 0.36 ms  (cached)
+Module mujoco_warp._src.support ca784c5 load on device 'cuda:4' took 0.39 ms  (cached)
+Module mujoco_warp._src.smooth c4020f1 load on device 'cuda:3' took 2.72 ms  (cached)
+Module _nxn_broadphase__locals__kernel_af72a12e af72a12 load on device 'cuda:3' took 0.46 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_e7c33e9b e7c33e9 load on device 'cuda:1' took 1.90 ms  (cached)
+Module _tile_cholesky_factorize_solve_block__locals__kernel_5bae9ee5 2d6699d load on device 'cuda:4' took 27.90 ms  (cached)
+Module _solve_init_dof__locals__kernel_6cf817af 6cf817a load on device 'cuda:4' took 0.38 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_e7c33e9b bc78067 load on device 'cuda:1' took 1.90 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_e7c33e9b e7c33e9 load on device 'cuda:3' took 1.66 ms  (cached)
+Module mujoco_warp._src.solver 3a105a0 load on device 'cuda:4' took 1.68 ms  (cached)
+Module _solve_init_jaref_kernel__locals__kernel_f3363238 f336323 load on device 'cuda:4' took 0.42 ms  (cached)
+Module mul_m_kernel__locals___mul_m_4f80c25f 4f80c25 load on device 'cuda:4' took 0.38 ms  (cached)
+Module _update_constraint_efc__locals__kernel_2874152a 2874152 load on device 'cuda:4' took 0.40 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_96700b92 96700b9 load on device 'cuda:4' took 0.38 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_dc20e701 dc20e70 load on device 'cuda:4' took 0.35 ms  (cached)
+Module _update_gradient_grad__locals__kernel_75e45f77 75e45f7 load on device 'cuda:4' took 0.34 ms  (cached)
+Module _update_gradient_JTDAJ_dense_tiled__locals__kernel_dcc5d49d 7d47575 load on device 'cuda:4' took 0.82 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_12bc27d9 12bc27d load on device 'cuda:1' took 1.36 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_e7c33e9b bc78067 load on device 'cuda:3' took 1.70 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_12bc27d9 c0975c0 load on device 'cuda:1' took 1.34 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_7a6c3a19 7a6c3a1 load on device 'cuda:3' took 1.91 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_c9bb0da7 15893de load on device 'cuda:4' took 27.67 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_7a6c3a19 5cfc93a load on device 'cuda:3' took 1.78 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_45a261d6 45a261d load on device 'cuda:1' took 1.31 ms  (cached)
+Module _linesearch_iterative_kernel__locals__kernel_3e9cf84c cf4a913 load on device 'cuda:4' took 0.65 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_45a261d6 a8c2c17 load on device 'cuda:1' took 1.23 ms  (cached)
+Module _update_constraint_efc__locals__kernel_c5c7ee21 c5c7ee2 load on device 'cuda:4' took 0.42 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_5de32679 5de3267 load on device 'cuda:3' took 2.03 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_97f7aa4d 97f7aa4 load on device 'cuda:4' took 0.39 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_c8324c35 c8324c3 load on device 'cuda:4' took 0.36 ms  (cached)
+Module _update_gradient_grad__locals__kernel_5d6ef3e8 5d6ef3e load on device 'cuda:4' took 0.35 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_e5d23f85 e5d23f8 load on device 'cuda:1' took 1.49 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_5de32679 37082f1 load on device 'cuda:3' took 1.90 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_e5d23f85 388acac load on device 'cuda:1' took 1.47 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_621e292a 621e292 load on device 'cuda:3' took 2.16 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_9f376d44 d013fdb load on device 'cuda:4' took 34.30 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_7a6c3a19 7a6c3a1 load on device 'cuda:1' took 1.85 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_621e292a 8758c11 load on device 'cuda:3' took 2.09 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_34e35e21 34e35e2 load on device 'cuda:2' took 1.43 ms  (cached)
+Module mujoco_warp._src.constraint 36c8060 load on device 'cuda:2' took 0.35 ms  (cached)
+Module mujoco_warp._src.sensor de892d8 load on device 'cuda:4' took 2.23 ms  (cached)
+Module mujoco_warp._src.derivative 833f5d0 load on device 'cuda:4' took 0.98 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_7a6c3a19 5cfc93a load on device 'cuda:1' took 1.98 ms  (cached)
+Module _next_time_builder__locals___next_time_b0eef204 b0eef20 load on device 'cuda:4' took 0.44 ms  (cached)
+Module reset_data__locals__reset_xfrc_applied_fb15556a fb15556 load on device 'cuda:4' took 0.37 ms  (cached)
+Module reset_data__locals__reset_M_7fe3caab 7fe3caa load on device 'cuda:4' took 0.31 ms  (cached)
+Module reset_data__locals__reset_mocap_72adcc80 72adcc8 load on device 'cuda:4' took 0.30 ms  (cached)
+Module reset_data__locals__reset_contact_d045dbe7 d045dbe load on device 'cuda:4' took 0.31 ms  (cached)
+Module reset_data__locals__reset_sleep_a443f67b a443f67 load on device 'cuda:4' took 0.31 ms  (cached)
+Module reset_data__locals__reset_nworld_afd827a5 afd827a load on device 'cuda:4' took 0.37 ms  (cached)
+Module _friction_dof__locals__kernel_f2a43f82 f2a43f8 load on device 'cuda:2' took 0.44 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_5de32679 5de3267 load on device 'cuda:1' took 2.19 ms  (cached)
+Module _limit_slide_hinge__locals__kernel_db2fd87c db2fd87 load on device 'cuda:2' took 0.45 ms  (cached)
+Module _efc_contact_init__locals__kernel_95598c78 95598c7 load on device 'cuda:2' took 0.40 ms  (cached)
+Module _efc_contact_jac_dense__locals__kernel_5df4708f 78a94ac load on device 'cuda:2' took 0.48 ms  (cached)
+Module _efc_contact_update__locals__kernel_d8fb6a36 d8fb6a3 load on device 'cuda:2' took 0.43 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_5de32679 37082f1 load on device 'cuda:1' took 2.07 ms  (cached)
+Module mujoco_warp._src.forward bfd9fb5 load on device 'cuda:2' took 1.01 ms  (cached)
+Module mujoco_warp._src.passive d8c18c6 load on device 'cuda:2' took 1.25 ms  (cached)
+Module mujoco_warp._src.forward b068ad6 load on device 'cuda:2' took 1.02 ms  (cached)
+Module _qfrc_smooth__locals__kernel_4658f88b 4658f88 load on device 'cuda:2' took 0.35 ms  (cached)
+Module mujoco_warp._src.support ca784c5 load on device 'cuda:2' took 0.40 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_621e292a 621e292 load on device 'cuda:1' took 2.47 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_621e292a 8758c11 load on device 'cuda:1' took 2.30 ms  (cached)
+Module _tile_cholesky_factorize_solve_block__locals__kernel_c962d5c1 9268ac4 load on device 'cuda:2' took 35.91 ms  (cached)
+Module _solve_init_dof__locals__kernel_6cf817af 6cf817a load on device 'cuda:2' took 0.38 ms  (cached)
+Module mujoco_warp._src.solver 3a105a0 load on device 'cuda:2' took 1.59 ms  (cached)
+Module _solve_init_jaref_kernel__locals__kernel_ea4fd01c ea4fd01 load on device 'cuda:2' took 0.41 ms  (cached)
+Module mul_m_kernel__locals___mul_m_4f80c25f 4f80c25 load on device 'cuda:2' took 0.39 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_e8777066 e877706 load on device 'cuda:3' took 0.97 ms  (cached)
+Module _update_constraint_efc__locals__kernel_2874152a 2874152 load on device 'cuda:2' took 0.41 ms  (cached)
+Module mujoco_warp._src.constraint 36c8060 load on device 'cuda:3' took 0.34 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_96700b92 96700b9 load on device 'cuda:2' took 0.39 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_dc20e701 dc20e70 load on device 'cuda:2' took 0.36 ms  (cached)
+Module _update_gradient_grad__locals__kernel_75e45f77 75e45f7 load on device 'cuda:2' took 0.36 ms  (cached)
+Module _update_gradient_JTDAJ_dense_tiled__locals__kernel_ce140e8b 90b9773 load on device 'cuda:2' took 0.90 ms  (cached)
+Module _friction_dof__locals__kernel_f2a43f82 f2a43f8 load on device 'cuda:3' took 0.47 ms  (cached)
+Module _limit_slide_hinge__locals__kernel_db2fd87c db2fd87 load on device 'cuda:3' took 0.55 ms  (cached)
+Module _efc_contact_init__locals__kernel_95598c78 95598c7 load on device 'cuda:3' took 0.46 ms  (cached)
+Module _efc_contact_jac_dense__locals__kernel_5df4708f 78a94ac load on device 'cuda:3' took 0.59 ms  (cached)
+Module _efc_contact_update__locals__kernel_d8fb6a36 d8fb6a3 load on device 'cuda:3' took 0.49 ms  (cached)
+Module mujoco_warp._src.forward bfd9fb5 load on device 'cuda:3' took 1.06 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_dc1d0e47 db56f2d load on device 'cuda:2' took 43.28 ms  (cached)
+Module mujoco_warp._src.passive d8c18c6 load on device 'cuda:3' took 1.28 ms  (cached)
+Module mujoco_warp._src.forward b068ad6 load on device 'cuda:3' took 1.04 ms  (cached)
+Module _qfrc_smooth__locals__kernel_4658f88b 4658f88 load on device 'cuda:3' took 0.38 ms  (cached)
+Module mujoco_warp._src.support ca784c5 load on device 'cuda:3' took 0.40 ms  (cached)
+Module _linesearch_iterative_kernel__locals__kernel_3e9cf84c cf4a913 load on device 'cuda:2' took 0.68 ms  (cached)
+Module _update_constraint_efc__locals__kernel_c5c7ee21 c5c7ee2 load on device 'cuda:2' took 0.43 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_97f7aa4d 97f7aa4 load on device 'cuda:2' took 0.40 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_c8324c35 c8324c3 load on device 'cuda:2' took 0.37 ms  (cached)
+Module _update_gradient_grad__locals__kernel_5d6ef3e8 5d6ef3e load on device 'cuda:2' took 0.35 ms  (cached)
+Module _tile_cholesky_factorize_solve_block__locals__kernel_84ea9430 4808f88 load on device 'cuda:3' took 48.50 ms  (cached)
+Module _solve_init_dof__locals__kernel_6cf817af 6cf817a load on device 'cuda:3' took 0.38 ms  (cached)
+Module mujoco_warp._src.solver 3a105a0 load on device 'cuda:3' took 1.56 ms  (cached)
+Module _solve_init_jaref_kernel__locals__kernel_e3fd8735 e3fd873 load on device 'cuda:3' took 0.40 ms  (cached)
+Module mul_m_kernel__locals___mul_m_4f80c25f 4f80c25 load on device 'cuda:3' took 0.38 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_7959ba18 7959ba1 load on device 'cuda:1' took 1.40 ms  (cached)
+Module _update_constraint_efc__locals__kernel_2874152a 2874152 load on device 'cuda:3' took 0.41 ms  (cached)
+Module mujoco_warp._src.constraint 36c8060 load on device 'cuda:1' took 0.40 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_96700b92 96700b9 load on device 'cuda:3' took 0.38 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_dc20e701 dc20e70 load on device 'cuda:3' took 0.35 ms  (cached)
+Module _update_gradient_grad__locals__kernel_75e45f77 75e45f7 load on device 'cuda:3' took 0.34 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_bd921978 31b8f38 load on device 'cuda:2' took 43.97 ms  (cached)
+Module _update_gradient_JTDAJ_dense_tiled__locals__kernel_fe98825e 48f114d load on device 'cuda:3' took 0.89 ms  (cached)
+Module _friction_dof__locals__kernel_ddb8a6ec ddb8a6e load on device 'cuda:1' took 0.47 ms  (cached)
+Module mujoco_warp._src.sensor de892d8 load on device 'cuda:2' took 1.99 ms  (cached)
+Module _limit_slide_hinge__locals__kernel_a75b7345 a75b734 load on device 'cuda:1' took 0.47 ms  (cached)
+Module mujoco_warp._src.derivative 833f5d0 load on device 'cuda:2' took 0.88 ms  (cached)
+Module _next_time_builder__locals___next_time_b0eef204 b0eef20 load on device 'cuda:2' took 0.42 ms  (cached)
+Module _efc_contact_init__locals__kernel_cccfaa76 cccfaa7 load on device 'cuda:1' took 0.43 ms  (cached)
+Module _efc_contact_jac_sparse__locals__kernel_2144a1f6 2144a1f load on device 'cuda:1' took 0.45 ms  (cached)
+Module _efc_contact_update__locals__kernel_d8fb6a36 d8fb6a3 load on device 'cuda:1' took 0.46 ms  (cached)
+Module reset_data__locals__reset_xfrc_applied_fb15556a fb15556 load on device 'cuda:2' took 0.38 ms  (cached)
+Module reset_data__locals__reset_M_7fe3caab 7fe3caa load on device 'cuda:2' took 0.33 ms  (cached)
+Module reset_data__locals__reset_mocap_72adcc80 72adcc8 load on device 'cuda:2' took 0.32 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_3e7692e1 17cd40a load on device 'cuda:3' took 36.94 ms  (cached)
+Module reset_data__locals__reset_contact_d045dbe7 d045dbe load on device 'cuda:2' took 0.32 ms  (cached)
+Module reset_data__locals__reset_sleep_a443f67b a443f67 load on device 'cuda:2' took 0.31 ms  (cached)
+Module mujoco_warp._src.forward bfd9fb5 load on device 'cuda:1' took 1.27 ms  (cached)
+Module reset_data__locals__reset_nworld_afd827a5 afd827a load on device 'cuda:2' took 0.37 ms  (cached)
+Module mujoco_warp._src.passive d8c18c6 load on device 'cuda:1' took 1.45 ms  (cached)
+Module mujoco_warp._src.forward b068ad6 load on device 'cuda:1' took 1.09 ms  (cached)
+Module _qfrc_smooth__locals__kernel_4658f88b 4658f88 load on device 'cuda:1' took 0.36 ms  (cached)
+Module mujoco_warp._src.support ca784c5 load on device 'cuda:1' took 0.39 ms  (cached)
+Module _linesearch_iterative_kernel__locals__kernel_3e9cf84c cf4a913 load on device 'cuda:3' took 0.66 ms  (cached)
+Module _update_constraint_efc__locals__kernel_c5c7ee21 c5c7ee2 load on device 'cuda:3' took 0.43 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_97f7aa4d 97f7aa4 load on device 'cuda:3' took 0.39 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_c8324c35 c8324c3 load on device 'cuda:3' took 0.38 ms  (cached)
+Module _update_gradient_grad__locals__kernel_5d6ef3e8 5d6ef3e load on device 'cuda:3' took 0.36 ms  (cached)
+Module _tile_cholesky_factorize_solve_block__locals__kernel_25f6d6e9 4842f28 load on device 'cuda:1' took 37.45 ms  (cached)
+Module _solve_init_dof__locals__kernel_e05b1ce4 e05b1ce load on device 'cuda:1' took 0.38 ms  (cached)
+Module mujoco_warp._src.solver 3a105a0 load on device 'cuda:1' took 1.71 ms  (cached)
+Module _solve_init_jaref_kernel__locals__kernel_559bcf69 559bcf6 load on device 'cuda:1' took 0.42 ms  (cached)
+Module mul_m_kernel__locals___mul_m_4f80c25f 4f80c25 load on device 'cuda:1' took 0.39 ms  (cached)
+Module _update_constraint_efc__locals__kernel_2874152a 2874152 load on device 'cuda:1' took 0.40 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_sparse__locals__kernel_41cad2cd 41cad2c load on device 'cuda:1' took 0.38 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_dc20e701 dc20e70 load on device 'cuda:1' took 0.35 ms  (cached)
+Module _update_gradient_grad__locals__kernel_75e45f77 75e45f7 load on device 'cuda:1' took 0.35 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_2249f20a 08b349b load on device 'cuda:3' took 39.36 ms  (cached)
+Module _update_gradient_init_h_sparse__locals__kernel_36dd1e5a 36dd1e5 load on device 'cuda:1' took 0.36 ms  (cached)
+Module _JTDAJ_sparse__locals__kernel_342243de 342243d load on device 'cuda:1' took 0.41 ms  (cached)
+Module _JTDAJ_sparse__locals__kernel_342243de e314b13 load on device 'cuda:1' took 0.37 ms  (cached)
+Module mujoco_warp._src.sensor de892d8 load on device 'cuda:3' took 2.02 ms  (cached)
+Module mujoco_warp._src.derivative 833f5d0 load on device 'cuda:3' took 0.89 ms  (cached)
+Module _next_time_builder__locals___next_time_b0eef204 b0eef20 load on device 'cuda:3' took 0.44 ms  (cached)
+Module reset_data__locals__reset_xfrc_applied_fb15556a fb15556 load on device 'cuda:3' took 0.39 ms  (cached)
+Module reset_data__locals__reset_M_7fe3caab 7fe3caa load on device 'cuda:3' took 0.33 ms  (cached)
+Module reset_data__locals__reset_mocap_72adcc80 72adcc8 load on device 'cuda:3' took 0.33 ms  (cached)
+Module reset_data__locals__reset_contact_d045dbe7 d045dbe load on device 'cuda:3' took 0.33 ms  (cached)
+Module reset_data__locals__reset_sleep_a443f67b a443f67 load on device 'cuda:3' took 0.32 ms  (cached)
+Module reset_data__locals__reset_nworld_afd827a5 afd827a load on device 'cuda:3' took 0.39 ms  (cached)
+Module _update_gradient_cholesky_blocked__locals__kernel_e1c21202 126e3e1 load on device 'cuda:1' took 82.11 ms  (cached)
+Module _linesearch_jv_fused_kernel__locals__kernel_d2c4859e d2c4859 load on device 'cuda:1' took 0.48 ms  (cached)
+Module _linesearch_iterative_kernel__locals__kernel_01264133 a049699 load on device 'cuda:1' took 0.64 ms  (cached)
+Module _update_constraint_efc__locals__kernel_c5c7ee21 c5c7ee2 load on device 'cuda:1' took 0.42 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_c8324c35 c8324c3 load on device 'cuda:1' took 0.43 ms  (cached)
+Module _update_gradient_grad__locals__kernel_5d6ef3e8 5d6ef3e load on device 'cuda:1' took 0.37 ms  (cached)
+Module _update_gradient_h_incremental_sparse__locals__kernel_da279b83 da279b8 load on device 'cuda:1' took 0.40 ms  (cached)
+Warp 1.16.0 initialized:
+   CUDA Toolkit 12.9, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:1"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:2"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:3"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:4"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+     "cuda:5"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+   CUDA peer access:
+     Not supported
+   Kernel cache:
+     /root/.cache/warp/1.16.0
+Module repeat_array_kernel_f3ffbc3f f56645b load on device 'cuda:5' took 0.46 ms  (cached)
+Module repeat_array_kernel_f3ffbc3f 43f7a6f load on device 'cuda:5' took 0.40 ms  (cached)
+Module _update_gradient_cholesky_blocked_skip_unchanged__locals__kernel_6a72df46 ca6efa9 load on device 'cuda:1' took 90.20 ms  (cached)
+Module mujoco_warp._src.sensor de892d8 load on device 'cuda:1' took 2.34 ms  (cached)
+Module mujoco_warp._src.derivative 833f5d0 load on device 'cuda:1' took 0.99 ms  (cached)
+Module _next_time_builder__locals___next_time_b0eef204 b0eef20 load on device 'cuda:1' took 0.44 ms  (cached)
+Module reset_data__locals__reset_xfrc_applied_fb15556a fb15556 load on device 'cuda:1' took 0.42 ms  (cached)
+Module reset_data__locals__reset_M_7fe3caab 7fe3caa load on device 'cuda:1' took 0.36 ms  (cached)
+Module reset_data__locals__reset_mocap_72adcc80 72adcc8 load on device 'cuda:1' took 0.35 ms  (cached)
+Module reset_data__locals__reset_contact_d045dbe7 d045dbe load on device 'cuda:1' took 0.38 ms  (cached)
+Module reset_data__locals__reset_sleep_a443f67b a443f67 load on device 'cuda:1' took 0.31 ms  (cached)
+Module reset_data__locals__reset_nworld_afd827a5 afd827a load on device 'cuda:1' took 0.41 ms  (cached)
+Module mujoco_warp._src.smooth c4020f1 load on device 'cuda:0' took 3.74 ms  (cached)
+Module _nxn_broadphase__locals__kernel_af72a12e af72a12 load on device 'cuda:0' took 0.59 ms  (cached)
+Module repeat_array_kernel_f3ffbc3f f56645b load on device 'cuda:4' took 0.48 ms  (cached)
+Module repeat_array_kernel_f3ffbc3f 43f7a6f load on device 'cuda:4' took 0.39 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_825d8f9b 825d8f9 load on device 'cuda:0' took 0.77 ms  (cached)
+Module mujoco_warp._src.constraint 36c8060 load on device 'cuda:0' took 0.41 ms  (cached)
+Module _friction_dof__locals__kernel_f2a43f82 f2a43f8 load on device 'cuda:0' took 0.58 ms  (cached)
+Module _limit_slide_hinge__locals__kernel_db2fd87c db2fd87 load on device 'cuda:0' took 0.63 ms  (cached)
+Module _efc_contact_init__locals__kernel_95598c78 95598c7 load on device 'cuda:0' took 0.61 ms  (cached)
+Module _efc_contact_jac_dense__locals__kernel_5df4708f 78a94ac load on device 'cuda:0' took 0.69 ms  (cached)
+Module _efc_contact_update__locals__kernel_d8fb6a36 d8fb6a3 load on device 'cuda:0' took 0.62 ms  (cached)
+Module mujoco_warp._src.forward bfd9fb5 load on device 'cuda:0' took 1.42 ms  (cached)
+Module mujoco_warp._src.passive d8c18c6 load on device 'cuda:0' took 1.61 ms  (cached)
+Module mujoco_warp._src.sensor de892d8 load on device 'cuda:0' took 2.51 ms  (cached)
+Module mujoco_warp._src.forward b068ad6 load on device 'cuda:0' took 1.32 ms  (cached)
+Module _qfrc_smooth__locals__kernel_4658f88b 4658f88 load on device 'cuda:0' took 0.45 ms  (cached)
+Module mujoco_warp._src.support ca784c5 load on device 'cuda:0' took 0.48 ms  (cached)
+Module _tile_cholesky_factorize_solve_block__locals__kernel_8b474c29 8c94b26 load on device 'cuda:0' took 32.64 ms  (cached)
+Module _solve_init_dof__locals__kernel_6cf817af 6cf817a load on device 'cuda:0' took 0.47 ms  (cached)
+Module mujoco_warp._src.solver 3a105a0 load on device 'cuda:0' took 2.16 ms  (cached)
+Module _solve_init_jaref_kernel__locals__kernel_010a4da8 010a4da load on device 'cuda:0' took 0.49 ms  (cached)
+Module mul_m_kernel__locals___mul_m_4f80c25f 4f80c25 load on device 'cuda:0' took 0.50 ms  (cached)
+Module _update_constraint_efc__locals__kernel_2874152a 2874152 load on device 'cuda:0' took 0.66 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_96700b92 96700b9 load on device 'cuda:0' took 0.60 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_dc20e701 dc20e70 load on device 'cuda:0' took 0.48 ms  (cached)
+Module _update_gradient_grad__locals__kernel_75e45f77 75e45f7 load on device 'cuda:0' took 0.43 ms  (cached)
+Module _update_gradient_JTDAJ_dense_tiled__locals__kernel_c9de15b0 d4dccdc load on device 'cuda:0' took 1.28 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_ec98799f db279b9 load on device 'cuda:0' took 31.51 ms  (cached)
+Module _linesearch_iterative_kernel__locals__kernel_3035b41f a8c17fa load on device 'cuda:0' took 0.80 ms  (cached)
+Module _update_constraint_efc__locals__kernel_c5c7ee21 c5c7ee2 load on device 'cuda:0' took 0.44 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_97f7aa4d 97f7aa4 load on device 'cuda:0' took 0.41 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_c8324c35 c8324c3 load on device 'cuda:0' took 0.39 ms  (cached)
+Module _update_gradient_grad__locals__kernel_5d6ef3e8 5d6ef3e load on device 'cuda:0' took 0.37 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_8ec900f5 c8bd438 load on device 'cuda:0' took 32.65 ms  (cached)
+Module mujoco_warp._src.derivative 833f5d0 load on device 'cuda:0' took 1.16 ms  (cached)
+Module _next_time_builder__locals___next_time_b0eef204 b0eef20 load on device 'cuda:0' took 0.44 ms  (cached)
+Module reset_data__locals__reset_xfrc_applied_fb15556a fb15556 load on device 'cuda:0' took 0.40 ms  (cached)
+Module reset_data__locals__reset_M_7fe3caab 7fe3caa load on device 'cuda:0' took 0.33 ms  (cached)
+Module reset_data__locals__reset_mocap_72adcc80 72adcc8 load on device 'cuda:0' took 0.35 ms  (cached)
+Module reset_data__locals__reset_contact_d045dbe7 d045dbe load on device 'cuda:0' took 0.36 ms  (cached)
+Module reset_data__locals__reset_sleep_a443f67b a443f67 load on device 'cuda:0' took 0.32 ms  (cached)
+Module reset_data__locals__reset_nworld_afd827a5 afd827a load on device 'cuda:0' took 0.45 ms  (cached)
+Module repeat_array_kernel_f3ffbc3f f56645b load on device 'cuda:2' took 0.57 ms  (cached)
+Module repeat_array_kernel_f3ffbc3f f56645b load on device 'cuda:0' took 0.44 ms  (cached)
+Module repeat_array_kernel_f3ffbc3f 43f7a6f load on device 'cuda:2' took 0.43 ms  (cached)
+Module repeat_array_kernel_f3ffbc3f f56645b load on device 'cuda:3' took 0.51 ms  (cached)
+Module repeat_array_kernel_f3ffbc3f 43f7a6f load on device 'cuda:3' took 0.41 ms  (cached)
+Module repeat_array_kernel_f3ffbc3f f56645b load on device 'cuda:1' took 0.49 ms  (cached)
+Module repeat_array_kernel_f3ffbc3f 43f7a6f load on device 'cuda:1' took 0.41 ms  (cached)
+Module repeat_array_kernel_f3ffbc3f 43f7a6f load on device 'cuda:0' took 0.52 ms  (cached)
+[pretrain_wav] Resumed weights from /root/autodl-tmp/URA-repro-data/phase5_1a_scale30k/run_20k_to_30k/ckpt_30000.pt at upd=30000 (prev best_nse32=0.06507)
+[pretrain_wav] mode=cross66 world_size=6 rank0_robot=adam_v2 params=14.41M total_updates=30012
+/root/PartyMimic/.venv/lib/python3.13/site-packages/torch/distributed/distributed_c10d.py:4876: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  warnings.warn(  # warn only once
+[upd 30001/30012] {'upd': 30001, 'elapsed_s': 6.8, 'lr_mult': 0.0307, 'k': 8, 'wm_loss': 0.27928, 'wm_step1': 0.06148, 'sysid_loss': 0.39335, 'imag_J': 346.334, 'val_loss': 457.0578, 'gn_wm': 4.784, 'gn_act': 444.583, 'gn_val': 5690.388, 'nan_skips': 0, 'nse_1': 0.06017, 'q_rmse_1': 0.00493, 'leg_rmse_1': 0.0065, 'nse_8': 0.12154, 'q_rmse_8': 0.02609, 'leg_rmse_8': 0.02887, 'nse_32': 0.22119, 'q_rmse_32': 0.04818, 'leg_rmse_32': 0.05612}
+[upd 30002/30012] {'upd': 30002, 'elapsed_s': 12.1, 'lr_mult': 0.0315, 'k': 8, 'wm_loss': 0.27189, 'wm_step1': 0.06364, 'sysid_loss': 0.3934, 'imag_J': 349.841, 'val_loss': 770.6617, 'gn_wm': 3.778, 'gn_act': 780.543, 'gn_val': 9282.336, 'nan_skips': 0}
+[upd 30003/30012] {'upd': 30003, 'elapsed_s': 17.5, 'lr_mult': 0.0322, 'k': 8, 'wm_loss': 0.22318, 'wm_step1': 0.05791, 'sysid_loss': 0.39751, 'imag_J': 337.902, 'val_loss': 600.3915, 'gn_wm': 2.973, 'gn_act': 1303.402, 'gn_val': 11312.916, 'nan_skips': 0}
+[upd 30004/30012] {'upd': 30004, 'elapsed_s': 18.2, 'lr_mult': 0.0329, 'k': 8, 'wm_loss': 0.24461, 'wm_step1': 0.0694, 'sysid_loss': 0.38428, 'imag_J': 371.974, 'val_loss': 561.0583, 'gn_wm': 2.711, 'gn_act': 850.822, 'gn_val': 9878.229, 'nan_skips': 0}
+[upd 30005/30012] {'upd': 30005, 'elapsed_s': 18.8, 'lr_mult': 0.0337, 'k': 8, 'wm_loss': 0.22306, 'wm_step1': 0.05795, 'sysid_loss': 0.37607, 'imag_J': 336.658, 'val_loss': 686.7472, 'gn_wm': 2.879, 'gn_act': 454.759, 'gn_val': 15323.361, 'nan_skips': 0}
+[upd 30006/30012] {'upd': 30006, 'elapsed_s': 19.5, 'lr_mult': 0.0344, 'k': 8, 'wm_loss': 0.22058, 'wm_step1': 0.05297, 'sysid_loss': 0.40727, 'imag_J': 318.996, 'val_loss': 766.3461, 'gn_wm': 2.494, 'gn_act': 580.516, 'gn_val': 12922.933, 'nan_skips': 0}
+[upd 30007/30012] {'upd': 30007, 'elapsed_s': 20.1, 'lr_mult': 0.0351, 'k': 8, 'wm_loss': 0.24516, 'wm_step1': 0.05876, 'sysid_loss': 0.38918, 'imag_J': 312.569, 'val_loss': 652.9026, 'gn_wm': 2.549, 'gn_act': 493.603, 'gn_val': 11565.373, 'nan_skips': 0}
+[upd 30008/30012] {'upd': 30008, 'elapsed_s': 20.8, 'lr_mult': 0.0359, 'k': 8, 'wm_loss': 0.19738, 'wm_step1': 0.04799, 'sysid_loss': 0.38351, 'imag_J': 351.808, 'val_loss': 456.2957, 'gn_wm': 2.571, 'gn_act': 550.498, 'gn_val': 11842.158, 'nan_skips': 0}
+[upd 30009/30012] {'upd': 30009, 'elapsed_s': 21.5, 'lr_mult': 0.0366, 'k': 8, 'wm_loss': 0.20035, 'wm_step1': 0.0543, 'sysid_loss': 0.38606, 'imag_J': 319.38, 'val_loss': 548.4797, 'gn_wm': 2.277, 'gn_act': 1233.878, 'gn_val': 6019.609, 'nan_skips': 0}
+[upd 30010/30012] {'upd': 30010, 'elapsed_s': 22.1, 'lr_mult': 0.0373, 'k': 8, 'wm_loss': 0.17343, 'wm_step1': 0.04576, 'sysid_loss': 0.38708, 'imag_J': 325.457, 'val_loss': 453.8116, 'gn_wm': 2.509, 'gn_act': 584.265, 'gn_val': 6410.934, 'nan_skips': 0}
+[upd 30011/30012] {'upd': 30011, 'elapsed_s': 22.8, 'lr_mult': 0.0381, 'k': 8, 'wm_loss': 0.18828, 'wm_step1': 0.05117, 'sysid_loss': 0.40379, 'imag_J': 320.859, 'val_loss': 356.0171, 'gn_wm': 2.182, 'gn_act': 175.113, 'gn_val': 12171.002, 'nan_skips': 0}
+[upd 30012/30012] {'upd': 30012, 'elapsed_s': 23.5, 'lr_mult': 0.0388, 'k': 8, 'wm_loss': 0.20885, 'wm_step1': 0.05074, 'sysid_loss': 0.39151, 'imag_J': 340.095, 'val_loss': 543.9952, 'gn_wm': 2.103, 'gn_act': 306.527, 'gn_val': 10760.104, 'nan_skips': 0, 'nse_1': 0.04687, 'q_rmse_1': 0.0041, 'leg_rmse_1': 0.00532, 'nse_8': 0.08557, 'q_rmse_8': 0.02217, 'leg_rmse_8': 0.02086, 'nse_32': 0.14668, 'q_rmse_32': 0.03838, 'leg_rmse_32': 0.04596}
+Pretraining complete. Checkpoint: /root/URA-repro/optimization/validation/release_strict1/ckpt_latest.pt
+replay 0 38 windows
+replay 4 38 windows
+replay 3 38 windows
+replay 2 38 windows
+replay 5 38 windows
+replay 1 38 windows

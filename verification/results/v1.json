@@ -1,0 +1,1710 @@
+{
+  "release": {
+    "old": {
+      "seconds": 686.585,
+      "global_cm": 42.21426248550415,
+      "local_cm": 4.683664068579674,
+      "completion": 100.0,
+      "fall": 0.0,
+      "success": 0.0,
+      "zero_shot_cm": 143.56133341789246,
+      "num_finished": 18,
+      "num_success": 0
+    },
+    "new": {
+      "seconds": 93.285,
+      "global_cm": 39.166001975536346,
+      "local_cm": 4.564573988318443,
+      "completion": 100.0,
+      "fall": 0.0,
+      "success": 0.0,
+      "zero_shot_cm": 143.56133937835693,
+      "num_finished": 18,
+      "num_success": 0
+    },
+    "ratio_of_medians": 7.360079326794233,
+    "paired_median_ratio": 7.43407902230402,
+    "speed_range": [
+      6.783702003338898,
+      8.008972003026699
+    ],
+    "global_cm": {
+      "mean_change": -4.320710731877221,
+      "mean_ci95": [
+        -12.181663347615135,
+        3.4832956890265145
+      ],
+      "better": 10,
+      "paired_median": -3.6375410854816437
+    },
+    "local_cm": {
+      "mean_change": -0.017379845182100933,
+      "mean_ci95": [
+        -0.16642183893256718,
+        0.13871128774351543
+      ],
+      "better": 10,
+      "paired_median": -0.04067346453666687
+    },
+    "pairs": [
+      {
+        "seed": 42,
+        "old": {
+          "seconds": 692.92,
+          "global_cm": 32.88828432559967,
+          "local_cm": 4.737862199544907,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.5613512992859
+        },
+        "new": {
+          "seconds": 95.18,
+          "global_cm": 58.53574275970459,
+          "local_cm": 4.371022433042526,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56133937835693
+        },
+        "speed": 7.28010086152553
+      },
+      {
+        "seed": 43,
+        "old": {
+          "seconds": 680.81,
+          "global_cm": 29.41240668296814,
+          "local_cm": 4.394731298089027,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.32715272903442
+        },
+        "new": {
+          "seconds": 93.49,
+          "global_cm": 32.80723989009857,
+          "local_cm": 4.855708405375481,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.32714080810547
+        },
+        "speed": 7.282169215958926
+      },
+      {
+        "seed": 44,
+        "old": {
+          "seconds": 684.65,
+          "global_cm": 45.496729016304016,
+          "local_cm": 4.721244052052498,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56130361557007
+        },
+        "new": {
+          "seconds": 94.72,
+          "global_cm": 46.49636745452881,
+          "local_cm": 4.530329257249832,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56136322021484
+        },
+        "speed": 7.228146114864865
+      },
+      {
+        "seed": 45,
+        "old": {
+          "seconds": 729.34,
+          "global_cm": 38.931795954704285,
+          "local_cm": 4.856143519282341,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.5613512992859
+        },
+        "new": {
+          "seconds": 93.2,
+          "global_cm": 34.74942147731781,
+          "local_cm": 4.567301645874977,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56133937835693
+        },
+        "speed": 7.825536480686695
+      },
+      {
+        "seed": 46,
+        "old": {
+          "seconds": 730.32,
+          "global_cm": 28.325101733207703,
+          "local_cm": 4.688969999551773,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.61807107925415
+        },
+        "new": {
+          "seconds": 94.86,
+          "global_cm": 30.3159236907959,
+          "local_cm": 4.740888625383377,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 154.7225832939148
+        },
+        "speed": 7.698924731182796
+      },
+      {
+        "seed": 47,
+        "old": {
+          "seconds": 691.25,
+          "global_cm": 29.11314070224762,
+          "local_cm": 4.000747948884964,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.5613512992859
+        },
+        "new": {
+          "seconds": 94.93,
+          "global_cm": 39.645424485206604,
+          "local_cm": 4.471498355269432,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "speed": 7.281681238807542
+      },
+      {
+        "seed": 48,
+        "old": {
+          "seconds": 680.52,
+          "global_cm": 52.42106914520264,
+          "local_cm": 5.188005790114403,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56133937835693
+        },
+        "new": {
+          "seconds": 91.28,
+          "global_cm": 22.878679633140564,
+          "local_cm": 4.769822210073471,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56131553649902
+        },
+        "speed": 7.455302366345311
+      },
+      {
+        "seed": 49,
+        "old": {
+          "seconds": 685.67,
+          "global_cm": 38.899973034858704,
+          "local_cm": 4.794023185968399,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 153.89084815979004
+        },
+        "new": {
+          "seconds": 93.23,
+          "global_cm": 60.6958270072937,
+          "local_cm": 4.455427452921867,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56133937835693
+        },
+        "speed": 7.3546068861954295
+      },
+      {
+        "seed": 50,
+        "old": {
+          "seconds": 649.26,
+          "global_cm": 57.92088508605957,
+          "local_cm": 4.460911080241203,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "new": {
+          "seconds": 93.34,
+          "global_cm": 34.070634841918945,
+          "local_cm": 5.109746009111404,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56131553649902
+        },
+        "speed": 6.9558602956931646
+      },
+      {
+        "seed": 51,
+        "old": {
+          "seconds": 687.5,
+          "global_cm": 59.07963514328003,
+          "local_cm": 4.6954866498708725,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "new": {
+          "seconds": 90.98,
+          "global_cm": 44.754502177238464,
+          "local_cm": 4.200928658246994,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56204271316528
+        },
+        "speed": 7.556605847438997
+      },
+      {
+        "seed": 52,
+        "old": {
+          "seconds": 650.15,
+          "global_cm": 48.59672784805298,
+          "local_cm": 4.335065931081772,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.25995445251465
+        },
+        "new": {
+          "seconds": 95.84,
+          "global_cm": 32.48091638088226,
+          "local_cm": 4.399807006120682,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 153.55195999145508
+        },
+        "speed": 6.783702003338898
+      },
+      {
+        "seed": 53,
+        "old": {
+          "seconds": 733.12,
+          "global_cm": 79.55421209335327,
+          "local_cm": 4.931345582008362,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "new": {
+          "seconds": 92.84,
+          "global_cm": 44.17381286621094,
+          "local_cm": 5.0542037934064865,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "speed": 7.89659629470056
+      },
+      {
+        "seed": 54,
+        "old": {
+          "seconds": 683.04,
+          "global_cm": 64.09664750099182,
+          "local_cm": 4.6386003494262695,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "new": {
+          "seconds": 91.88,
+          "global_cm": 42.558205127716064,
+          "local_cm": 4.570532217621803,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56136322021484
+        },
+        "speed": 7.434044405746626
+      },
+      {
+        "seed": 55,
+        "old": {
+          "seconds": 681.24,
+          "global_cm": 28.076189756393433,
+          "local_cm": 4.457676038146019,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.3114767074585
+        },
+        "new": {
+          "seconds": 93.48,
+          "global_cm": 24.98348206281662,
+          "local_cm": 4.81988787651062,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.26246976852417
+        },
+        "speed": 7.287548138639281
+      },
+      {
+        "seed": 56,
+        "old": {
+          "seconds": 692.47,
+          "global_cm": 52.88538932800293,
+          "local_cm": 4.655562713742256,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56204271316528
+        },
+        "new": {
+          "seconds": 91.6,
+          "global_cm": 62.59505748748779,
+          "local_cm": 4.39065545797348,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56136322021484
+        },
+        "speed": 7.559716157205241
+      },
+      {
+        "seed": 57,
+        "old": {
+          "seconds": 676.43,
+          "global_cm": 21.743936836719513,
+          "local_cm": 4.6783581376075745,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56133937835693
+        },
+        "new": {
+          "seconds": 90.99,
+          "global_cm": 38.68657946586609,
+          "local_cm": 4.870414733886719,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.5612916946411
+        },
+        "speed": 7.4341136388614135
+      },
+      {
+        "seed": 58,
+        "old": {
+          "seconds": 749.02,
+          "global_cm": 38.090795278549194,
+          "local_cm": 4.3227266520261765,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.19101572036743
+        },
+        "new": {
+          "seconds": 95.17,
+          "global_cm": 29.666835069656372,
+          "local_cm": 4.309447854757309,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.59979629516602
+        },
+        "speed": 7.870337291163182
+      },
+      {
+        "seed": 59,
+        "old": {
+          "seconds": 740.91,
+          "global_cm": 53.04948687553406,
+          "local_cm": 4.804844409227371,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56133937835693
+        },
+        "new": {
+          "seconds": 92.51,
+          "global_cm": 40.7149612903595,
+          "local_cm": 4.5618463307619095,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56133937835693
+        },
+        "speed": 8.008972003026699
+      }
+    ]
+  },
+  "first_six": {
+    "old": {
+      "seconds": 692.085,
+      "global_cm": 31.150345504283905,
+      "local_cm": 4.7051070258021355,
+      "completion": 100.0,
+      "fall": 0.0,
+      "success": 0.0,
+      "zero_shot_cm": 143.5613512992859,
+      "num_finished": 6,
+      "num_success": 0
+    },
+    "new": {
+      "seconds": 91.50999999999999,
+      "global_cm": 36.86808794736862,
+      "local_cm": 4.534327797591686,
+      "completion": 100.0,
+      "fall": 0.0,
+      "success": 0.0,
+      "zero_shot_cm": 143.56132745742798,
+      "num_finished": 6,
+      "num_success": 0
+    },
+    "ratio_of_medians": 7.562943940552946,
+    "paired_median_ratio": 7.598312110991637,
+    "speed_range": [
+      7.2488287904599655,
+      7.993643138974135
+    ],
+    "global_cm": {
+      "mean_change": 3.8257737954457602,
+      "mean_ci95": [
+        -7.0293957988421125,
+        14.51390633980433
+      ],
+      "better": 2,
+      "paired_median": 5.867375433444977
+    },
+    "local_cm": {
+      "mean_change": -0.05514565855264664,
+      "mean_ci95": [
+        -0.3741012265284856,
+        0.2503110095858574
+      ],
+      "better": 3,
+      "paired_median": 0.05040150135755539
+    },
+    "pairs": [
+      {
+        "seed": 42,
+        "old": {
+          "seconds": 692.92,
+          "global_cm": 32.88828432559967,
+          "local_cm": 4.737862199544907,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.5613512992859
+        },
+        "new": {
+          "seconds": 91.44,
+          "global_cm": 35.50090789794922,
+          "local_cm": 4.1420698165893555,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "speed": 7.577865266841645
+      },
+      {
+        "seed": 43,
+        "old": {
+          "seconds": 680.81,
+          "global_cm": 29.41240668296814,
+          "local_cm": 4.394731298089027,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.32715272903442
+        },
+        "new": {
+          "seconds": 93.92,
+          "global_cm": 41.22720658779144,
+          "local_cm": 4.571058228611946,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.32717657089233
+        },
+        "speed": 7.2488287904599655
+      },
+      {
+        "seed": 44,
+        "old": {
+          "seconds": 684.65,
+          "global_cm": 45.496729016304016,
+          "local_cm": 4.721244052052498,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56130361557007
+        },
+        "new": {
+          "seconds": 92.6,
+          "global_cm": 29.61496114730835,
+          "local_cm": 4.64572012424469,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "speed": 7.393628509719223
+      },
+      {
+        "seed": 45,
+        "old": {
+          "seconds": 729.34,
+          "global_cm": 38.931795954704285,
+          "local_cm": 4.856143519282341,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.5613512992859
+        },
+        "new": {
+          "seconds": 91.24,
+          "global_cm": 29.97330129146576,
+          "local_cm": 4.319727420806885,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56136322021484
+        },
+        "speed": 7.993643138974135
+      },
+      {
+        "seed": 46,
+        "old": {
+          "seconds": 730.32,
+          "global_cm": 28.325101733207703,
+          "local_cm": 4.688969999551773,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.61807107925415
+        },
+        "new": {
+          "seconds": 91.58,
+          "global_cm": 52.5704562664032,
+          "local_cm": 4.8926521092653275,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56131553649902
+        },
+        "speed": 7.97466695785106
+      },
+      {
+        "seed": 47,
+        "old": {
+          "seconds": 691.25,
+          "global_cm": 29.11314070224762,
+          "local_cm": 4.000747948884964,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.5613512992859
+        },
+        "new": {
+          "seconds": 90.73,
+          "global_cm": 38.235267996788025,
+          "local_cm": 4.497597366571426,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56136322021484
+        },
+        "speed": 7.618758955141629
+      }
+    ]
+  },
+  "crossover": {
+    "old": {
+      "seconds": 684.355,
+      "global_cm": 52.65322923660278,
+      "local_cm": 4.666960425674915,
+      "completion": 100.0,
+      "fall": 0.0,
+      "success": 0.0,
+      "zero_shot_cm": 143.56132745742798,
+      "num_finished": 12,
+      "num_success": 0
+    },
+    "new": {
+      "seconds": 92.96000000000001,
+      "global_cm": 44.185106456279755,
+      "local_cm": 4.774408787488937,
+      "completion": 100.0,
+      "fall": 0.0,
+      "success": 0.0,
+      "zero_shot_cm": 143.56133937835693,
+      "num_finished": 12,
+      "num_success": 1
+    },
+    "ratio_of_medians": 7.361822289156626,
+    "paired_median_ratio": 7.488145615964634,
+    "speed_range": [
+      6.982601224358286,
+      8.007483429548856
+    ],
+    "global_cm": {
+      "mean_change": -6.647318601608276,
+      "mean_ci95": [
+        -20.039270321528118,
+        6.10089972615242
+      ],
+      "better": 6,
+      "paired_median": -0.621071457862854
+    },
+    "local_cm": {
+      "mean_change": 0.07814513519406319,
+      "mean_ci95": [
+        -0.1075168140232563,
+        0.2457291508714358
+      ],
+      "better": 4,
+      "paired_median": 0.15033595263957977
+    },
+    "pairs": [
+      {
+        "seed": 48,
+        "old": {
+          "seconds": 680.52,
+          "global_cm": 52.42106914520264,
+          "local_cm": 5.188005790114403,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56133937835693
+        },
+        "new": {
+          "seconds": 92.87,
+          "global_cm": 33.23735594749451,
+          "local_cm": 4.668936505913734,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56133937835693
+        },
+        "speed": 7.327662323678259
+      },
+      {
+        "seed": 49,
+        "old": {
+          "seconds": 685.67,
+          "global_cm": 38.899973034858704,
+          "local_cm": 4.794023185968399,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 153.89084815979004
+        },
+        "new": {
+          "seconds": 94.01,
+          "global_cm": 52.59588956832886,
+          "local_cm": 4.378103464841843,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 153.78389358520508
+        },
+        "speed": 7.293585788745878
+      },
+      {
+        "seed": 50,
+        "old": {
+          "seconds": 649.26,
+          "global_cm": 57.92088508605957,
+          "local_cm": 4.460911080241203,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "new": {
+          "seconds": 91.09,
+          "global_cm": 56.27634525299072,
+          "local_cm": 4.826653376221657,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56204271316528
+        },
+        "speed": 7.12767592490943
+      },
+      {
+        "seed": 51,
+        "old": {
+          "seconds": 687.5,
+          "global_cm": 59.07963514328003,
+          "local_cm": 4.6954866498708725,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "new": {
+          "seconds": 90.55,
+          "global_cm": 30.506032705307007,
+          "local_cm": 4.860546067357063,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "speed": 7.592490336830481
+      },
+      {
+        "seed": 52,
+        "old": {
+          "seconds": 650.15,
+          "global_cm": 48.59672784805298,
+          "local_cm": 4.335065931081772,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.25995445251465
+        },
+        "new": {
+          "seconds": 93.11,
+          "global_cm": 51.43512487411499,
+          "local_cm": 4.642907902598381,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 160.86876392364502
+        },
+        "speed": 6.982601224358286
+      },
+      {
+        "seed": 53,
+        "old": {
+          "seconds": 733.12,
+          "global_cm": 79.55421209335327,
+          "local_cm": 4.931345582008362,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "new": {
+          "seconds": 94.37,
+          "global_cm": 29.539725184440613,
+          "local_cm": 5.027805641293526,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "speed": 7.7685705202924655
+      },
+      {
+        "seed": 54,
+        "old": {
+          "seconds": 683.04,
+          "global_cm": 64.09664750099182,
+          "local_cm": 4.6386003494262695,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "new": {
+          "seconds": 89.53,
+          "global_cm": 44.819214940071106,
+          "local_cm": 4.532315582036972,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56133937835693
+        },
+        "speed": 7.629174578353624
+      },
+      {
+        "seed": 55,
+        "old": {
+          "seconds": 681.24,
+          "global_cm": 28.076189756393433,
+          "local_cm": 4.457676038146019,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.3114767074585
+        },
+        "new": {
+          "seconds": 93.11,
+          "global_cm": 43.5509979724884,
+          "local_cm": 4.75764237344265,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.26326847076416
+        },
+        "speed": 7.3165073568897006
+      },
+      {
+        "seed": 56,
+        "old": {
+          "seconds": 692.47,
+          "global_cm": 52.88538932800293,
+          "local_cm": 4.655562713742256,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56204271316528
+        },
+        "new": {
+          "seconds": 91.01,
+          "global_cm": 14.765052497386932,
+          "local_cm": 4.791175201535225,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 100.0,
+          "zero_shot_cm": 143.56133937835693
+        },
+        "speed": 7.60872431600923
+      },
+      {
+        "seed": 57,
+        "old": {
+          "seconds": 676.43,
+          "global_cm": 21.743936836719513,
+          "local_cm": 4.6783581376075745,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56133937835693
+        },
+        "new": {
+          "seconds": 91.61,
+          "global_cm": 52.19551920890808,
+          "local_cm": 4.973672330379486,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56136322021484
+        },
+        "speed": 7.383800895098788
+      },
+      {
+        "seed": 58,
+        "old": {
+          "seconds": 749.02,
+          "global_cm": 38.090795278549194,
+          "local_cm": 4.3227266520261765,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.19101572036743
+        },
+        "new": {
+          "seconds": 93.54,
+          "global_cm": 38.493192195892334,
+          "local_cm": 4.864077270030975,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.2650923728943
+        },
+        "speed": 8.007483429548856
+      },
+      {
+        "seed": 59,
+        "old": {
+          "seconds": 740.91,
+          "global_cm": 53.04948687553406,
+          "local_cm": 4.804844409227371,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56133937835693
+        },
+        "new": {
+          "seconds": 93.05,
+          "global_cm": 67.23267436027527,
+          "local_cm": 4.576512426137924,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "speed": 7.962493283181085
+      }
+    ]
+  },
+  "all_earlier": {
+    "old": {
+      "seconds": 686.585,
+      "global_cm": 42.21426248550415,
+      "local_cm": 4.683664068579674,
+      "completion": 100.0,
+      "fall": 0.0,
+      "success": 0.0,
+      "zero_shot_cm": 143.56133341789246,
+      "num_finished": 18,
+      "num_success": 0
+    },
+    "new": {
+      "seconds": 92.10499999999999,
+      "global_cm": 39.86019939184189,
+      "local_cm": 4.657328315079212,
+      "completion": 100.0,
+      "fall": 0.0,
+      "success": 0.0,
+      "zero_shot_cm": 143.56133341789246,
+      "num_finished": 18,
+      "num_success": 1
+    },
+    "ratio_of_medians": 7.454372726779221,
+    "paired_median_ratio": 7.585177801836062,
+    "speed_range": [
+      6.982601224358286,
+      8.007483429548856
+    ],
+    "global_cm": {
+      "mean_change": -3.1562878025902643,
+      "mean_ci95": [
+        -13.2390682068136,
+        6.36547091934416
+      ],
+      "better": 8,
+      "paired_median": 1.507510244846344
+    },
+    "local_cm": {
+      "mean_change": 0.033714870611826576,
+      "mean_ci95": [
+        -0.13406543682018915,
+        0.19067666596836513
+      ],
+      "better": 7,
+      "paired_median": 0.15033595263957977
+    },
+    "pairs": [
+      {
+        "seed": 42,
+        "old": {
+          "seconds": 692.92,
+          "global_cm": 32.88828432559967,
+          "local_cm": 4.737862199544907,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.5613512992859
+        },
+        "new": {
+          "seconds": 91.44,
+          "global_cm": 35.50090789794922,
+          "local_cm": 4.1420698165893555,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "speed": 7.577865266841645
+      },
+      {
+        "seed": 43,
+        "old": {
+          "seconds": 680.81,
+          "global_cm": 29.41240668296814,
+          "local_cm": 4.394731298089027,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.32715272903442
+        },
+        "new": {
+          "seconds": 93.92,
+          "global_cm": 41.22720658779144,
+          "local_cm": 4.571058228611946,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.32717657089233
+        },
+        "speed": 7.2488287904599655
+      },
+      {
+        "seed": 44,
+        "old": {
+          "seconds": 684.65,
+          "global_cm": 45.496729016304016,
+          "local_cm": 4.721244052052498,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56130361557007
+        },
+        "new": {
+          "seconds": 92.6,
+          "global_cm": 29.61496114730835,
+          "local_cm": 4.64572012424469,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "speed": 7.393628509719223
+      },
+      {
+        "seed": 45,
+        "old": {
+          "seconds": 729.34,
+          "global_cm": 38.931795954704285,
+          "local_cm": 4.856143519282341,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.5613512992859
+        },
+        "new": {
+          "seconds": 91.24,
+          "global_cm": 29.97330129146576,
+          "local_cm": 4.319727420806885,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56136322021484
+        },
+        "speed": 7.993643138974135
+      },
+      {
+        "seed": 46,
+        "old": {
+          "seconds": 730.32,
+          "global_cm": 28.325101733207703,
+          "local_cm": 4.688969999551773,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.61807107925415
+        },
+        "new": {
+          "seconds": 91.58,
+          "global_cm": 52.5704562664032,
+          "local_cm": 4.8926521092653275,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56131553649902
+        },
+        "speed": 7.97466695785106
+      },
+      {
+        "seed": 47,
+        "old": {
+          "seconds": 691.25,
+          "global_cm": 29.11314070224762,
+          "local_cm": 4.000747948884964,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.5613512992859
+        },
+        "new": {
+          "seconds": 90.73,
+          "global_cm": 38.235267996788025,
+          "local_cm": 4.497597366571426,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56136322021484
+        },
+        "speed": 7.618758955141629
+      },
+      {
+        "seed": 48,
+        "old": {
+          "seconds": 680.52,
+          "global_cm": 52.42106914520264,
+          "local_cm": 5.188005790114403,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56133937835693
+        },
+        "new": {
+          "seconds": 92.87,
+          "global_cm": 33.23735594749451,
+          "local_cm": 4.668936505913734,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56133937835693
+        },
+        "speed": 7.327662323678259
+      },
+      {
+        "seed": 49,
+        "old": {
+          "seconds": 685.67,
+          "global_cm": 38.899973034858704,
+          "local_cm": 4.794023185968399,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 153.89084815979004
+        },
+        "new": {
+          "seconds": 94.01,
+          "global_cm": 52.59588956832886,
+          "local_cm": 4.378103464841843,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 153.78389358520508
+        },
+        "speed": 7.293585788745878
+      },
+      {
+        "seed": 50,
+        "old": {
+          "seconds": 649.26,
+          "global_cm": 57.92088508605957,
+          "local_cm": 4.460911080241203,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "new": {
+          "seconds": 91.09,
+          "global_cm": 56.27634525299072,
+          "local_cm": 4.826653376221657,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56204271316528
+        },
+        "speed": 7.12767592490943
+      },
+      {
+        "seed": 51,
+        "old": {
+          "seconds": 687.5,
+          "global_cm": 59.07963514328003,
+          "local_cm": 4.6954866498708725,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "new": {
+          "seconds": 90.55,
+          "global_cm": 30.506032705307007,
+          "local_cm": 4.860546067357063,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "speed": 7.592490336830481
+      },
+      {
+        "seed": 52,
+        "old": {
+          "seconds": 650.15,
+          "global_cm": 48.59672784805298,
+          "local_cm": 4.335065931081772,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.25995445251465
+        },
+        "new": {
+          "seconds": 93.11,
+          "global_cm": 51.43512487411499,
+          "local_cm": 4.642907902598381,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 160.86876392364502
+        },
+        "speed": 6.982601224358286
+      },
+      {
+        "seed": 53,
+        "old": {
+          "seconds": 733.12,
+          "global_cm": 79.55421209335327,
+          "local_cm": 4.931345582008362,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "new": {
+          "seconds": 94.37,
+          "global_cm": 29.539725184440613,
+          "local_cm": 5.027805641293526,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "speed": 7.7685705202924655
+      },
+      {
+        "seed": 54,
+        "old": {
+          "seconds": 683.04,
+          "global_cm": 64.09664750099182,
+          "local_cm": 4.6386003494262695,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "new": {
+          "seconds": 89.53,
+          "global_cm": 44.819214940071106,
+          "local_cm": 4.532315582036972,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56133937835693
+        },
+        "speed": 7.629174578353624
+      },
+      {
+        "seed": 55,
+        "old": {
+          "seconds": 681.24,
+          "global_cm": 28.076189756393433,
+          "local_cm": 4.457676038146019,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.3114767074585
+        },
+        "new": {
+          "seconds": 93.11,
+          "global_cm": 43.5509979724884,
+          "local_cm": 4.75764237344265,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.26326847076416
+        },
+        "speed": 7.3165073568897006
+      },
+      {
+        "seed": 56,
+        "old": {
+          "seconds": 692.47,
+          "global_cm": 52.88538932800293,
+          "local_cm": 4.655562713742256,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56204271316528
+        },
+        "new": {
+          "seconds": 91.01,
+          "global_cm": 14.765052497386932,
+          "local_cm": 4.791175201535225,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 100.0,
+          "zero_shot_cm": 143.56133937835693
+        },
+        "speed": 7.60872431600923
+      },
+      {
+        "seed": 57,
+        "old": {
+          "seconds": 676.43,
+          "global_cm": 21.743936836719513,
+          "local_cm": 4.6783581376075745,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56133937835693
+        },
+        "new": {
+          "seconds": 91.61,
+          "global_cm": 52.19551920890808,
+          "local_cm": 4.973672330379486,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56136322021484
+        },
+        "speed": 7.383800895098788
+      },
+      {
+        "seed": 58,
+        "old": {
+          "seconds": 749.02,
+          "global_cm": 38.090795278549194,
+          "local_cm": 4.3227266520261765,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.19101572036743
+        },
+        "new": {
+          "seconds": 93.54,
+          "global_cm": 38.493192195892334,
+          "local_cm": 4.864077270030975,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.2650923728943
+        },
+        "speed": 8.007483429548856
+      },
+      {
+        "seed": 59,
+        "old": {
+          "seconds": 740.91,
+          "global_cm": 53.04948687553406,
+          "local_cm": 4.804844409227371,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56133937835693
+        },
+        "new": {
+          "seconds": 93.05,
+          "global_cm": 67.23267436027527,
+          "local_cm": 4.576512426137924,
+          "completion": 100.0,
+          "fall": 0.0,
+          "success": 0.0,
+          "zero_shot_cm": 143.56132745742798
+        },
+        "speed": 7.962493283181085
+      }
+    ]
+  },
+  "micro": {
+    "first_delta": {
+      "old_ms": 410.550847183913,
+      "new_ms": 151.04289492592216,
+      "speed": 2.718107643429799
+    },
+    "delta_stats": {
+      "old_ms": 290.3766557574272,
+      "new_ms": 1.444692723453045,
+      "speed": 200.99544425155054
+    },
+    "sample_64x8": {
+      "old_ms": 2.118683885782957,
+      "new_ms": 0.2640089951455593,
+      "speed": 8.02504431568643
+    },
+    "sample_128x32": {
+      "old_ms": 4.034996964037418,
+      "new_ms": 0.3744061104953289,
+      "speed": 10.77705959098592
+    },
+    "imag_starts_32": {
+      "old_ms": 1.7243269830942154,
+      "new_ms": 0.20942185074090958,
+      "speed": 8.233749138371913
+    },
+    "fk_4096": {
+      "old_ms": 7.296246942132711,
+      "new_ms": 3.466180991381407,
+      "speed": 2.104981522971446
+    },
+    "actor_16": {
+      "old_ms": 4.877767991274595,
+      "new_ms": 4.5853788033127785,
+      "speed": 1.0637655470799001
+    },
+    "nse_128x32": {
+      "old_ms": 326.427451800555,
+      "new_ms": 299.02637004852295,
+      "speed": 1.0916343322750621
+    },
+    "reference": {
+      "old_ms": 746.9327379949391,
+      "new_ms": 2.6529389433562756,
+      "speed": 281.5491626241434
+    },
+    "control": {
+      "old_ms": 13.2802,
+      "new_ms": 2.5591,
+      "speed": 5.189402524324958
+    },
+    "gae_3000": {
+      "old_ms": 224.7644029557705,
+      "new_ms": 0.533644575625658,
+      "speed": 421.18745926022234
+    },
+    "gae_12000": {
+      "old_ms": 894.9704389087856,
+      "new_ms": 0.6095552816987038,
+      "speed": 1468.2350654311274
+    }
+  },
+  "verification": {
+    "proofs": {
+      "unsat": 65,
+      "sat": 26
+    },
+    "mutations": 13,
+    "tests": 41,
+    "cases": 1630,
+    "properties": 38,
+    "audits": {
+      "PASS": 28,
+      "FAIL": 1
+    },
+    "failures": [
+      "5.4_live_gpu4_checkpoint_re_evaluation"
+    ]
+  },
+  "training": {
+    "original_train": {
+      "upd": 30012,
+      "elapsed_s": 43.9,
+      "nan_skips": 0,
+      "nse_8": 0.10376,
+      "nse_32": 0.15399,
+      "leg_rmse_32": 0.04103
+    },
+    "release_train": {
+      "upd": 30012,
+      "elapsed_s": 19.1,
+      "nan_skips": 0,
+      "nse_8": 0.08672,
+      "nse_32": 0.21788,
+      "leg_rmse_32": 0.05706
+    },
+    "original_ddp": {
+      "upd": 30012,
+      "elapsed_s": 47.8,
+      "nan_skips": 0,
+      "nse_8": 0.10485,
+      "nse_32": 0.14162,
+      "leg_rmse_32": 0.04552
+    },
+    "release_ddp": {
+      "upd": 30012,
+      "elapsed_s": 24.4,
+      "nan_skips": 0,
+      "nse_8": 0.09192,
+      "nse_32": 0.20269,
+      "leg_rmse_32": 0.04666
+    },
+    "release_rotate": {
+      "upd": 30008,
+      "elapsed_s": 35.4,
+      "nan_skips": 0,
+      "nse_8": 0.18986,
+      "nse_32": 0.31334,
+      "leg_rmse_32": 0.06432
+    },
+    "release_absolute": {
+      "upd": 30008,
+      "elapsed_s": 44.3,
+      "nan_skips": 0,
+      "nse_8": 0.21037,
+      "nse_32": 0.6121,
+      "leg_rmse_32": 0.09856
+    }
+  },
+  "code": {
+    "production": {
+      "before": 13202,
+      "after": 10569,
+      "removed": 5394,
+      "added": 2761
+    },
+    "tests": {
+      "before": 3210,
+      "after": 4365,
+      "removed": 93,
+      "added": 1248
+    },
+    "verification": {
+      "before": 0,
+      "after": 2400,
+      "removed": 0,
+      "added": 2400
+    }
+  },
+  "repeats": {
+    "archive": {
+      "aged_trials": 24,
+      "aged_pass": 17,
+      "aged_completion_pct": [
+        54.423880211928896,
+        62.52185012748393,
+        65.72422910451078
+      ],
+      "aged_local_cm": 7.1876222640275955,
+      "n1_trials": 12,
+      "n1_success_pct": {
+        "zero": {
+          "60.0": 9,
+          "80.0": 3
+        },
+        "adapted": {
+          "80.0": 10,
+          "60.0": 2
+        }
+      }
+    },
+    "candidate": {
+      "aged_trials": 24,
+      "aged_pass": 20,
+      "aged_completion_pct": [
+        54.15163742143094,
+        59.54077413095601,
+        66.0461978771838
+      ],
+      "aged_local_cm": 7.226410731673241,
+      "n1_trials": 12,
+      "n1_success_pct": {
+        "zero": {
+          "80.0": 8,
+          "60.0": 4
+        },
+        "adapted": {
+          "60.0": 4,
+          "80.0": 8
+        }
+      }
+    }
+  },
+  "fixed_eval": {
+    "base": {
+      "update": 30000,
+      "adam_v2": {
+        "nse_1": 0.11938805133104324,
+        "q_rmse_1": 0.012971285730600357,
+        "leg_rmse_1": 0.01798088103532791,
+        "nse_8": 0.24400398135185242,
+        "q_rmse_8": 0.09419809281826019,
+        "leg_rmse_8": 0.12149512767791748,
+        "nse_32": 0.39446142315864563,
+        "q_rmse_32": 0.12297063320875168,
+        "leg_rmse_32": 0.15705357491970062
+      },
+      "fourier_n1": {
+        "nse_1": 0.22196023166179657,
+        "q_rmse_1": 0.015406687743961811,
+        "leg_rmse_1": 0.016599424183368683,
+        "nse_8": 0.195172980427742,
+        "q_rmse_8": 0.09678149223327637,
+        "leg_rmse_8": 0.06981480866670609,
+        "nse_32": 0.3362095355987549,
+        "q_rmse_32": 0.11711487919092178,
+        "leg_rmse_32": 0.10502061992883682
+      }
+    },
+    "original_train": {
+      "update": 30012,
+      "adam_v2": {
+        "nse_1": 0.12818142771720886,
+        "q_rmse_1": 0.013416115194559097,
+        "leg_rmse_1": 0.018683644011616707,
+        "nse_8": 0.26567399501800537,
+        "q_rmse_8": 0.09501036256551743,
+        "leg_rmse_8": 0.12622925639152527,
+        "nse_32": 0.38670995831489563,
+        "q_rmse_32": 0.12075960636138916,
+        "leg_rmse_32": 0.15781520307064056
+      },
+      "fourier_n1": {
+        "nse_1": 0.21576789021492004,
+        "q_rmse_1": 0.015121478587388992,
+        "leg_rmse_1": 0.016550468280911446,
+        "nse_8": 0.18571609258651733,
+        "q_rmse_8": 0.08909717947244644,
+        "leg_rmse_8": 0.06819295138120651,
+        "nse_32": 0.327161967754364,
+        "q_rmse_32": 0.10953637212514877,
+        "leg_rmse_32": 0.10139717161655426
+      }
+    },
+    "release_train": {
+      "update": 30012,
+      "adam_v2": {
+        "nse_1": 0.12927629053592682,
+        "q_rmse_1": 0.013453141786158085,
+        "leg_rmse_1": 0.018726497888565063,
+        "nse_8": 0.26423826813697815,
+        "q_rmse_8": 0.09516582638025284,
+        "leg_rmse_8": 0.12628863751888275,
+        "nse_32": 0.3840925097465515,
+        "q_rmse_32": 0.1206144317984581,
+        "leg_rmse_32": 0.1572638601064682
+      },
+      "fourier_n1": {
+        "nse_1": 0.2146451324224472,
+        "q_rmse_1": 0.015077708289027214,
+        "leg_rmse_1": 0.01647002249956131,
+        "nse_8": 0.18535645306110382,
+        "q_rmse_8": 0.08917080610990524,
+        "leg_rmse_8": 0.06805633753538132,
+        "nse_32": 0.3243551254272461,
+        "q_rmse_32": 0.1088901087641716,
+        "leg_rmse_32": 0.1005905494093895
+      }
+    },
+    "original_ddp": {
+      "update": 30012,
+      "adam_v2": {
+        "nse_1": 0.11730404943227768,
+        "q_rmse_1": 0.012936752289533615,
+        "leg_rmse_1": 0.018011169508099556,
+        "nse_8": 0.2343297004699707,
+        "q_rmse_8": 0.09140343964099884,
+        "leg_rmse_8": 0.12139419466257095,
+        "nse_32": 0.35714635252952576,
+        "q_rmse_32": 0.11746514588594437,
+        "leg_rmse_32": 0.15405040979385376
+      },
+      "fourier_n1": {
+        "nse_1": 0.20387469232082367,
+        "q_rmse_1": 0.014972379431128502,
+        "leg_rmse_1": 0.016285113990306854,
+        "nse_8": 0.19507895410060883,
+        "q_rmse_8": 0.09348689019680023,
+        "leg_rmse_8": 0.07184203714132309,
+        "nse_32": 0.33594977855682373,
+        "q_rmse_32": 0.11717994511127472,
+        "leg_rmse_32": 0.11010296642780304
+      }
+    },
+    "release_ddp": {
+      "update": 30012,
+      "adam_v2": {
+        "nse_1": 0.1202002689242363,
+        "q_rmse_1": 0.01313499454408884,
+        "leg_rmse_1": 0.018318554386496544,
+        "nse_8": 0.24182628095149994,
+        "q_rmse_8": 0.09273644536733627,
+        "leg_rmse_8": 0.12330535054206848,
+        "nse_32": 0.36792227625846863,
+        "q_rmse_32": 0.11910932511091232,
+        "leg_rmse_32": 0.1561058610677719
+      },
+      "fourier_n1": {
+        "nse_1": 0.20194396376609802,
+        "q_rmse_1": 0.014898158609867096,
+        "leg_rmse_1": 0.016243599355220795,
+        "nse_8": 0.1932617723941803,
+        "q_rmse_8": 0.09218728542327881,
+        "leg_rmse_8": 0.07150088250637054,
+        "nse_32": 0.3317871689796448,
+        "q_rmse_32": 0.1155691146850586,
+        "leg_rmse_32": 0.10908110439777374
+      }
+    }
+  }
+}

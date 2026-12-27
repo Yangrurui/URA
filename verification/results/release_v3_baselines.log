@@ -1,0 +1,178 @@
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:72: UserWarning: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+  return self._spec.compile()
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:72: UserWarning: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+  return self._spec.compile()
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+Warp 1.16.0 initialized:
+   CUDA Toolkit 12.9, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.16.0
+Module mujoco_warp._src.smooth c4020f1 load on device 'cuda:0' took 3.09 ms  (cached)
+Module _nxn_broadphase__locals__kernel_af72a12e af72a12 load on device 'cuda:0' took 0.48 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_825d8f9b 825d8f9 load on device 'cuda:0' took 0.60 ms  (cached)
+Module mujoco_warp._src.constraint 36c8060 load on device 'cuda:0' took 0.36 ms  (cached)
+Module _friction_dof__locals__kernel_f2a43f82 f2a43f8 load on device 'cuda:0' took 0.46 ms  (cached)
+Module _limit_slide_hinge__locals__kernel_db2fd87c db2fd87 load on device 'cuda:0' took 0.46 ms  (cached)
+Module _efc_contact_init__locals__kernel_95598c78 95598c7 load on device 'cuda:0' took 0.41 ms  (cached)
+Module _efc_contact_jac_dense__locals__kernel_5df4708f 78a94ac load on device 'cuda:0' took 0.50 ms  (cached)
+Module _efc_contact_update__locals__kernel_d8fb6a36 d8fb6a3 load on device 'cuda:0' took 0.46 ms  (cached)
+Module mujoco_warp._src.forward bfd9fb5 load on device 'cuda:0' took 1.09 ms  (cached)
+Module mujoco_warp._src.passive d8c18c6 load on device 'cuda:0' took 1.48 ms  (cached)
+Module mujoco_warp._src.sensor de892d8 load on device 'cuda:0' took 2.69 ms  (cached)
+Module mujoco_warp._src.forward b068ad6 load on device 'cuda:0' took 1.11 ms  (cached)
+Module _qfrc_smooth__locals__kernel_4658f88b 4658f88 load on device 'cuda:0' took 0.38 ms  (cached)
+Module mujoco_warp._src.support ca784c5 load on device 'cuda:0' took 0.43 ms  (cached)
+Module _tile_cholesky_factorize_solve_block__locals__kernel_8b474c29 8c94b26 load on device 'cuda:0' took 34.74 ms  (cached)
+Module _solve_init_dof__locals__kernel_6cf817af 6cf817a load on device 'cuda:0' took 0.39 ms  (cached)
+Module mujoco_warp._src.solver 3a105a0 load on device 'cuda:0' took 1.68 ms  (cached)
+Module _solve_init_jaref_kernel__locals__kernel_010a4da8 010a4da load on device 'cuda:0' took 0.42 ms  (cached)
+Module mul_m_kernel__locals___mul_m_4f80c25f 4f80c25 load on device 'cuda:0' took 0.41 ms  (cached)
+Module _update_constraint_efc__locals__kernel_2874152a 2874152 load on device 'cuda:0' took 0.42 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_96700b92 96700b9 load on device 'cuda:0' took 0.40 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_dc20e701 dc20e70 load on device 'cuda:0' took 0.37 ms  (cached)
+Module _update_gradient_grad__locals__kernel_75e45f77 75e45f7 load on device 'cuda:0' took 0.39 ms  (cached)
+Module _update_gradient_JTDAJ_dense_tiled__locals__kernel_c9de15b0 d4dccdc load on device 'cuda:0' took 0.87 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_ec98799f db279b9 load on device 'cuda:0' took 34.08 ms  (cached)
+Module _linesearch_iterative_kernel__locals__kernel_3035b41f a8c17fa load on device 'cuda:0' took 0.79 ms  (cached)
+Module _update_constraint_efc__locals__kernel_c5c7ee21 c5c7ee2 load on device 'cuda:0' took 0.43 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_97f7aa4d 97f7aa4 load on device 'cuda:0' took 0.41 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_c8324c35 c8324c3 load on device 'cuda:0' took 0.39 ms  (cached)
+Module _update_gradient_grad__locals__kernel_5d6ef3e8 5d6ef3e load on device 'cuda:0' took 0.38 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_8ec900f5 c8bd438 load on device 'cuda:0' took 33.75 ms  (cached)
+Module mujoco_warp._src.derivative 833f5d0 load on device 'cuda:0' took 0.91 ms  (cached)
+Module _next_time_builder__locals___next_time_b0eef204 b0eef20 load on device 'cuda:0' took 0.42 ms  (cached)
+Module reset_data__locals__reset_xfrc_applied_fb15556a fb15556 load on device 'cuda:0' took 0.39 ms  (cached)
+Module reset_data__locals__reset_M_7fe3caab 7fe3caa load on device 'cuda:0' took 0.33 ms  (cached)
+Module reset_data__locals__reset_mocap_72adcc80 72adcc8 load on device 'cuda:0' took 0.33 ms  (cached)
+Module reset_data__locals__reset_contact_d045dbe7 d045dbe load on device 'cuda:0' took 0.33 ms  (cached)
+Module reset_data__locals__reset_sleep_a443f67b a443f67 load on device 'cuda:0' took 0.34 ms  (cached)
+Module reset_data__locals__reset_nworld_afd827a5 afd827a load on device 'cuda:0' took 0.39 ms  (cached)
+Module repeat_array_kernel_f3ffbc3f f56645b load on device 'cuda:0' took 0.43 ms  (cached)
+Module repeat_array_kernel_f3ffbc3f 43f7a6f load on device 'cuda:0' took 0.44 ms  (cached)
+
+[Zero-Shot | nominal] (18.4s)
+  hard_dance: Succ= 60.0% Fall=  0.0% Comp=100.0% | MPJPE= 1.70cm G-MPJPE= 32.15cm (P95= 50.99cm) J.MAE=0.0347rad EE= 2.87cm
+  agile     : Succ= 40.0% Fall=  0.0% Comp=100.0% | MPJPE= 1.91cm G-MPJPE= 52.33cm (P95=109.66cm) J.MAE=0.0404rad EE= 3.13cm
+  held_out  : Succ= 70.0% Fall=  0.0% Comp=100.0% | MPJPE= 1.17cm G-MPJPE= 30.55cm (P95= 49.35cm) J.MAE=0.0260rad EE= 1.95cm
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+
+[Zero-Shot | suite_a_worn] (15.2s)
+  hard_dance: Succ= 20.0% Fall=  0.0% Comp=100.0% | MPJPE= 3.32cm G-MPJPE= 99.69cm (P95=187.59cm) J.MAE=0.0574rad EE= 5.58cm
+  agile     : Succ=  0.0% Fall= 40.0% Comp= 90.3% | MPJPE= 6.44cm G-MPJPE=110.84cm (P95=274.82cm) J.MAE=0.0927rad EE= 9.87cm
+  held_out  : Succ= 20.0% Fall=  0.0% Comp=100.0% | MPJPE= 1.74cm G-MPJPE= 59.09cm (P95= 98.12cm) J.MAE=0.0346rad EE= 2.94cm
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+Module mujoco_warp._src.io 466491b load on device 'cuda:0' took 1.39 ms  (cached)
+Module _tile_cholesky_factorize_block__locals__kernel_b6aea41c be3609c load on device 'cuda:0' took 20.32 ms  (cached)
+Module _tile_cholesky_solve_block__locals__kernel_4fcf28f3 c408557 load on device 'cuda:0' took 20.64 ms  (cached)
+
+[Zero-Shot | suite_b_aged] (7.7s)
+  hard_dance: Succ=  0.0% Fall=100.0% Comp= 12.0% | MPJPE= 9.24cm G-MPJPE= 39.29cm (P95=112.73cm) J.MAE=0.1143rad EE=14.30cm
+  agile     : Succ=  0.0% Fall=100.0% Comp= 34.5% | MPJPE= 8.27cm G-MPJPE= 45.61cm (P95=102.58cm) J.MAE=0.0966rad EE=12.62cm
+  held_out  : Succ=  0.0% Fall=100.0% Comp= 32.0% | MPJPE= 8.13cm G-MPJPE= 72.49cm (P95=158.90cm) J.MAE=0.1152rad EE=11.81cm
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+[Collected 4-min buffer] /root/URA-repro/optimization/candidate/../validation/release_v3_baselines/buffer_4min_suite_a_worn_core10.pt | steps=12000 eps=25 falls=3
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+[Collected 4-min buffer] /root/URA-repro/optimization/candidate/../validation/release_v3_baselines/buffer_4min_suite_a_worn_hard_dance.pt | steps=12000 eps=21 falls=4
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+[Collected 4-min buffer] /root/URA-repro/optimization/candidate/../validation/release_v3_baselines/buffer_4min_suite_b_aged_core10.pt | steps=12000 eps=119 falls=109
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+[Collected 4-min buffer] /root/URA-repro/optimization/candidate/../validation/release_v3_baselines/buffer_4min_suite_b_aged_hard_dance.pt | steps=12000 eps=149 falls=144
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+
+[Model-Free PPO 4-min | suite_a_worn] (43.7s)
+  -- Generalist (core_10) --
+    hard_dance: Succ=  0.0% Fall= 20.0% Comp= 89.9% | MPJPE= 3.88cm G-MPJPE=107.31cm (P95=204.77cm) J.MAE=0.0626rad EE= 6.50cm
+    agile     : Succ=  0.0% Fall= 40.0% Comp= 98.2% | MPJPE= 6.03cm G-MPJPE=115.48cm (P95=215.71cm) J.MAE=0.0864rad EE= 9.43cm
+    held_out  : Succ=  0.0% Fall=  0.0% Comp=100.0% | MPJPE= 3.08cm G-MPJPE=105.28cm (P95=174.86cm) J.MAE=0.0490rad EE= 5.28cm
+  -- Dance-Spec (hard_dance) --
+    hard_dance: Succ=  0.0% Fall=100.0% Comp= 17.5% | MPJPE=14.40cm G-MPJPE= 98.30cm (P95=236.85cm) J.MAE=0.1865rad EE=20.43cm
+    held_out  : Succ=  0.0% Fall=100.0% Comp= 30.1% | MPJPE=15.09cm G-MPJPE=144.46cm (P95=310.58cm) J.MAE=0.1953rad EE=21.71cm
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+
+[Model-Free PPO 4-min | suite_b_aged] (32.3s)
+  -- Generalist (core_10) --
+    hard_dance: Succ=  0.0% Fall=100.0% Comp= 17.3% | MPJPE= 9.45cm G-MPJPE= 49.21cm (P95=122.78cm) J.MAE=0.1179rad EE=14.26cm
+    agile     : Succ=  0.0% Fall=100.0% Comp= 26.9% | MPJPE= 8.05cm G-MPJPE= 43.80cm (P95=101.94cm) J.MAE=0.1019rad EE=12.37cm
+    held_out  : Succ=  0.0% Fall=100.0% Comp= 22.6% | MPJPE= 8.74cm G-MPJPE= 31.38cm (P95= 85.69cm) J.MAE=0.1183rad EE=12.51cm
+  -- Dance-Spec (hard_dance) --
+    hard_dance: Succ=  0.0% Fall=100.0% Comp= 18.5% | MPJPE=16.93cm G-MPJPE= 71.17cm (P95=153.95cm) J.MAE=0.2160rad EE=23.41cm
+    held_out  : Succ=  0.0% Fall=100.0% Comp= 14.1% | MPJPE=15.66cm G-MPJPE= 65.09cm (P95=170.33cm) J.MAE=0.2211rad EE=21.56cm
+
+Saved full baseline report -> /root/URA-repro/optimization/candidate/../validation/release_v3_baselines/baselines_full_report.json (total wall=158.9s)

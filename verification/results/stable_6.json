@@ -1,0 +1,300 @@
+{
+  "audit": "Audit 6: Phase 4 Independent Verification & Live GPU-4 Re-Evaluation",
+  "counts": {
+    "PASS": 5,
+    "FAIL": 0,
+    "SKIP": 0
+  },
+  "checks": [
+    {
+      "name": "6.1_boundaries_leakage_and_regressions",
+      "status": "PASS",
+      "detail": "21 protected ura/ files untouched; Step 2 1201->6000 covers 66/66 train robots (0 unseen, 20/20 eval clips excluded); Step 3 AST & 5 LAFAN clips [16,18,22,25,33] privilege/leak-free; regressions Audit 1 (6/6) & Audit 2 (5/5) PASS",
+      "metrics": {
+        "historical_root": "/root/URA-repro",
+        "implementation_root": "/root/URA-repro/optimization/candidate",
+        "protected_py_files_checked": 21,
+        "protected_py_files_modified": [],
+        "step2_upd_range": [
+          1201,
+          6000
+        ],
+        "step2_unique_train_robots": 66,
+        "step2_unseen_leaks": 0,
+        "step2_rotation_epochs_verified": 47,
+        "eval_clips_excluded": 20,
+        "step3_clip_specs": [
+          [
+            16,
+            "n1_run1_s2_10s",
+            500,
+            1000
+          ],
+          [
+            18,
+            "n1_run2_s1_10s",
+            500,
+            1000
+          ],
+          [
+            22,
+            "n1_walk1_s1_10s",
+            500,
+            1000
+          ],
+          [
+            25,
+            "n1_walk2_s1_10s",
+            500,
+            1000
+          ],
+          [
+            33,
+            "n1_walk4_s1_10s",
+            500,
+            1000
+          ]
+        ],
+        "step3_ast_forbidden_hits": [],
+        "regression_audit_1": {
+          "PASS": 6,
+          "FAIL": 0,
+          "SKIP": 0
+        },
+        "regression_audit_2": {
+          "PASS": 5,
+          "FAIL": 0,
+          "SKIP": 0
+        }
+      },
+      "elapsed_s": 7.885
+    },
+    {
+      "name": "6.2_budget_and_parameter_freezing",
+      "status": "PASS",
+      "detail": "All 19 Step1/2 URA runs + 4 MF-PPO runs <=12,000 steps (0 held_out leaks; enc/norm/known-Ctx/frozen-WM diff exact 0.0); all 6 Step3 runs <=12k/30k (frozen_ctx Context diff=0.0 exact; full SPEC §5.1 Context diff>0, aux_sysid diff=0.0)",
+      "metrics": {
+        "step1_step2_ura_runs_checked": 19,
+        "step1_mfppo_runs_checked": 4,
+        "max_pm_enc_diff": 0.0,
+        "max_pm_norm_diff": 0.0,
+        "min_pm_dec_diff": 0.000412,
+        "max_known_robot_ctx_diff": 0.0,
+        "max_frozen_wm_diff": 0.0,
+        "min_calibrated_wm_diff": 0.004189,
+        "step3_runs": {
+          "cross66_6000_fastlr": {
+            "total_steps": 30000,
+            "frozen_context": false,
+            "ctx_diff": 0.006312,
+            "wm_diff": 0.00816,
+            "act_diff": 0.014525,
+            "val_diff": 0.035097,
+            "sysid_diff": 0.0
+          },
+          "cross66_6000_frozen_ctx": {
+            "total_steps": 30000,
+            "frozen_context": true,
+            "ctx_diff": 0.0,
+            "wm_diff": 0.007509,
+            "act_diff": 0.005817,
+            "val_diff": 0.017377,
+            "sysid_diff": 0.0
+          },
+          "cross66_6000_full": {
+            "total_steps": 30000,
+            "frozen_context": false,
+            "ctx_diff": 0.004939,
+            "wm_diff": 0.008,
+            "act_diff": 0.006475,
+            "val_diff": 0.017649,
+            "sysid_diff": 0.0
+          },
+          "cross66_6000_pdmix": {
+            "total_steps": 30000,
+            "frozen_context": false,
+            "ctx_diff": 0.005051,
+            "wm_diff": 0.006883,
+            "act_diff": 0.005315,
+            "val_diff": 0.017755,
+            "sysid_diff": 0.0
+          },
+          "cross_1200": {
+            "total_steps": 30000,
+            "frozen_context": false,
+            "ctx_diff": 0.006144,
+            "wm_diff": 0.007647,
+            "act_diff": 0.009718,
+            "val_diff": 0.027807,
+            "sysid_diff": 0.0
+          },
+          "single_1200": {
+            "total_steps": 30000,
+            "frozen_context": false,
+            "ctx_diff": 0.010785,
+            "wm_diff": 0.02083,
+            "act_diff": 0.013645,
+            "val_diff": 0.02686,
+            "sysid_diff": 0.0
+          }
+        }
+      },
+      "elapsed_s": 0.891
+    },
+    {
+      "name": "6.3_json_to_markdown_reconciliation",
+      "status": "PASS",
+      "detail": "All 309 JSON<->Markdown numerical values match bit-for-bit across RESULTS_PHASE4.md & RESULTS.md",
+      "metrics": {
+        "verified_points": 309,
+        "mismatches": []
+      },
+      "elapsed_s": 0.007
+    },
+    {
+      "name": "6.4_live_gpu4_flagship_reproduction",
+      "status": "PASS",
+      "detail": "All 5 flagship GPU-4 live re-evals reproduced! (1) dance1_6000: Fall=0.0% G-MPJPE=32.17cm; (2) zhiyuan_6000: Succ=100.0% Fall=0.0% MPJPE=4.03cm; (3) suite_a_gen_6000: 0% Fall / 100% Comp across all 20 clips; (4) suite_b_gen_6000 hard_dance: Fall=60.0% Comp=64.74%; (5) Step3 N1: Succ 80.0%->80.0% MPJPE 6.54->4.35cm JMAE 0.159->0.0918 (aux_sysid calls=0)",
+      "metrics": {
+        "1_dance1_spec_6000": {
+          "succ": 0.0,
+          "fall": 0.0,
+          "comp": 100.0,
+          "mpjpe": 3.98,
+          "g_mpjpe": 32.17,
+          "jmae": 0.0715
+        },
+        "2_zhiyuan_aged_spec_6000": {
+          "succ": 100.0,
+          "fall": 0.0,
+          "comp": 100.0,
+          "mpjpe": 4.03,
+          "g_mpjpe": 17.88,
+          "jmae": 0.0824
+        },
+        "3_suite_a_generalist_6000": {
+          "hard_dance": {
+            "succ": 20.0,
+            "fall": 0.0,
+            "comp": 100.0,
+            "mpjpe": 3.21,
+            "g_mpjpe": 83.92,
+            "jmae": 0.0596
+          },
+          "agile": {
+            "succ": 20.0,
+            "fall": 0.0,
+            "comp": 100.0,
+            "mpjpe": 4.0,
+            "g_mpjpe": 66.47,
+            "jmae": 0.0677
+          },
+          "held_out": {
+            "succ": 30.0,
+            "fall": 0.0,
+            "comp": 100.0,
+            "mpjpe": 2.29,
+            "g_mpjpe": 48.93,
+            "jmae": 0.0466
+          }
+        },
+        "4_suite_b_generalist_6000": {
+          "hard_dance": {
+            "succ": 0.0,
+            "fall": 60.0,
+            "comp": 64.74,
+            "mpjpe": 9.38,
+            "g_mpjpe": 66.35,
+            "jmae": 0.1314
+          },
+          "agile": {
+            "succ": 0.0,
+            "fall": 80.0,
+            "comp": 50.14,
+            "mpjpe": 8.8,
+            "g_mpjpe": 60.68,
+            "jmae": 0.1266
+          },
+          "held_out": {
+            "succ": 0.0,
+            "fall": 10.0,
+            "comp": 90.92,
+            "mpjpe": 5.55,
+            "g_mpjpe": 72.26,
+            "jmae": 0.1017
+          }
+        },
+        "5_step3_fourier_n1_zs": {
+          "succ": 80.0,
+          "fall": 20.0,
+          "comp": 82.65,
+          "mpjpe": 6.54,
+          "g_mpjpe": 15.79,
+          "jmae": 0.159,
+          "ee": 10.03
+        },
+        "5_step3_fourier_n1_10min": {
+          "succ": 80.0,
+          "fall": 20.0,
+          "comp": 83.09,
+          "mpjpe": 4.35,
+          "g_mpjpe": 13.67,
+          "jmae": 0.0918,
+          "ee": 6.36
+        },
+        "5_aux_sysid_runtime_calls": 0
+      },
+      "elapsed_s": 49.299
+    },
+    {
+      "name": "6.5_unseen_reset_fix_and_scaling",
+      "status": "PASS",
+      "detail": "Reset fix verified (N1: 257 train / 87 test eps; TALOS: 229 train / 81 test eps); 1200->2400->3600->6000 Cal NSE32 scaling confirmed on both robots; Live GPU-4 N1 spotcheck (254 eps): 66b@6000=0.127 vs 1b@1200=0.6383",
+      "metrics": {
+        "fourier_n1": {
+          "train_episodes": 257,
+          "test_episodes": 87,
+          "train_states_incl_terminal": 12242,
+          "cal_nse32_scaling": {
+            "scratch": 1.1778,
+            "wav_single@1200": 0.7412,
+            "wav_cross@1200": 0.2395,
+            "wav_cross_66@1200": 0.2187,
+            "wav_cross_66@2400": 0.1663,
+            "wav_cross_66@3600": 0.151,
+            "wav_cross_66@6000": 0.15
+          }
+        },
+        "pal_talos": {
+          "train_episodes": 229,
+          "test_episodes": 81,
+          "train_states_incl_terminal": 12213,
+          "cal_nse32_scaling": {
+            "scratch": 1.2425,
+            "wav_single@1200": 0.9018,
+            "wav_cross@1200": 0.4472,
+            "wav_cross_66@1200": 0.2599,
+            "wav_cross_66@2400": 0.2303,
+            "wav_cross_66@3600": 0.2134,
+            "wav_cross_66@6000": 0.2135
+          }
+        },
+        "live_gpu4_spotcheck_fourier_n1": {
+          "live_train_eps": 254,
+          "live_test_eps": 87,
+          "wav_cross_66@6000": {
+            "zs_nse32": 0.2112,
+            "cal_nse32": 0.127,
+            "cal_leg32": 0.0691
+          },
+          "wav_single@1200": {
+            "zs_nse32": 0.7759,
+            "cal_nse32": 0.6383,
+            "cal_leg32": 0.1518
+          }
+        }
+      },
+      "elapsed_s": 19.924
+    }
+  ]
+}

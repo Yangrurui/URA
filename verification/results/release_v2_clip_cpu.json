@@ -1,0 +1,58 @@
+{
+  "fourier_n1": {
+    "full": {
+      "elapsed_s": 3.158341663889587,
+      "frames": 394406,
+      "tensor_bytes": 676800696
+    },
+    "packed": {
+      "elapsed_s": 1.2916955137625337,
+      "frames": 2505,
+      "tensor_bytes": 4298580
+    },
+    "count": 2500,
+    "max_abs": {
+      "root_pos": 0.0,
+      "root_quat": 0.0,
+      "root_lin_vel_w": 0.0,
+      "root_ang_vel_w": 0.0,
+      "q_slot": 0.0,
+      "qd_slot": 0.0,
+      "q_native": 0.0,
+      "qd_native": 0.0,
+      "body_pos_w": 0.0,
+      "body_quat_w": 0.0,
+      "body_rot_w": 0.0,
+      "body_lin_vel_w": 0.0,
+      "body_ang_vel_w": 0.0
+    }
+  },
+  "pal_talos": {
+    "full": {
+      "elapsed_s": 1.8814615411683917,
+      "frames": 394406,
+      "tensor_bytes": 698887432
+    },
+    "packed": {
+      "elapsed_s": 0.4357132059521973,
+      "frames": 2505,
+      "tensor_bytes": 4438860
+    },
+    "count": 2500,
+    "max_abs": {
+      "root_pos": 0.0,
+      "root_quat": 0.0,
+      "root_lin_vel_w": 0.0,
+      "root_ang_vel_w": 0.0,
+      "q_slot": 0.0,
+      "qd_slot": 0.0,
+      "q_native": 0.0,
+      "qd_native": 0.0,
+      "body_pos_w": 1.4901161193847656e-08,
+      "body_quat_w": 0.0,
+      "body_rot_w": 0.0,
+      "body_lin_vel_w": 2.9802322387695312e-08,
+      "body_ang_vel_w": 0.0
+    }
+  }
+}

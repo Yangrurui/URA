@@ -1,0 +1,165 @@
+
+=== Audit 1: Zero Privilege-Leakage ===
+  [PASS] static_no_privilege_leak_in_deploy_and_adapt (0.02s): AST scan clean across 10 deploy/adapt/collector/baseline files
+  [PASS] static_aux_sysid_disabled_in_adapt (0.00s): ura_adapt.py never enables aux_sysid or return_sysid=True (beta=0)
+  [PASS] readonly_repos_untouched (0.01s): Checked 3 read-only upstream repos
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:72: UserWarning: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+  return self._spec.compile()
+Warp 1.16.0 initialized:
+   CUDA Toolkit 12.9, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.16.0
+Module mujoco_warp._src.smooth c4020f1 load on device 'cuda:0' took 2.98 ms  (cached)
+Module _nxn_broadphase__locals__kernel_af72a12e af72a12 load on device 'cuda:0' took 0.43 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_825d8f9b 825d8f9 load on device 'cuda:0' took 0.59 ms  (cached)
+Module mujoco_warp._src.constraint 36c8060 load on device 'cuda:0' took 0.34 ms  (cached)
+Module _friction_dof__locals__kernel_f2a43f82 f2a43f8 load on device 'cuda:0' took 0.44 ms  (cached)
+Module _limit_slide_hinge__locals__kernel_db2fd87c db2fd87 load on device 'cuda:0' took 0.44 ms  (cached)
+Module _efc_contact_init__locals__kernel_95598c78 95598c7 load on device 'cuda:0' took 0.41 ms  (cached)
+Module _efc_contact_jac_dense__locals__kernel_5df4708f 78a94ac load on device 'cuda:0' took 0.49 ms  (cached)
+Module _efc_contact_update__locals__kernel_d8fb6a36 d8fb6a3 load on device 'cuda:0' took 0.44 ms  (cached)
+Module mujoco_warp._src.forward bfd9fb5 load on device 'cuda:0' took 1.06 ms  (cached)
+Module mujoco_warp._src.passive d8c18c6 load on device 'cuda:0' took 1.38 ms  (cached)
+Module mujoco_warp._src.sensor de892d8 load on device 'cuda:0' took 2.15 ms  (cached)
+Module mujoco_warp._src.forward b068ad6 load on device 'cuda:0' took 1.07 ms  (cached)
+Module _qfrc_smooth__locals__kernel_4658f88b 4658f88 load on device 'cuda:0' took 0.37 ms  (cached)
+Module mujoco_warp._src.support ca784c5 load on device 'cuda:0' took 0.40 ms  (cached)
+Module _tile_cholesky_factorize_solve_block__locals__kernel_8b474c29 8c94b26 load on device 'cuda:0' took 46.79 ms  (cached)
+Module _solve_init_dof__locals__kernel_6cf817af 6cf817a load on device 'cuda:0' took 0.36 ms  (cached)
+Module mujoco_warp._src.solver 3a105a0 load on device 'cuda:0' took 1.61 ms  (cached)
+Module _solve_init_jaref_kernel__locals__kernel_010a4da8 010a4da load on device 'cuda:0' took 0.39 ms  (cached)
+Module mul_m_kernel__locals___mul_m_4f80c25f 4f80c25 load on device 'cuda:0' took 0.38 ms  (cached)
+Module _update_constraint_efc__locals__kernel_2874152a 2874152 load on device 'cuda:0' took 0.40 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_96700b92 96700b9 load on device 'cuda:0' took 0.40 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_dc20e701 dc20e70 load on device 'cuda:0' took 0.35 ms  (cached)
+Module _update_gradient_grad__locals__kernel_75e45f77 75e45f7 load on device 'cuda:0' took 0.34 ms  (cached)
+Module _update_gradient_JTDAJ_dense_tiled__locals__kernel_c9de15b0 d4dccdc load on device 'cuda:0' took 0.83 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_ec98799f db279b9 load on device 'cuda:0' took 34.61 ms  (cached)
+Module _linesearch_iterative_kernel__locals__kernel_3035b41f a8c17fa load on device 'cuda:0' took 0.64 ms  (cached)
+Module _update_constraint_efc__locals__kernel_c5c7ee21 c5c7ee2 load on device 'cuda:0' took 0.53 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_97f7aa4d 97f7aa4 load on device 'cuda:0' took 0.42 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_c8324c35 c8324c3 load on device 'cuda:0' took 0.37 ms  (cached)
+Module _update_gradient_grad__locals__kernel_5d6ef3e8 5d6ef3e load on device 'cuda:0' took 0.37 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_8ec900f5 c8bd438 load on device 'cuda:0' took 34.77 ms  (cached)
+Module mujoco_warp._src.derivative 833f5d0 load on device 'cuda:0' took 0.89 ms  (cached)
+Module _next_time_builder__locals___next_time_b0eef204 b0eef20 load on device 'cuda:0' took 0.41 ms  (cached)
+Module reset_data__locals__reset_xfrc_applied_fb15556a fb15556 load on device 'cuda:0' took 0.40 ms  (cached)
+Module reset_data__locals__reset_M_7fe3caab 7fe3caa load on device 'cuda:0' took 0.32 ms  (cached)
+Module reset_data__locals__reset_mocap_72adcc80 72adcc8 load on device 'cuda:0' took 0.31 ms  (cached)
+Module reset_data__locals__reset_contact_d045dbe7 d045dbe load on device 'cuda:0' took 0.31 ms  (cached)
+Module reset_data__locals__reset_sleep_a443f67b a443f67 load on device 'cuda:0' took 0.30 ms  (cached)
+Module reset_data__locals__reset_nworld_afd827a5 afd827a load on device 'cuda:0' took 0.38 ms  (cached)
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:72: UserWarning: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+  return self._spec.compile()
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+Module mujoco_warp._src.io 466491b load on device 'cuda:0' took 1.37 ms  (cached)
+Module _tile_cholesky_factorize_block__locals__kernel_b6aea41c be3609c load on device 'cuda:0' took 21.55 ms  (cached)
+Module _tile_cholesky_solve_block__locals__kernel_4fcf28f3 c408557 load on device 'cuda:0' took 23.17 ms  (cached)
+  [PASS] runtime_blackbox_env_and_kappa_invariance (7.72s): BlackBoxStepOutput privilege-free (9 fields); kappa_r exact diff=0.0 across nominal/worn/aged
+  [PASS] runtime_sysid_hook_zero_calls (0.30s): Runtime hook confirmed aux_sysid_head called 0 times in deploy/adapt forward passes
+  [PASS] pretrain_excludes_all_eval_clips (0.00s): Pretrain exclusion list covers all 20 eval filenames (0 leaks)
+
+=== Audit 2: WAV Architecture & Mathematical Fidelity ===
+  [PASS] interfaces_31slot_waist_and_state_integration (0.27s): 31-slot waist mapping exact; delta/integrate roundtrip err=2.37e-07, autograd OK
+  [PASS] kappa_722d_dimensionless_exact (0.25s): Adam V2 & Unitree G1 722-D kappa_r dimensionless formulas verified (<1e-5), absent slots exact 0
+  [PASS] wav_params_eq1_and_7x7_mask_zero_leak (0.37s): WAV 14.41M (ctx=4.63M/wm=4.23M/act=4.64M/val=0.91M); Eq1 err=0.0e+00; 7x7 mask leak=0.0 (fwd & grad); deploy_diff=3.7e-08; kv_diff=1.2e-07
+  [PASS] rewards_eq3_and_td_lambda (0.01s): All 8 reward weights/scales exact; Eq.3 J err=3.6e-07; TD(0.95) err=0.0e+00
+  [PASS] pretrain_and_adapt_logic_bugs (0.03s): Morphology, role changes, clip boundary, transition count and XY anchor verified
+
+=== Audit 3: Differentiable FK & External Policy Bridge ===
+  [PASS] fk_vs_mujoco_adam_v2_and_g1 (0.73s): Adam V2 pos=3.58e-07m rot=9.77e-04rad; G1 pos=4.77e-07m rot=9.77e-04rad
+  [PASS] fk_gradients_finite_diff (0.37s): FK autograd finite & verified against central finite-diff (max_rel_err=2.81e-03)
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+Module repeat_array_kernel_f3ffbc3f f56645b load on device 'cuda:0' took 0.47 ms  (cached)
+Module repeat_array_kernel_f3ffbc3f 43f7a6f load on device 'cuda:0' took 0.47 ms  (cached)
+  [PASS] external_bridge_obs_and_goal_equivalence (1.18s): Bridge obs max_err=2.98e-07, goal max_err=0.00e+00 across 15 live steps
+  [PASS] external_bridge_32step_bptt_grad_and_freeze (1.78s): 32-step BPTT OK: dec_grad_norm=47.156, dec_delta=1.02e-04; enc/obs_norm/goal_norm/WAV delta=0.0 (strictly frozen)
+
+=== Audit 4: Metrics Formula & Hardware Mismatch Authenticity ===
+  [PASS] metrics_vs_spec_oracle (0.01s): All 9 SPEC §7.3 metrics match independent oracle (<1e-2); +-pi yaw wrap & 0.5m boundary exact
+  [PASS] clip_suites_disjoint_and_valid (0.03s): Hard-Dance(5), Agile(5), Held-Out(10) all valid 50 Hz 25-DoF & strictly disjoint
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+  [PASS] mismatch_physics_and_degradation_gpu4 (15.13s): Physics mutations verified; Hard-Dance Zero-shot: nom(succ=60.0%, G=33.15cm, L=1.7cm) -> worn(succ=20.0%, G=70.16cm, L=3.73cm) -> aged(succ=0.0%, G=39.3cm, L=9.22cm)
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+  [PASS] collector_4min_budget (1.39s): Collector exact step budget verified (0.2 min -> 600 steps @ 50Hz; 4.0 min = 12000)
+
+=== Audit 5: Final Comparative Experiments Audit ===
+  [PASS] 5.1_equal_compute_pretraining_and_66_coverage (0.10s): All 3 pretrained WAVs equal-compute (1200 updates, bs=256/128, wm_steps=4, imag_every=2, seed=42); wav_cross_66 log mentions 12/66 train robots, 0 held-out (fourier_n1/pal_talos)
+  [PASS] 5.2_all_24_runs_budget_leakage_and_weight_integrity (0.92s): 24/24 runs verified: ALL <=12,000 steps, 0 held_out leaks, enc/obs_norm/goal_norm diff=0.0, dec updated, known-robot Context diff=0.0, frozen_wm WM diff=0.0, URA WM calibrated
+  [PASS] 5.3_json_to_results_md_reconciliation (0.00s): All 14 headline adapt metrics + unseen robot + baseline numbers match raw JSONs exactly
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+  [PASS] 5.4_live_gpu4_checkpoint_re_evaluation (27.39s): 6/6 live GPU-4 checkpoint re-evals match reported JSONs! b4_ura_cross/held_out(aged): Fall=0.0%, Comp=100.0%, MPJPE=4.49cm; b2_ura_single/hard_dance(worn): Fall=0.0%, Comp=100.0%, MPJPE=3.16cm, G=52.71cm; b2_ura_single/held_out(worn): G=42.17cm
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mujoco_warp/_src/io.py:713: UserWarning: MULTICCD is enabled, but the scene contains CCD pairs without multicontact support: [('CYLINDER', 'CYLINDER'), ('CYLINDER', 'MESH')]. At most 1 contact will be generated for these pairs.
+  warnings.warn(
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:66: UserWarning: Entity 'robot' has non-default <option> fields (integrator, timestep) that will not be propagated by MjSpec.attach(). Use MujocoCfg instead.
+  self._add_entities()
+WARNING: Attach conflict when attaching 'talos' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.001, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:72: UserWarning: Attach conflict when attaching 'talos' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.001, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+  return self._spec.compile()
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mujoco_warp/_src/io.py:713: UserWarning: MULTICCD is enabled, but the scene contains CCD pairs without multicontact support: [('CYLINDER', 'CYLINDER'), ('CYLINDER', 'BOX'), ('CYLINDER', 'MESH')]. At most 1 contact will be generated for these pairs.
+  warnings.warn(
+  [PASS] 5.5_clean_unseen_robot_scaling_with_reset (56.15s): Clean reset-fixed unseen scaling confirmed! Fourier N1 ZS NSE32: 1b=0.8655 > 2b=0.4777 > 66b=0.3293 (CAL: 1b=0.7646, 66b=0.1905); PAL TALOS ZS NSE32: 1b=1.3182 > 2b=0.5442 > 66b=0.4213 (CAL: 1b=1.1425, 66b=0.2923)
+
+================ AUDIT SUMMARY ================
+  Audit 1: Zero Privilege-Leakage: PASS=6 FAIL=0 SKIP=0
+  Audit 2: WAV Architecture & Mathematical Fidelity: PASS=5 FAIL=0 SKIP=0
+  Audit 3: Differentiable FK & External Policy Bridge: PASS=4 FAIL=0 SKIP=0
+  Audit 4: Metrics Formula & Hardware Mismatch Authenticity: PASS=4 FAIL=0 SKIP=0
+  Audit 5: Final Comparative Experiments Audit: PASS=5 FAIL=0 SKIP=0
+===============================================

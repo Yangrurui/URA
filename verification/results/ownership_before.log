@@ -1,0 +1,20 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_buffer_owns_snapshots_when_a_logger_reuses_its_inputs __________
+tests/test_buffers.py:79: in test_buffer_owns_snapshots_when_a_logger_reuses_its_inputs
+    def test_buffer_owns_snapshots_when_a_logger_reuses_its_inputs(n, column, packed):
+                   ^^^
+tests/test_buffers.py:91: in test_buffer_owns_snapshots_when_a_logger_reuses_its_inputs
+    assert torch.equal(tuple(buf.episodes[0].values())[column], expected)
+E   assert False
+E    +  where False = <built-in method equal of type object at 0x7d08121fcac0>(tensor([[-20., -20., -20., -20., -20., -20., -20., -20., -20., -20., -20., -20.,\n         -20., -20., -20., -20., -20....0., -20.,\n         -20., -20., -20., -20., -20., -20., -20., -20., -20., -20., -20., -20.,\n         -20., -20., -20.]]), tensor([[0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0.,\n         0., 0., 0., 0., 0., 0., 0., ...0., 0., 0., 0.,\n         0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 1., 0., 0., 0., 0., 0., 0.,\n         0., 0., 0.]]))
+E    +    where <built-in method equal of type object at 0x7d08121fcac0> = torch.equal
+E   Failing test case: test_buffer_owns_snapshots_when_a_logger_reuses_its_inputs(
+E       # The test always failed when commented parts were varied together.
+E       n=2,  # or any other generated value
+E       column=0,  # or any other generated value
+E       packed=False,  # or any other generated value
+E   )
+=========================== short test summary info ============================
+FAILED tests/test_buffers.py::test_buffer_owns_snapshots_when_a_logger_reuses_its_inputs
+1 failed, 6 deselected in 1.37s

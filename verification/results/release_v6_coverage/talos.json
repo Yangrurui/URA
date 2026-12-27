@@ -1,0 +1,50 @@
+{
+  "robot_id": "pal_talos",
+  "num_dof": 30,
+  "mass_kg": 94.0032,
+  "reset_fixed": true,
+  "train_steps": 12227,
+  "train_transitions": 12000,
+  "test_transitions": 4000,
+  "train_episodes": 227,
+  "test_steps": 4085,
+  "test_episodes": 85,
+  "results": {
+    "trained": {
+      "zero_shot": {
+        "target_nse_8": 0.3511984944343567,
+        "target_q_rmse_8": 0.07043953984975815,
+        "target_leg_rmse_8": 0.07258421182632446,
+        "target_nse_32": 0.3798808753490448,
+        "target_q_rmse_32": 0.09725530445575714,
+        "target_leg_rmse_32": 0.09746832400560379
+      },
+      "after_4min_cal": {
+        "target_nse_8": 0.1894349455833435,
+        "target_q_rmse_8": 0.061635371297597885,
+        "target_leg_rmse_8": 0.06253910064697266,
+        "target_nse_32": 0.31210237741470337,
+        "target_q_rmse_32": 0.07962225377559662,
+        "target_leg_rmse_32": 0.0890689492225647
+      }
+    },
+    "scratch": {
+      "zero_shot": {
+        "target_nse_8": 2.875190019607544,
+        "target_q_rmse_8": 0.22192712128162384,
+        "target_leg_rmse_8": 0.22899696230888367,
+        "target_nse_32": 9.517566680908203,
+        "target_q_rmse_32": 0.4134587347507477,
+        "target_leg_rmse_32": 0.40236684679985046
+      },
+      "after_4min_cal": {
+        "target_nse_8": 2.492152214050293,
+        "target_q_rmse_8": 0.21928046643733978,
+        "target_leg_rmse_8": 0.22574388980865479,
+        "target_nse_32": 6.1747331619262695,
+        "target_q_rmse_32": 0.4033026397228241,
+        "target_leg_rmse_32": 0.3899756968021393
+      }
+    }
+  }
+}

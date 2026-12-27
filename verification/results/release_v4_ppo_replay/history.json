@@ -1,0 +1,72 @@
+{
+  "source": "/root/URA-repro/optimization/candidate/ura/bench/baselines.py",
+  "steps": 12000,
+  "history": [
+    {
+      "round": 1,
+      "steps_round": 2000,
+      "steps_cum": 2000,
+      "mean_rew": 0.0968874990940094,
+      "fall_events": 0,
+      "ppo_loss": 0.2819345951235543,
+      "v_loss": 0.1700709900324,
+      "bc_loss": 0.3582888316208877,
+      "action_std": 0.07999864220619202
+    },
+    {
+      "round": 2,
+      "steps_round": 2000,
+      "steps_cum": 4000,
+      "mean_rew": 0.06716562062501907,
+      "fall_events": 10,
+      "ppo_loss": 0.29204179365963984,
+      "v_loss": 0.1563546098768711,
+      "bc_loss": 0.6714685621360937,
+      "action_std": 0.08000071346759796
+    },
+    {
+      "round": 3,
+      "steps_round": 2000,
+      "steps_cum": 6000,
+      "mean_rew": 0.07320071756839752,
+      "fall_events": 2,
+      "ppo_loss": 0.28168085985817015,
+      "v_loss": 0.11599460785510018,
+      "bc_loss": 0.8790904109676679,
+      "action_std": 0.08000735938549042
+    },
+    {
+      "round": 4,
+      "steps_round": 2000,
+      "steps_cum": 8000,
+      "mean_rew": 0.054972268640995026,
+      "fall_events": 16,
+      "ppo_loss": 0.8868529217628142,
+      "v_loss": 0.16203513101208955,
+      "bc_loss": 2.2913218960165977,
+      "action_std": 0.08001706004142761
+    },
+    {
+      "round": 5,
+      "steps_round": 2000,
+      "steps_cum": 10000,
+      "mean_rew": 0.05592629685997963,
+      "fall_events": 19,
+      "ppo_loss": 12.358254291582853,
+      "v_loss": 0.12535173541012531,
+      "bc_loss": 3.6044759998718896,
+      "action_std": 0.08003285527229309
+    },
+    {
+      "round": 6,
+      "steps_round": 2000,
+      "steps_cum": 12000,
+      "mean_rew": 0.058835718780756,
+      "fall_events": 18,
+      "ppo_loss": 14.586384255128602,
+      "v_loss": 0.16639499502101293,
+      "bc_loss": 3.5281515270471573,
+      "action_std": 0.08003194630146027
+    }
+  ]
+}

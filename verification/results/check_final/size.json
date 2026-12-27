@@ -1,0 +1,524 @@
+{
+  "production": {
+    "totals": {
+      "before": 13202,
+      "after": 10713,
+      "removed": 4907,
+      "added": 2418
+    },
+    "files": {
+      "scripts/render_videos.py": {
+        "before": 990,
+        "after": 634,
+        "removed": 472,
+        "added": 116
+      },
+      "scripts/run_baselines.py": {
+        "before": 185,
+        "after": 187,
+        "removed": 3,
+        "added": 5
+      },
+      "scripts/run_step1_mfppo.py": {
+        "before": 72,
+        "after": 72,
+        "removed": 1,
+        "added": 1
+      },
+      "scripts/run_step3_unseen_policy.py": {
+        "before": 686,
+        "after": 328,
+        "removed": 420,
+        "added": 62
+      },
+      "scripts/run_unseen_wm_eval.py": {
+        "before": 192,
+        "after": 124,
+        "removed": 76,
+        "added": 8
+      },
+      "scripts/run_ura_adapt.py": {
+        "before": 98,
+        "after": 62,
+        "removed": 44,
+        "added": 8
+      },
+      "scripts/train_wav.py": {
+        "before": 96,
+        "after": 60,
+        "removed": 39,
+        "added": 3
+      },
+      "ura/__init__.py": {
+        "before": 56,
+        "after": 56,
+        "removed": 0,
+        "added": 0
+      },
+      "ura/actuators.py": {
+        "before": 0,
+        "after": 22,
+        "removed": 0,
+        "added": 22
+      },
+      "ura/adapt/__init__.py": {
+        "before": 13,
+        "after": 13,
+        "removed": 0,
+        "added": 0
+      },
+      "ura/adapt/collection.py": {
+        "before": 0,
+        "after": 106,
+        "removed": 0,
+        "added": 106
+      },
+      "ura/adapt/ura_adapt.py": {
+        "before": 1134,
+        "after": 648,
+        "removed": 670,
+        "added": 184
+      },
+      "ura/bench/__init__.py": {
+        "before": 40,
+        "after": 40,
+        "removed": 0,
+        "added": 0
+      },
+      "ura/bench/baselines.py": {
+        "before": 375,
+        "after": 316,
+        "removed": 88,
+        "added": 29
+      },
+      "ura/bench/clips.py": {
+        "before": 262,
+        "after": 147,
+        "removed": 169,
+        "added": 54
+      },
+      "ura/bench/collector.py": {
+        "before": 183,
+        "after": 132,
+        "removed": 100,
+        "added": 49
+      },
+      "ura/bench/evaluation.py": {
+        "before": 0,
+        "after": 72,
+        "removed": 0,
+        "added": 72
+      },
+      "ura/bench/metrics.py": {
+        "before": 194,
+        "after": 199,
+        "removed": 21,
+        "added": 26
+      },
+      "ura/bench/mismatch_env.py": {
+        "before": 534,
+        "after": 552,
+        "removed": 85,
+        "added": 103
+      },
+      "ura/fk.py": {
+        "before": 254,
+        "after": 198,
+        "removed": 120,
+        "added": 64
+      },
+      "ura/graph.py": {
+        "before": 0,
+        "after": 71,
+        "removed": 0,
+        "added": 71
+      },
+      "ura/interfaces.py": {
+        "before": 585,
+        "after": 561,
+        "removed": 42,
+        "added": 18
+      },
+      "ura/model/__init__.py": {
+        "before": 31,
+        "after": 31,
+        "removed": 0,
+        "added": 0
+      },
+      "ura/model/external_policy_bridge.py": {
+        "before": 256,
+        "after": 256,
+        "removed": 0,
+        "added": 0
+      },
+      "ura/model/imagination.py": {
+        "before": 0,
+        "after": 150,
+        "removed": 0,
+        "added": 150
+      },
+      "ura/model/rewards.py": {
+        "before": 256,
+        "after": 256,
+        "removed": 0,
+        "added": 0
+      },
+      "ura/model/rollout.py": {
+        "before": 0,
+        "after": 88,
+        "removed": 0,
+        "added": 88
+      },
+      "ura/model/wav_transformer.py": {
+        "before": 795,
+        "after": 782,
+        "removed": 52,
+        "added": 39
+      },
+      "ura/morphology.py": {
+        "before": 533,
+        "after": 464,
+        "removed": 165,
+        "added": 96
+      },
+      "ura/reference.py": {
+        "before": 0,
+        "after": 126,
+        "removed": 0,
+        "added": 126
+      },
+      "ura/train/__init__.py": {
+        "before": 15,
+        "after": 15,
+        "removed": 0,
+        "added": 0
+      },
+      "ura/train/pretrain_envs.py": {
+        "before": 1078,
+        "after": 613,
+        "removed": 795,
+        "added": 330
+      },
+      "ura/train/pretrain_wav.py": {
+        "before": 1051,
+        "after": 730,
+        "removed": 542,
+        "added": 221
+      },
+      "ura/zoo/__init__.py": {
+        "before": 39,
+        "after": 39,
+        "removed": 0,
+        "added": 0
+      },
+      "ura/zoo/harvest_commercial.py": {
+        "before": 1620,
+        "after": 1243,
+        "removed": 688,
+        "added": 311
+      },
+      "ura/zoo/procedural_morph.py": {
+        "before": 469,
+        "after": 467,
+        "removed": 3,
+        "added": 1
+      },
+      "ura/zoo/registry.py": {
+        "before": 439,
+        "after": 202,
+        "removed": 245,
+        "added": 8
+      },
+      "ura/zoo/retarget.py": {
+        "before": 332,
+        "after": 312,
+        "removed": 66,
+        "added": 46
+      },
+      "ura/zoo/verify_zoo.py": {
+        "before": 339,
+        "after": 339,
+        "removed": 1,
+        "added": 1
+      }
+    }
+  },
+  "tests": {
+    "totals": {
+      "before": 3210,
+      "after": 4197,
+      "removed": 93,
+      "added": 1080
+    },
+    "files": {
+      "tests/audit_1_privilege_leak.py": {
+        "before": 210,
+        "after": 214,
+        "removed": 3,
+        "added": 7
+      },
+      "tests/audit_2_wav_math.py": {
+        "before": 406,
+        "after": 358,
+        "removed": 55,
+        "added": 7
+      },
+      "tests/audit_3_fk_and_bridge.py": {
+        "before": 343,
+        "after": 343,
+        "removed": 0,
+        "added": 0
+      },
+      "tests/audit_4_metrics_and_mismatch.py": {
+        "before": 263,
+        "after": 263,
+        "removed": 0,
+        "added": 0
+      },
+      "tests/audit_5_experiments.py": {
+        "before": 429,
+        "after": 429,
+        "removed": 0,
+        "added": 0
+      },
+      "tests/audit_6_phase4.py": {
+        "before": 846,
+        "after": 862,
+        "removed": 27,
+        "added": 43
+      },
+      "tests/audit_zoo_cpu.py": {
+        "before": 293,
+        "after": 291,
+        "removed": 4,
+        "added": 2
+      },
+      "tests/common.py": {
+        "before": 175,
+        "after": 173,
+        "removed": 4,
+        "added": 2
+      },
+      "tests/conftest.py": {
+        "before": 0,
+        "after": 6,
+        "removed": 0,
+        "added": 6
+      },
+      "tests/regression_cases.py": {
+        "before": 0,
+        "after": 195,
+        "removed": 0,
+        "added": 195
+      },
+      "tests/report_rows.py": {
+        "before": 0,
+        "after": 40,
+        "removed": 0,
+        "added": 40
+      },
+      "tests/run_all_audits.py": {
+        "before": 52,
+        "after": 52,
+        "removed": 0,
+        "added": 0
+      },
+      "tests/test_algebra.py": {
+        "before": 0,
+        "after": 192,
+        "removed": 0,
+        "added": 192
+      },
+      "tests/test_buffers.py": {
+        "before": 0,
+        "after": 161,
+        "removed": 0,
+        "added": 161
+      },
+      "tests/test_distributed.py": {
+        "before": 0,
+        "after": 57,
+        "removed": 0,
+        "added": 57
+      },
+      "tests/test_history.py": {
+        "before": 0,
+        "after": 85,
+        "removed": 0,
+        "added": 85
+      },
+      "tests/test_rollout.py": {
+        "before": 0,
+        "after": 177,
+        "removed": 0,
+        "added": 177
+      },
+      "tests/test_structure.py": {
+        "before": 0,
+        "after": 106,
+        "removed": 0,
+        "added": 106
+      },
+      "tmp_audit/smoke_g1_mimic.py": {
+        "before": 79,
+        "after": 79,
+        "removed": 0,
+        "added": 0
+      },
+      "tmp_audit/smoke_partymimic.py": {
+        "before": 114,
+        "after": 114,
+        "removed": 0,
+        "added": 0
+      }
+    }
+  },
+  "verification": {
+    "totals": {
+      "before": 0,
+      "after": 1736,
+      "removed": 0,
+      "added": 1736
+    },
+    "files": {
+      "verification/bench_gae.py": {
+        "before": 0,
+        "after": 57,
+        "removed": 0,
+        "added": 57
+      },
+      "verification/benchmark.py": {
+        "before": 0,
+        "after": 132,
+        "removed": 0,
+        "added": 132
+      },
+      "verification/check_aged.py": {
+        "before": 0,
+        "after": 42,
+        "removed": 0,
+        "added": 42
+      },
+      "verification/check_n1.py": {
+        "before": 0,
+        "after": 66,
+        "removed": 0,
+        "added": 66
+      },
+      "verification/compare_artifacts.py": {
+        "before": 0,
+        "after": 63,
+        "removed": 0,
+        "added": 63
+      },
+      "verification/compare_control.py": {
+        "before": 0,
+        "after": 70,
+        "removed": 0,
+        "added": 70
+      },
+      "verification/compare_fk.py": {
+        "before": 0,
+        "after": 58,
+        "removed": 0,
+        "added": 58
+      },
+      "verification/compare_gains.py": {
+        "before": 0,
+        "after": 42,
+        "removed": 0,
+        "added": 42
+      },
+      "verification/compare_model.py": {
+        "before": 0,
+        "after": 81,
+        "removed": 0,
+        "added": 81
+      },
+      "verification/compare_updates.py": {
+        "before": 0,
+        "after": 40,
+        "removed": 0,
+        "added": 40
+      },
+      "verification/contracts.py": {
+        "before": 0,
+        "after": 119,
+        "removed": 0,
+        "added": 119
+      },
+      "verification/dump_morphologies.py": {
+        "before": 0,
+        "after": 45,
+        "removed": 0,
+        "added": 45
+      },
+      "verification/mode_smoke.sh": {
+        "before": 0,
+        "after": 36,
+        "removed": 0,
+        "added": 36
+      },
+      "verification/mutations.py": {
+        "before": 0,
+        "after": 122,
+        "removed": 0,
+        "added": 122
+      },
+      "verification/profile_step.py": {
+        "before": 0,
+        "after": 72,
+        "removed": 0,
+        "added": 72
+      },
+      "verification/prove_invariants.py": {
+        "before": 0,
+        "after": 324,
+        "removed": 0,
+        "added": 324
+      },
+      "verification/reference_benchmark.py": {
+        "before": 0,
+        "after": 43,
+        "removed": 0,
+        "added": 43
+      },
+      "verification/round_tape.py": {
+        "before": 0,
+        "after": 50,
+        "removed": 0,
+        "added": 50
+      },
+      "verification/run_workload.sh": {
+        "before": 0,
+        "after": 45,
+        "removed": 0,
+        "added": 45
+      },
+      "verification/size.py": {
+        "before": 0,
+        "after": 38,
+        "removed": 0,
+        "added": 38
+      },
+      "verification/trace_update.py": {
+        "before": 0,
+        "after": 77,
+        "removed": 0,
+        "added": 77
+      },
+      "verification/update_parity.py": {
+        "before": 0,
+        "after": 95,
+        "removed": 0,
+        "added": 95
+      },
+      "verification/verify.sh": {
+        "before": 0,
+        "after": 19,
+        "removed": 0,
+        "added": 19
+      }
+    }
+  }
+}

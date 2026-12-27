@@ -1,0 +1,264 @@
+................................                                         [100%]
+============================ Hypothesis Statistics =============================
+candidate/tests/test_algebra.py::test_history_order_and_offsets:
+
+  - during generate phase (0.03 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_algebra.py::test_injective_action_mapping_and_adjoint:
+
+  - during generate phase (0.03 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_algebra.py::test_state_delta_roundtrip_on_active_slots:
+
+  - during generate phase (0.08 seconds):
+    - Typical runtimes: ~ 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_algebra.py::test_advantage_scan_matches_scalar_recurrence:
+
+  - during generate phase (0.05 seconds):
+    - Typical runtimes: ~ 0-2 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_algebra.py::test_first_clip_end_and_td_lambda:
+
+  - during generate phase (0.12 seconds):
+    - Typical runtimes: ~ 0-4 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_algebra.py::test_delay_and_backlash_model:
+
+  - during generate phase (0.03 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_algebra.py::test_per_clip_velocity_never_crosses_gaps:
+
+  - during generate phase (0.03 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 17 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_algebra.py::test_explicit_training_paths_exclude_holdout:
+
+  - during generate phase (0.01 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 40 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+candidate/tests/test_algebra.py::test_local_global_scores_and_no_invented_alive_samples:
+
+  - during generate phase (0.06 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_buffers.py::test_rounds_never_execute_an_extra_physics_step:
+
+  - during generate phase (0.01 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_buffers.py::test_ring_matches_chronological_oracle:
+
+  - during generate phase (0.10 seconds):
+    - Typical runtimes: ~ 0-2 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 5 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_buffers.py::test_exact_horizon_and_cache_invalidation:
+
+  - during generate phase (0.11 seconds):
+    - Typical runtimes: ~ 1-2 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_buffers.py::test_stats_match_independent_episodes:
+
+  - during generate phase (0.67 seconds):
+    - Typical runtimes: ~ 0-36 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 34 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_buffers.py::test_reset_only_changes_selected_history_lanes:
+
+  - during generate phase (0.03 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 5 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_buffers.py::test_blackbox_stable_order_and_no_cpu_alias:
+
+  - during generate phase (0.31 seconds):
+    - Typical runtimes: ~ 0-14 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 15 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_history.py::test_rotation_discards_other_morphologies:
+
+  - during generate phase (0.14 seconds):
+    - Typical runtimes: ~ 1-5 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_history.py::test_every_actor_step_restores_gradients:
+
+  - during generate phase (0.11 seconds):
+    - Typical runtimes: ~ 9-23 ms, of which < 1ms in data generation
+    - 7 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+candidate/tests/test_history.py::test_ragged_eval_counts_transitions_including_first_fall:
+
+  - during generate phase (0.05 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 8 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_history.py::test_reference_window_stays_in_clip:
+
+  - during generate phase (0.09 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 6 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_history.py::test_actor_reward_and_terminal_value_share_anchor:
+
+  - during generate phase (0.08 seconds):
+    - Typical runtimes: ~ 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_history.py::test_unseen_resets_and_partial_final_batches:
+
+  - during generate phase (0.25 seconds):
+    - Typical runtimes: ~ 0-9 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 15 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_history.py::test_final_round_must_be_in_correct_table_cell:
+
+  - during generate phase (0.01 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_history.py::test_multiccd_margins_and_gaps:
+
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_rollout.py::test_actual_actor_critic_and_terminal_query_share_anchor:
+
+  - during generate phase (0.22 seconds):
+    - Typical runtimes: ~ 2-8 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_rollout.py::test_open_loop_does_not_observe_future_labels_or_call_auxiliary_head:
+
+  - during generate phase (0.56 seconds):
+    - Typical runtimes: ~ 12-54 ms, of which < 1ms in data generation
+    - 16 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=16
+
+
+candidate/tests/test_rollout.py::test_graph_replay_has_fresh_inputs_gradients_and_randomness:
+
+  - during generate phase (0.85 seconds):
+    - Typical runtimes: ~ 5-801 ms, of which < 1ms in data generation
+    - 6 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=6
+
+
+candidate/tests/test_structure.py::test_shuffled_training_schedule_is_balanced_and_covers_when_possible:
+
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+candidate/tests/test_structure.py::test_checkpoint_roundtrip_and_reject_missing_keys:
+
+  - during generate phase (0.24 seconds):
+    - Typical runtimes: ~ 17-41 ms, of which < 1ms in data generation
+    - 8 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=8
+
+
+candidate/tests/test_structure.py::test_fk_pivot_offset_fixed_links_and_autograd_against_mujoco:
+
+  - during generate phase (0.11 seconds):
+    - Typical runtimes: ~ 3-4 ms, of which < 1ms in data generation
+    - 25 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=25
+
+
+32 passed in 7.01s

@@ -1,0 +1,141 @@
+[OK] adam_v2                  | train        | 25 DoF |  58.75 kg | 1.65 m | flips= 0 | pd_ok=True (z:0.95->0.94, max_qd=2.1)
+[OK] unitree_g1               | train        | 29 DoF |  33.34 kg | 1.27 m | flips= 0 | pd_ok=True (z:0.76->0.67, max_qd=2.3)
+[OK] pndbotics_adam_sp        | train        | 29 DoF |  62.10 kg | 1.68 m | flips= 0 | pd_ok=True (z:0.92->0.88, max_qd=2.6)
+[OK] pndbotics_adam_lite      | train        | 25 DoF |  58.19 kg | 1.65 m | flips= 0 | pd_ok=True (z:0.92->0.87, max_qd=2.7)
+[OK] engineai_pm01            | train        | 24 DoF |  41.00 kg | 1.38 m | flips= 0 | pd_ok=True (z:0.87->0.80, max_qd=7.7)
+[OK] engineai_t800            | train        | 25 DoF |  84.92 kg | 1.78 m | flips= 0 | pd_ok=True (z:1.01->0.99, max_qd=0.9)
+[OK] unitree_h1               | train        | 19 DoF |  51.44 kg | 1.80 m | flips= 0 | pd_ok=True (z:1.03->0.97, max_qd=1.0)
+[OK] unitree_h1_2             | train        | 27 DoF |  66.98 kg | 1.78 m | flips= 0 | pd_ok=True (z:1.07->1.01, max_qd=2.8)
+[OK] unitree_h2               | train        | 31 DoF |  71.29 kg | 1.80 m | flips= 0 | pd_ok=True (z:1.04->1.02, max_qd=2.1)
+[OK] unitree_r1               | train        | 24 DoF |  28.93 kg | 1.21 m | flips= 0 | pd_ok=True (z:0.74->0.66, max_qd=2.2)
+[OK] booster_t1               | train        | 23 DoF |  31.61 kg | 1.18 m | flips= 0 | pd_ok=True (z:0.67->0.66, max_qd=0.9)
+[OK] booster_t1_27dof         | train        | 27 DoF |  34.51 kg | 1.18 m | flips= 0 | pd_ok=True (z:0.67->0.66, max_qd=0.9)
+[OK] booster_k1               | train        | 22 DoF |  18.71 kg | 0.95 m | flips= 0 | pd_ok=True (z:0.52->0.49, max_qd=0.9)
+[OK] apptronik_apollo         | train        | 31 DoF |  80.90 kg | 1.73 m | flips= 1 | pd_ok=True (z:1.14->0.34, max_qd=52.4)
+[OK] robotis_op3              | train        | 20 DoF |   3.15 kg | 0.51 m | flips=11 | pd_ok=True (z:0.30->0.24, max_qd=3.5)
+[OK] berkeley_humanoid_lite   | train        | 22 DoF |  16.33 kg | 0.88 m | flips= 8 | pd_ok=True (z:-0.04->-0.04, max_qd=0.9)
+[OK] fourier_gr3              | train        | 31 DoF |  70.63 kg | 1.65 m | flips= 0 | pd_ok=True (z:0.92->0.88, max_qd=1.0)
+[OK] hightorque_hi            | train        | 25 DoF |  17.77 kg | 0.95 m | flips= 0 | pd_ok=True (z:0.72->0.67, max_qd=4.7)
+[OK] kuavo_s45                | train        | 28 DoF |  51.71 kg | 1.66 m | flips= 0 | pd_ok=True (z:0.93->0.87, max_qd=2.7)
+[OK] openloong                | train        | 31 DoF |  77.35 kg | 1.82 m | flips=10 | pd_ok=True (z:1.13->1.11, max_qd=1.1)
+[OK] tienkung                 | train        | 20 DoF |  61.76 kg | 1.63 m | flips= 0 | pd_ok=True (z:0.98->0.97, max_qd=0.8)
+[OK] fourier_n1               | heldout_eval | 23 DoF |  39.73 kg | 1.30 m | flips= 2 | pd_ok=True (z:0.74->0.68, max_qd=4.2)
+[OK] pal_talos                | heldout_eval | 30 DoF |  94.00 kg | 1.75 m | flips= 0 | pd_ok=True (z:1.07->1.06, max_qd=0.9)
+
+Saved /root/URA-repro/optimization/validation/release_v5_zoo_candidate/commercial/commercial_manifest.json: 23 commercial robots (21 train, 2 held-out eval, 0 failed)
+[OK] morph_01_adam_v2                 | 23 DoF |  13.93 kg | 0.90 m | lock=no_wrist     | pd_ok=True (max_qd=2.8)
+[OK] morph_02_apptronik_apollo        | 23 DoF |  30.96 kg | 1.13 m | lock=compact_arms | pd_ok=True (max_qd=12.7)
+[OK] morph_03_berkeley_humanoid_lite  | 20 DoF |  41.11 kg | 1.25 m | lock=no_wrist     | pd_ok=True (max_qd=0.9)
+[OK] morph_04_booster_k1              | 22 DoF |  73.59 kg | 1.54 m | lock=waist1       | pd_ok=True (max_qd=0.8)
+[OK] morph_05_booster_t1              | 23 DoF |  90.11 kg | 1.95 m | lock=waist1       | pd_ok=True (max_qd=0.7)
+[OK] morph_06_booster_t1_27dof        | 26 DoF |  10.00 kg | 0.69 m | lock=no_waist     | pd_ok=True (max_qd=1.3)
+[OK] morph_07_engineai_pm01           | 21 DoF |  20.82 kg | 1.08 m | lock=compact_arms | pd_ok=True (max_qd=8.1)
+[OK] morph_08_engineai_t800           | 23 DoF |  49.52 kg | 1.38 m | lock=wrist1       | pd_ok=True (max_qd=1.1)
+[OK] morph_09_fourier_gr3             | 23 DoF |  98.37 kg | 1.80 m | lock=compact_arms | pd_ok=True (max_qd=0.9)
+[OK] morph_10_hightorque_hi           | 23 DoF |  24.13 kg | 1.21 m | lock=no_head      | pd_ok=True (max_qd=4.1)
+[OK] morph_11_kuavo_s45               | 22 DoF |  10.00 kg | 0.93 m | lock=compact_arms | pd_ok=True (max_qd=2.9)
+[OK] morph_12_openloong               | 23 DoF |  25.59 kg | 1.22 m | lock=compact_arms | pd_ok=True (max_qd=1.0)
+[OK] morph_13_pndbotics_adam_lite     | 23 DoF |  38.92 kg | 1.32 m | lock=waist1       | pd_ok=True (max_qd=3.0)
+[OK] morph_14_pndbotics_adam_sp       | 23 DoF |  63.58 kg | 1.80 m | lock=compact_arms | pd_ok=True (max_qd=2.4)
+[OK] morph_15_tienkung                | 20 DoF |  76.16 kg | 1.85 m | lock=wrist1       | pd_ok=True (max_qd=1.1)
+[OK] morph_16_unitree_g1              | 29 DoF |  18.03 kg | 0.83 m | lock=full         | pd_ok=True (max_qd=1.9)
+[OK] morph_17_unitree_h1              | 19 DoF |  14.15 kg | 1.11 m | lock=wrist1       | pd_ok=True (max_qd=2.3)
+[OK] morph_18_unitree_h1_2            | 27 DoF |  36.19 kg | 1.50 m | lock=no_head      | pd_ok=True (max_qd=2.9)
+[OK] morph_19_unitree_h2              | 25 DoF |  64.61 kg | 1.70 m | lock=no_wrist     | pd_ok=True (max_qd=2.4)
+[OK] morph_20_unitree_r1              | 22 DoF |  81.73 kg | 1.83 m | lock=no_waist     | pd_ok=True (max_qd=2.0)
+[OK] morph_21_adam_v2                 | 22 DoF |  10.75 kg | 0.96 m | lock=no_waist     | pd_ok=True (max_qd=2.5)
+[OK] morph_22_apptronik_apollo        | 29 DoF |  33.37 kg | 1.17 m | lock=waist1       | pd_ok=True (max_qd=13.3)
+[OK] morph_23_berkeley_humanoid_lite  | 22 DoF |  64.33 kg | 1.55 m | lock=no_waist     | pd_ok=True (max_qd=0.6)
+[OK] morph_24_booster_k1              | 22 DoF |  70.15 kg | 1.47 m | lock=wrist1       | pd_ok=True (max_qd=0.6)
+[OK] morph_25_booster_t1              | 22 DoF |  74.92 kg | 1.80 m | lock=no_waist     | pd_ok=True (max_qd=0.6)
+[OK] morph_26_booster_t1_27dof        | 27 DoF |  15.23 kg | 0.83 m | lock=full         | pd_ok=True (max_qd=0.9)
+[OK] morph_27_engineai_pm01           | 24 DoF |  29.34 kg | 1.13 m | lock=waist1       | pd_ok=True (max_qd=7.9)
+[OK] morph_28_engineai_t800           | 25 DoF |  54.49 kg | 1.52 m | lock=waist1       | pd_ok=True (max_qd=1.0)
+[OK] morph_29_fourier_gr3             | 29 DoF |  78.94 kg | 1.62 m | lock=no_head      | pd_ok=True (max_qd=1.0)
+[OK] morph_30_hightorque_hi           | 21 DoF |  27.55 kg | 1.24 m | lock=compact_arms | pd_ok=True (max_qd=5.8)
+[OK] morph_31_kuavo_s45               | 26 DoF |  11.61 kg | 0.91 m | lock=no_ank_roll  | pd_ok=True (max_qd=2.7)
+[OK] morph_32_openloong               | 25 DoF |  19.23 kg | 1.08 m | lock=no_wrist     | pd_ok=True (max_qd=0.9)
+[OK] morph_33_pndbotics_adam_lite     | 23 DoF |  40.83 kg | 1.55 m | lock=waist1       | pd_ok=True (max_qd=2.9)
+[OK] morph_34_pndbotics_adam_sp       | 23 DoF |  53.42 kg | 1.55 m | lock=compact_arms | pd_ok=True (max_qd=2.8)
+[OK] morph_35_tienkung                | 20 DoF |  92.26 kg | 1.86 m | lock=no_waist     | pd_ok=True (max_qd=0.9)
+[OK] morph_36_unitree_g1              | 27 DoF |  10.00 kg | 0.74 m | lock=no_ank_roll  | pd_ok=True (max_qd=1.9)
+[OK] morph_37_unitree_h1              | 18 DoF |  10.44 kg | 1.08 m | lock=no_waist     | pd_ok=True (max_qd=2.2)
+[OK] morph_38_unitree_h1_2            | 27 DoF |  25.06 kg | 1.44 m | lock=full         | pd_ok=True (max_qd=3.2)
+[OK] morph_39_unitree_h2              | 31 DoF |  52.71 kg | 1.60 m | lock=full         | pd_ok=True (max_qd=2.4)
+[OK] morph_40_unitree_r1              | 22 DoF | 100.00 kg | 1.81 m | lock=no_waist     | pd_ok=True (max_qd=2.0)
+[OK] morph_41_adam_v2                 | 23 DoF |  13.75 kg | 0.95 m | lock=waist1       | pd_ok=True (max_qd=2.6)
+[OK] morph_42_apptronik_apollo        | 28 DoF |  24.55 kg | 1.02 m | lock=no_waist     | pd_ok=True (max_qd=12.3)
+[SKIP] morph_43_berkeley_humanoid_lite (attempt 43): PD stand check failed for morph_43_berkeley_humanoid_lite: {'pd_ok': False, 'stand_root_z': -0.1514, 'end_root_z': -0.1555, 'max_qvel': 0.745}
+[OK] morph_43_booster_k1              | 20 DoF |  74.02 kg | 1.49 m | lock=no_head      | pd_ok=True (max_qd=0.8)
+[OK] morph_44_booster_t1              | 21 DoF |  81.37 kg | 1.82 m | lock=no_head      | pd_ok=True (max_qd=0.7)
+[OK] morph_45_booster_t1_27dof        | 23 DoF |  10.63 kg | 0.88 m | lock=compact_arms | pd_ok=True (max_qd=1.3)
+
+Saved /root/URA-repro/optimization/validation/release_v5_zoo_candidate/procedural/procedural_manifest.json: 45 procedural humanoid variants generated.
+adam_v2 True
+apptronik_apollo True
+berkeley_humanoid_lite True
+booster_k1 True
+booster_t1 True
+booster_t1_27dof True
+engineai_pm01 True
+engineai_t800 True
+fourier_gr3 True
+fourier_n1 True
+hightorque_hi True
+kuavo_s45 True
+morph_01_adam_v2 True
+morph_02_apptronik_apollo True
+morph_03_berkeley_humanoid_lite True
+morph_04_booster_k1 True
+morph_05_booster_t1 True
+morph_06_booster_t1_27dof True
+morph_07_engineai_pm01 True
+morph_08_engineai_t800 True
+morph_09_fourier_gr3 True
+morph_10_hightorque_hi True
+morph_11_kuavo_s45 True
+morph_12_openloong True
+morph_13_pndbotics_adam_lite True
+morph_14_pndbotics_adam_sp True
+morph_15_tienkung True
+morph_16_unitree_g1 True
+morph_17_unitree_h1 True
+morph_18_unitree_h1_2 True
+morph_19_unitree_h2 True
+morph_20_unitree_r1 True
+morph_21_adam_v2 True
+morph_22_apptronik_apollo True
+morph_23_berkeley_humanoid_lite True
+morph_24_booster_k1 True
+morph_25_booster_t1 True
+morph_26_booster_t1_27dof True
+morph_27_engineai_pm01 True
+morph_28_engineai_t800 True
+morph_29_fourier_gr3 True
+morph_30_hightorque_hi True
+morph_31_kuavo_s45 True
+morph_32_openloong True
+morph_33_pndbotics_adam_lite True
+morph_34_pndbotics_adam_sp True
+morph_35_tienkung True
+morph_36_unitree_g1 True
+morph_37_unitree_h1 True
+morph_38_unitree_h1_2 True
+morph_39_unitree_h2 True
+morph_40_unitree_r1 True
+morph_41_adam_v2 True
+morph_42_apptronik_apollo True
+morph_43_booster_k1 True
+morph_44_booster_t1 True
+morph_45_booster_t1_27dof True
+openloong True
+pal_talos True
+pndbotics_adam_lite True
+pndbotics_adam_sp True
+robotis_op3 True
+tienkung True
+unitree_g1 True
+unitree_h1 True
+unitree_h1_2 True
+unitree_h2 True
+unitree_r1 True

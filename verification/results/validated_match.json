@@ -1,0 +1,42 @@
+{
+  "identical_tensors": {
+    "wav_state_dict": 163,
+    "pm_pi_state_dict": 26
+  },
+  "maximum_absolute_errors": {
+    "delta": [
+      4.3655745685100555e-11,
+      0.0
+    ],
+    "fk": [
+      4.76837158203125e-07,
+      1.7881393432617188e-07,
+      1.9371509552001953e-07,
+      5.364418029785156e-07,
+      2.86102294921875e-06
+    ],
+    "actor": 0.0,
+    "reference": {
+      "root_pos": 0.0,
+      "root_quat": 0.0,
+      "root_R": 0.0,
+      "root_lin_vel_w": 0.0,
+      "root_ang_vel_w": 0.0,
+      "q_slot": 0.0,
+      "qd_slot": 0.0,
+      "body_pos_w": 4.76837158203125e-07,
+      "body_quat_w": 1.7881393432617188e-07,
+      "body_rot_w": 1.7881393432617188e-07,
+      "body_lin_vel_w": 7.152557373046875e-07,
+      "body_ang_vel_w": 1.9073486328125e-06
+    },
+    "resampled_metrics": {
+      "target_nse_8": 0.002930670976638794,
+      "target_q_rmse_8": 5.811452865600586e-06,
+      "target_leg_rmse_8": 0.0001826658844947815,
+      "target_nse_32": 0.000874638557434082,
+      "target_q_rmse_32": 7.798522710800171e-05,
+      "target_leg_rmse_32": 3.1813979148864746e-05
+    }
+  }
+}

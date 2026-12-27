@@ -1,0 +1,24 @@
+card 1 SEED 43 at 2026-12-27T08:34:39Z
+Saved report -> /root/URA-repro/optimization/validation/release_v6_43/
+card 1 SEED 49 at 2026-12-27T08:36:13Z
+Saved report -> /root/URA-repro/optimization/validation/release_v6_49/
+card 1 SEED 55 at 2026-12-27T08:37:46Z
+Saved report -> /root/URA-repro/optimization/validation/release_v6_55/
+card 1 SEED 53 at 2026-12-27T08:39:19Z
+Saved report -> /root/URA-repro/optimization/validation/release_v6_53/
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:72: UserWarning: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+  return self._spec.compile()
+WARNING: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/scene/scene.py:72: UserWarning: Attach conflict when attaching 'adam2_0731' to 'mjlab scene', policy is 'warning'
+nuser_jnt: parent has -1 (default), child has 4, keeping parent value
+  return self._spec.compile()
+[RENDERED] /root/URA-repro/optimization/validation/release_v6_coverage/videos/01_dance1_worn_before_vs_after.mp4 | 1280x540 @ 25fps | 500 frames (20.00s) | 5.71 MB | render_wall=6.6s
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mujoco_warp/_src/io.py:713: UserWarning: MULTICCD is enabled, but the scene contains CCD pairs without multicontact support: [('CYLINDER', 'CYLINDER'), ('CYLINDER', 'MESH')]. At most 1 contact will be generated for these pairs.
+  warnings.warn(
+[RENDERED] /root/URA-repro/optimization/validation/release_v6_coverage/videos/03_unseen_fourier_n1_zeroshot_vs_adapted.mp4 | 1440x500 @ 25fps | 250 frames (10.00s) | 1.16 MB | render_wall=3.9s

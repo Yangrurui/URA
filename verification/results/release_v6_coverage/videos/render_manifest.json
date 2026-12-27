@@ -1,0 +1,74 @@
+{
+  "01_dance1_worn_before_vs_after.mp4": {
+    "path": "/root/URA-repro/optimization/validation/release_v6_coverage/videos/01_dance1_worn_before_vs_after.mp4",
+    "width": 1280,
+    "height": 540,
+    "fps": 25,
+    "num_frames": 500,
+    "duration_s": 20.0,
+    "size_mb": 5.71,
+    "panels": [
+      {
+        "label": "BEFORE: Zero-Shot 250k Adam V2",
+        "success": false,
+        "fell": false,
+        "alive_steps": 999,
+        "total_steps": 999,
+        "completion_pct": 100.0,
+        "mpjpe_cm": 4.5,
+        "g_mpjpe_cm": 153.91
+      },
+      {
+        "label": "AFTER: URA 4-min Adapted",
+        "success": false,
+        "fell": false,
+        "alive_steps": 999,
+        "total_steps": 999,
+        "completion_pct": 100.0,
+        "mpjpe_cm": 3.98,
+        "g_mpjpe_cm": 32.13
+      }
+    ]
+  },
+  "03_unseen_fourier_n1_zeroshot_vs_adapted.mp4": {
+    "path": "/root/URA-repro/optimization/validation/release_v6_coverage/videos/03_unseen_fourier_n1_zeroshot_vs_adapted.mp4",
+    "width": 1440,
+    "height": 500,
+    "fps": 25,
+    "num_frames": 250,
+    "duration_s": 10.0,
+    "size_mb": 1.16,
+    "panels": [
+      {
+        "label": "1-Body WAV@1.2k",
+        "success": false,
+        "fell": true,
+        "alive_steps": 97,
+        "total_steps": 499,
+        "completion_pct": 19.4,
+        "mpjpe_cm": 6.7,
+        "g_mpjpe_cm": 38.64
+      },
+      {
+        "label": "66-Body@30k Zero-Shot",
+        "success": true,
+        "fell": false,
+        "alive_steps": 499,
+        "total_steps": 499,
+        "completion_pct": 100.0,
+        "mpjpe_cm": 6.24,
+        "g_mpjpe_cm": 10.93
+      },
+      {
+        "label": "66-Body@30k 10m Adapted",
+        "success": true,
+        "fell": false,
+        "alive_steps": 499,
+        "total_steps": 499,
+        "completion_pct": 100.0,
+        "mpjpe_cm": 3.68,
+        "g_mpjpe_cm": 9.42
+      }
+    ]
+  }
+}

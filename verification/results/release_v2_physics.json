@@ -1,0 +1,36 @@
+{
+  "legacy": {
+    "reset_drift": 0,
+    "max_abs_from_nominal": {
+      "body_mass": 0.4339538812637329,
+      "body_ipos": 0.050845902413129807,
+      "dof_frictionloss": 0.0,
+      "dof_damping": 0.17456531524658203,
+      "geom_friction": 0.6869235038757324
+    },
+    "max_abs_from_first_lane": {
+      "body_mass": 0.24637863039970398,
+      "body_ipos": 0.06945657730102539,
+      "dof_frictionloss": 0.0,
+      "dof_damping": 0.17947548627853394,
+      "geom_friction": 0.783771276473999
+    }
+  },
+  "nominal": {
+    "reset_drift": 0,
+    "max_abs_from_nominal": {
+      "body_mass": 0.0,
+      "body_ipos": 0.0,
+      "dof_frictionloss": 0.0,
+      "dof_damping": 0.0,
+      "geom_friction": 0.0
+    },
+    "max_abs_from_first_lane": {
+      "body_mass": 0.0,
+      "body_ipos": 0.0,
+      "dof_frictionloss": 0.0,
+      "dof_damping": 0.0,
+      "geom_friction": 0.0
+    }
+  }
+}

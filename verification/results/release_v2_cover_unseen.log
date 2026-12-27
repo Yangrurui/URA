@@ -1,0 +1,4 @@
+/root/PartyMimic/.venv/lib/python3.13/site-packages/mujoco_warp/_src/io.py:713: UserWarning: MULTICCD is enabled, but the scene contains CCD pairs without multicontact support: [('CYLINDER', 'CYLINDER'), ('CYLINDER', 'MESH')]. At most 1 contact will be generated for these pairs.
+  warnings.warn(
+[ZERO-SHOT | fourier_n1 | wav_cross_66_6000] Succ=80.0% Fall=20.0% Comp=84.1% MPJPE=6.31cm G-MPJPE=15.34cm JMAE=0.1615
+[EVAL 0min_240 | wav_cross_66_6000 | rnd 1/1 st=240] Succ=80.0% Fall=20.0% Comp=87.8% MPJPE=5.42cm G-MPJPE=14.68cm JMAE=0.1492 | WM32 nan->nan
