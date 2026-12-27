@@ -13,6 +13,39 @@ from scripts.run_ura_adapt import main
 from ura.adapt import ura_adapt as adapt
 
 
+def setup():
+    """Chronological intervals; nested events are inclusive. Do not initialize CUDA early."""
+    events = []
+    start = time.perf_counter()
+
+    def timed(owner, name):
+        fn = getattr(owner, name)
+        label = owner.__name__.split(".")[-1] + "." + name
+
+        def call(*args, **kwargs):
+            t = time.perf_counter()
+            result = fn(*args, **kwargs)
+            if torch.cuda.is_initialized():
+                torch.cuda.synchronize()
+            events.append(dict(name=label, offset=t - start, elapsed=time.perf_counter() - t))
+            return result
+
+        return patch.object(owner, name, call)
+
+    with ExitStack() as stack:
+        for obj, name in (
+            (torch, "load"), (adapt.WAVTransformer, "from_checkpoint"), (adapt._bf16, "prepare"),
+            (adapt.AdamGeometry, "__init__"), (adapt.BlackBoxTargetEnv, "__init__"),
+            (adapt.BlackBoxTargetEnv, "_capture_step"), (adapt.PartyMimicExternalBridge, "__init__"),
+            (torch.optim.AdamW, "__init__"), (adapt, "evaluate_policy_on_suite"),
+            (adapt, "_collect_target_rollouts"), (adapt, "_eval_target_wm_nse"),
+            (adapt, "_calibrate_wm_on_target"), (adapt, "_imagination_policy_and_critic_update"),
+        ):
+            stack.enter_context(timed(obj, name))
+        main()
+    Path("setup.json").write_text(json.dumps(events, indent=2, allow_nan=False) + "\n")
+
+
 def profile():
     timings = {}
 
@@ -38,6 +71,8 @@ def profile():
 
 def run():
     mode = os.environ["URA_TAPE_MODE"]
+    if mode == "setup":
+        return setup()
     if mode == "profile":
         return profile()
     directory = Path(os.environ["URA_TAPE_DIR"])
