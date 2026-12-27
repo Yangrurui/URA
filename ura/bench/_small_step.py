@@ -136,28 +136,79 @@ def _compile(device):
                 torch.cuda._compile_kernel(_GRADIENT, "update_gradient"))
 
 
+def _mass_layout(m):
+    """Check gather bounds, row length and the symmetry map used by the unrolled products."""
+    import warp as wp
+
+    arrays = (m.M_hinit_i, m.M_colind, m.M_mulm_rowadr, m.M_mulm_col, m.M_mulm_madr)
+    if not all(x.is_contiguous and x.dtype == wp.int32 and x.ndim == 1 for x in arrays):
+        return False
+    row, col, starts, columns, indices = (x.numpy().tolist() for x in arrays)
+    if not (len(row) == len(col) == 279 and len(starts) == 32 and starts[0] == 0
+            and starts[-1] == len(columns) == len(indices) == 527):
+        return False
+    lower = list(zip(row, col, strict=True))
+    if len(set(lower)) != len(lower) or not all(0 <= j <= i < 31 for i, j in lower):
+        return False
+    for i in range(31):
+        a, b = starts[i:i+2]
+        if not 1 <= b - a <= 31 or len(set(columns[a:b])) != b - a:
+            return False
+        for k in range(a, b):
+            j, slot = columns[k], indices[k]
+            if not 0 <= slot < len(lower) or lower[slot] != (max(i, j), min(i, j)):
+                return False
+    return True
+
+
+def _layout(m, d):
+    import warp as wp
+    from mujoco_warp._src import types
+
+    n, e = d.nworld, d.efc
+    blocks = m.block_dim
+    if (n not in (1, 2) or d.njmax != 384 or m.nC != 279 or types.TILE_SIZE_JTDAJ_DENSE != 16
+            or blocks.contact_jac_tiled != 32 or blocks.linesearch_iterative != 32
+            or blocks.update_gradient_cholesky != 64 or blocks.cholesky_factorize_solve != 32
+            or len(m.M_tiles) != 1 or m.M_tiles[0].size != 31 or m.M_tiles[0].elemid.size != 961):
+        return False
+    arrays = (
+        (wp.float32, (n, 384, 32), (e.J,)),
+        (wp.float32, (n, 384), (e.force, e.D, e.aref)),
+        (wp.int32, (n, 384), (e.state,)),
+        (wp.int32, (n,), (d.nefc, d.solver_niter)),
+        (wp.float32, (n, 279), (d.M,)),
+        (wp.float32, (n, 31), (d.qacc, d.qacc_warmstart, d.qfrc_constraint, d.qfrc_smooth, e.Ma)),
+    )
+    if not all(x.is_contiguous and x.dtype == dtype and x.shape == shape
+               for dtype, shape, fields in arrays for x in fields):
+        return False
+    if not all(x.is_contiguous and x.dtype == wp.float32 and x.ndim == 1 and x.size
+               for x in (m.stat.meaninertia, m.opt.tolerance)):
+        return False
+    return _mass_layout(m)
+
+
 def compatible(m, d):
     from mujoco_warp._src import types
     from . import _drive, _spatial
 
-    n = d.nworld
     return (
-        n in (1, 2) and m.nv == 31 and m.nv_pad == 32 and not m.is_sparse
-        and d.njmax == 384 and d.efc.J.shape == (n, 384, 32) and d.efc.force.shape == (n, 384)
+        m.nq == 32 and m.nv == 31 and m.nv_pad == 32 and not m.is_sparse
         and m.opt.integrator == types.IntegratorType.IMPLICITFAST
         and m.opt.solver == types.SolverType.NEWTON and m.opt.cone == types.ConeType.PYRAMIDAL
         and not m.opt.enableflags and not m.opt.disableflags
         and m.opt.graph_conditional and m.opt.iterations > 0
         and m.nbody == 28 and m.njnt == 26 and m.nu == 25 and not m.na
         and not m.ntendon and not m.nflex and not m.has_fluid and _drive.supported(m, d)
-        and _spatial.supported(m)
+        and _spatial.supported(m) and _layout(m, d)
     )
 
 
 def prepare(sim, device):
     from ura.model._bf16 import supported
 
-    if not supported(device) or os.environ.get("URA_SMALL_STEP", "0") != "1":
+    if not supported(device) or os.environ.get("URA_SMALL_STEP", "1") != "1":
         return None
     import mujoco_warp as mjw
     import warp as wp
@@ -165,11 +216,11 @@ def prepare(sim, device):
     if mjw.__version__ != "3.11.0" or wp.__version__ != "1.16.0":
         return None
     m, d = sim.wp_model, sim.wp_data
-    if not compatible(m, d):
-        return None
     try:
+        if not compatible(m, d):
+            return None
         return AdamStep(m, d, _compile(device))
-    except (RuntimeError, OSError) as exc:
+    except (AttributeError, ImportError, RuntimeError, OSError, ValueError) as exc:
         warnings.warn(f"Small-world kernels unavailable, using MuJoCo-Warp: {exc}", RuntimeWarning, stacklevel=2)
         return None
 

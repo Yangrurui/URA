@@ -463,7 +463,7 @@ def _prepare_cuda(cfg):
     # Only compile stateless CUDA sources here. Initialize Warp and touch model
     # buffers on the main thread, with the simulator and its stream in place.
     try:
-        if cfg.collect_num_envs in (1, 2) and os.getenv("URA_SMALL_STEP", "0") == "1":
+        if cfg.collect_num_envs in (1, 2) and os.getenv("URA_SMALL_STEP", "1") == "1":
             from ura.bench import _descent, _small_step
 
             _descent.compile_kernels(device)

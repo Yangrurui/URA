@@ -2,7 +2,10 @@
 
 import argparse
 import json
+import os
+import warnings
 from pathlib import Path
+from unittest.mock import patch
 
 import torch
 import warp as wp
@@ -91,18 +94,51 @@ def actuation(step, scale):
         torch.testing.assert_close(actual, expected, atol=0, rtol=0)
 
 
+def check_fallbacks(sim, device):
+    """Mutate only metadata on disposable test data. No invalid GPU launch is allowed."""
+    model, data = sim.wp_model, sim.wp_data
+    cases = ((model.opt, "iterations", 0), (model.opt, "disableflags", 1),
+             (model.opt, "cone", 1), (model.opt, "solver", 0),
+             (model, "is_sparse", True), (model, "nC", 278), (model, "nq", 31),
+             (data, "nworld", 3), (data, "njmax", 383),
+             (model.block_dim, "contact_jac_tiled", 64),
+             (model.block_dim, "linesearch_iterative", 64))
+    for owner, key, value in cases:
+        with patch.object(owner, key, value):
+            assert not _small_step.compatible(model, data), key
+    noncontiguous = torch.empty(data.nworld, 32, 384, device=device).transpose(1, 2)
+    with patch.object(data.efc, "J", wp.from_torch(noncontiguous)):
+        assert not _small_step.compatible(model, data)
+    invalid_indices = wp.to_torch(model.M_mulm_madr).clone()
+    invalid_indices[-1] = model.nC
+    with patch.object(model, "M_mulm_madr", wp.from_torch(invalid_indices)):
+        assert not _small_step.compatible(model, data)
+    with patch.dict(os.environ, URA_SMALL_STEP="0"):
+        assert _small_step.prepare(sim, device) is None
+    with patch.object(wp, "__version__", "unvalidated"):
+        assert _small_step.prepare(sim, device) is None
+    with warnings.catch_warnings(record=True) as seen, patch.object(
+            _small_step, "_compile", side_effect=RuntimeError("injected compile failure")):
+        warnings.simplefilter("always")
+        assert _small_step.prepare(sim, device) is None
+        assert any("injected compile failure" in str(x.message) for x in seen)
+    assert _small_step.compatible(model, data)
+    return len(cases) + 5
+
+
 def check(width):
     env = make_env(width)
     sim = env._sim_env.sim
     step = _small_step.prepare(sim, torch.device(env.device))
     assert step is not None
+    fallbacks = check_fallbacks(sim, torch.device(env.device))
     for i in range(100):
         body_reductions(step)
         actuation(step, (0, 0.1, 100, 1000)[i % 4])
     for dim in (1, 3, 4, 6):
         for count in (0, 1, 5, 11, 17, 40, 112):
             contacts(step, dim, count)
-    return dict(width=width, samples=100, drive_cases=100, contact_cases=28, atol=0, rtol=0)
+    return dict(width=width, samples=100, fallbacks=fallbacks, drive_cases=100, contact_cases=28, atol=0, rtol=0)
 
 
 @torch.no_grad()

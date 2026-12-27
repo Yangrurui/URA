@@ -49,7 +49,7 @@ def check_torques(sim, samples, targets):
 
 
 @torch.no_grad()
-def check(path, profile, width, steps):
+def check(path, profile, width, steps, require):
     torch.manual_seed(42)
     clips = get_suite_clips("all_20")[:2]
     env = BlackBoxTargetEnv(clips, profile, width, end_hold_frames=0)
@@ -110,6 +110,10 @@ def check(path, profile, width, steps):
             torch.testing.assert_close(getattr(env, key), getattr(other, key), rtol=0, atol=0)
         check_torques(sim, samples, targets)
     assert env._step_graph is not None
+    specialized = env._dynamics is not None
+    if require:
+        assert specialized == (require == "fast" and width in (1, 2))
+        assert (env._goals is not None) == (specialized and width == 2)
     checked_goals = 0
     if getattr(env, "_goals", None) is not None:
         ids = torch.arange(env._motion.num_frames, device=env.device)
@@ -121,7 +125,8 @@ def check(path, profile, width, steps):
         checked_goals = len(ids)
     return dict(steps=steps, width=width, physics_ticks=ticks.item(), resets=resets,
                 torques=ticks.item() * width * 25, fused_readout=op is not None, fused_torque=fused_torque,
-                poison_steps=poisoned, scratch_poison_steps=scratch_steps, goals=checked_goals)
+                poison_steps=poisoned, scratch_poison_steps=scratch_steps, goals=checked_goals,
+                specialized=specialized)
 
 
 if __name__ == "__main__":
@@ -129,8 +134,10 @@ if __name__ == "__main__":
     parser.add_argument("original", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--steps", type=int, default=128)
+    parser.add_argument("--require", choices=("fast", "stock"))
     args = parser.parse_args()
     cases = (("nominal", 1), ("suite_a_worn", 2), ("suite_b_aged", 1), ("suite_b_aged", 10))
-    results = {f"{name}_{width}": check(args.original, name, width, args.steps) for name, width in cases}
+    results = {f"{name}_{width}": check(args.original, name, width, args.steps, args.require)
+               for name, width in cases}
     args.output.write_text(json.dumps(results, indent=2) + "\n")
     print(results)
