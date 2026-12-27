@@ -1,0 +1,206 @@
+{
+  "intervals": {
+    "span_ms": 2.15350390625,
+    "occupied_ms": 1.457544921875,
+    "gaps_ms": 0.695958984375
+  },
+  "kernels": 792,
+  "median_us": 1.248,
+  "kernel_ms": 1.4019780000000002,
+  "under_2us": {
+    "n": 668,
+    "ms": 0.821294
+  },
+  "families": {
+    "other": {
+      "n": 588,
+      "ms": 1.1828
+    },
+    "pointwise": {
+      "n": 172,
+      "ms": 0.1722
+    },
+    "gemm": {
+      "n": 9,
+      "ms": 0.0168
+    },
+    "cat": {
+      "n": 9,
+      "ms": 0.012
+    },
+    "reduce": {
+      "n": 7,
+      "ms": 0.0108
+    },
+    "copy/cast": {
+      "n": 7,
+      "ms": 0.0073
+    }
+  },
+  "scopes": {
+    "unmapped": {
+      "n": 789,
+      "ms": 1.3979
+    },
+    "control": {
+      "n": 3,
+      "ms": 0.004
+    }
+  },
+  "operators": {
+    "unmapped": {
+      "n": 789,
+      "ms": 1.3979
+    },
+    "aten::gather": {
+      "n": 1,
+      "ms": 0.0015
+    },
+    "aten::div": {
+      "n": 1,
+      "ms": 0.0013
+    },
+    "aten::clamp": {
+      "n": 1,
+      "ms": 0.0012
+    }
+  },
+  "transfers": {
+    "Memset (Unknown)": {
+      "n": 56,
+      "ms": 0.0419
+    },
+    "Memcpy DtoD (Device -> Device)": {
+      "n": 15,
+      "ms": 0.0137
+    }
+  },
+  "runtime": {
+    "cudaGraphLaunch": {
+      "n": 1,
+      "ms": 0.947
+    },
+    "cudaDeviceSynchronize": {
+      "n": 2,
+      "ms": 0.9101
+    },
+    "cudaMemcpyAsync": {
+      "n": 15,
+      "ms": 0.0713
+    },
+    "cudaLaunchKernel": {
+      "n": 3,
+      "ms": 0.0427
+    },
+    "cudaStreamIsCapturing": {
+      "n": 1,
+      "ms": 0.0008
+    },
+    "cudaDriverGetVersion": {
+      "n": 1,
+      "ms": 0.0001
+    }
+  },
+  "top_kernels": {
+    "_cfrc_backward_72237d38_cuda_kernel_forward": {
+      "n": 80,
+      "ms": 0.097
+    },
+    "_tile_cholesky_factorize_solve_block__locals__kernel_388edffc_cuda_kernel_forward": {
+      "n": 8,
+      "ms": 0.073
+    },
+    "_linear_momentum_813ce6af_cuda_kernel_forward": {
+      "n": 40,
+      "ms": 0.0612
+    },
+    "_angular_momentum_35b41762_cuda_kernel_forward": {
+      "n": 40,
+      "ms": 0.0595
+    },
+    "_efc_contact_jac_dense__locals__kernel_209c10d2_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0533
+    },
+    "_crb_accumulate_073a11b8_cuda_kernel_forward": {
+      "n": 40,
+      "ms": 0.0526
+    },
+    "_cacc_branch_ffe1d6c4_cuda_kernel_forward": {
+      "n": 8,
+      "ms": 0.0497
+    },
+    "_kinematics_branch_95f8028e_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0483
+    },
+    "_subtree_com_acc_350f0560_cuda_kernel_forward": {
+      "n": 40,
+      "ms": 0.0483
+    },
+    "mul_m_kernel__locals___mul_m_ff3bc617_cuda_kernel_forward": {
+      "n": 8,
+      "ms": 0.03
+    },
+    "_update_gradient_JTDAJ_dense_tiled__locals__kernel_56c6d813_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0298
+    },
+    "_comvel_branch_0f933c58_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0286
+    },
+    "_update_gradient_cholesky__locals__kernel_d941ad5e_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0276
+    },
+    "_linesearch_iterative_kernel__locals__kernel_cdd7fc06_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0256
+    },
+    "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})": {
+      "n": 26,
+      "ms": 0.0252
+    },
+    "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const*, long)#1}>(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>, at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const*, long)#1} const&, bool)::{lambda(int)#1}>(long, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const*, long)#1}>(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>, at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const*, long)#1} const&, bool)::{lambda(int)#1})": {
+      "n": 15,
+      "ms": 0.0208
+    },
+    "_primitive_narrowphase__locals__primitive_narrowphase_f7909f21_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0201
+    },
+    "memcpy32_post": {
+      "n": 23,
+      "ms": 0.0195
+    },
+    "_friction_dof__locals__kernel_b5c3d339_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0164
+    },
+    "_transmission_1c4157e8_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0139
+    },
+    "_M_13671fca_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0136
+    },
+    "_efc_contact_update__locals__kernel_2d4d3d06_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0131
+    },
+    "_apply_ft_1667a928_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0122
+    },
+    "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)": {
+      "n": 13,
+      "ms": 0.0117
+    },
+    "_sensor_vel_e2a1adc2_cuda_kernel_forward": {
+      "n": 4,
+      "ms": 0.0113
+    }
+  }
+}

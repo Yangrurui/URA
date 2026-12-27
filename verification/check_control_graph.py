@@ -57,6 +57,7 @@ def check(path, profile, width, steps):
     op = _rotations.compile_rotation(device) if _bf16.supported(device) else None
     sim = env._sim_env
     data = sim.sim.data
+    fused_torque = getattr(env._control, "fused_torque", False)
     ticks, samples = instrument(env)
     targets = []
     live = env.reset()
@@ -92,7 +93,7 @@ def check(path, profile, width, steps):
         check_torques(sim, samples, targets)
     assert env._step_graph is not None
     return dict(steps=steps, width=width, physics_ticks=ticks.item(), resets=resets,
-                torques=ticks.item() * width * 25, fused_readout=op is not None)
+                torques=ticks.item() * width * 25, fused_readout=op is not None, fused_torque=fused_torque)
 
 
 if __name__ == "__main__":

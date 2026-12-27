@@ -26,7 +26,7 @@ import torch
 if "/root/PartyMimic/src" not in sys.path:
     sys.path.insert(0, "/root/PartyMimic/src")
 
-from ..actuators import vector_control
+from ..actuators import graph_control, vector_control
 from ..fk import DifferentiableFK
 from ..graph import capture
 from ..reference import Reference, initial_frames
@@ -260,10 +260,11 @@ class BlackBoxTargetEnv:
         )
 
         sim = self._sim_env.sim
-        self._graph_control = self._control if (
-            self._replay_readout and sim.use_cuda_graph and not sim.nan_guard.enabled
-            and os.getenv("URA_CONTROL_GRAPH", "1") == "1"
-        ) else None
+        self._graph_control = None
+        if (self._control is not None and self._replay_readout and sim.use_cuda_graph
+                and not sim.nan_guard.enabled and os.getenv("URA_CONTROL_GRAPH", "1") == "1"):
+            self._control = graph_control(self._control, self._motors, sim.data)
+            self._graph_control = self._control
 
     def _apply_hidden_mismatch(self) -> None:
         prof = self._profile
