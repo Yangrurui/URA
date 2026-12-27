@@ -1,0 +1,84 @@
+2026-12-27T13:54:49Z GPU 2 used 15 MiB util  0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi       7.8Gi        39Gi        15Mi        77Gi       115Gi
+75654082560
+109521666048
+2026-12-27T13:54:49Z stock 2 44 START
+2026-12-27T13:55:30Z stock 2 44 DONE
+2026-12-27T13:55:30Z GPU 2 used 15 MiB util  0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        25Gi        21Gi       105Mi        77Gi        97Gi
+94226972672
+109521666048
+2026-12-27T13:55:30Z v8 2 44 START
+2026-12-27T13:56:04Z v8 2 44 DONE
+2026-12-27T13:56:04Z GPU 2 used 15 MiB util  0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        26Gi        21Gi       105Mi        77Gi        97Gi
+94918701056
+109521666048
+2026-12-27T13:56:04Z v7 2 44 START
+2026-12-27T13:56:48Z v7 2 44 DONE
+2026-12-27T13:56:48Z GPU 2 used 15 MiB util  0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        25Gi        22Gi       105Mi        77Gi        98Gi
+93598986240
+109521666048
+2026-12-27T13:56:48Z original 2 44 START
+2026-12-27T14:07:38Z original 2 44 DONE
+2026-12-27T14:07:38Z GPU 2 used 15 MiB util  0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        20Gi        29Gi        85Mi        76Gi       103Gi
+86536953856
+109521666048
+2026-12-27T14:07:38Z original 2 50 START
+2026-12-27T14:18:58Z original 2 50 DONE
+2026-12-27T14:18:58Z GPU 2 used 15 MiB util  0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        26Gi        22Gi       105Mi        76Gi        97Gi
+94029320192
+109521666048
+2026-12-27T14:18:58Z v7 2 50 START
+2026-12-27T14:19:42Z v7 2 50 DONE
+2026-12-27T14:19:42Z GPU 2 used 15 MiB util  0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        26Gi        22Gi       105Mi        76Gi        97Gi
+94113873920
+109521666048
+2026-12-27T14:19:42Z v8 2 50 START
+2026-12-27T14:20:17Z v8 2 50 DONE
+2026-12-27T14:20:17Z GPU 2 used 15 MiB util  0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        25Gi        22Gi       105Mi        76Gi        98Gi
+93599580160
+109521666048
+2026-12-27T14:20:17Z stock 2 50 START
+2026-12-27T14:20:58Z stock 2 50 DONE
+2026-12-27T14:20:58Z GPU 2 used 15 MiB util  0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        22Gi        26Gi        95Mi        75Gi       101Gi
+89066590208
+109521666048
+2026-12-27T14:20:58Z stock 2 56 START
+2026-12-27T14:21:39Z stock 2 56 DONE
+2026-12-27T14:21:39Z GPU 2 used 15 MiB util  0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        23Gi        25Gi        87Mi        76Gi       100Gi
+90007859200
+109521666048
+2026-12-27T14:21:39Z v8 2 56 START
+2026-12-27T14:22:14Z v8 2 56 DONE
+2026-12-27T14:22:14Z GPU 2 used 15 MiB util  0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        26Gi        22Gi       105Mi        76Gi        97Gi
+94007545856
+109521666048
+2026-12-27T14:22:14Z v7 2 56 START
+2026-12-27T14:22:58Z v7 2 56 DONE
+2026-12-27T14:22:58Z GPU 2 used 15 MiB util  0%
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        27Gi        21Gi       105Mi        76Gi        96Gi
+94796808192
+109521666048
+2026-12-27T14:22:58Z original 2 56 START
+2026-12-27T14:34:50Z original 2 56 DONE
