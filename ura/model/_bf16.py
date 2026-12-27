@@ -263,3 +263,51 @@ def rotate(op, x, positions):
                and not t.requires_grad for t in positions):
         return None
     return _RoPE.apply(x, positions[0].bfloat16(), positions[1].bfloat16(), kernel)
+
+
+class FrozenLinear(torch.nn.Module):
+    """Cast frozen linear weights once per rollout instead of once per layer invocation."""
+
+    def __init__(self, wav, fn):
+        super().__init__()
+        self.wav = wav
+        self.fn = fn
+
+    def forward(self, *args):
+        return self.fn(self.wav, *args)
+
+    def _pack(self, params, roles):
+        for i in range(len(self.wav.layers)):
+            for role in roles:
+                prefix = f"wav.layers.{i}.{role}."
+                params[prefix + "_qkv"] = torch.cat([params[prefix + f"w_{k}.weight"] for k in "qkv"])
+                params[prefix + "ffn._gate_up"] = torch.cat([
+                    params[prefix + f"ffn.w_{k}.weight"] for k in ("gate", "up")
+                ])
+
+    def run(self, *args, policy=False):
+        # Do not convert RMSNorm, the state buffers or the FP32 critic update.
+        # Capture these casts inside the graph so calibration changes are visible.
+        used = set(self.wav.context_parameters())
+        if policy:
+            used.update(self.wav.world_model_parameters())
+            used.update(self.wav.value_parameters())
+        params = {
+            f"{name}.{key}": param.bfloat16()
+            for name, layer in self.named_modules() if isinstance(layer, torch.nn.Linear)
+            for key, param in layer.named_parameters() if param in used and not param.requires_grad
+        }
+        cfg = self.wav.cfg
+        if (getattr(self.wav, "_rotations", None) is not None and (not policy or len(args[2]["state_0"]) == 32)
+                and (cfg.d_model, cfg.d_ff) == (256, 1024) and not any(p.requires_grad for p in used)):
+            self._pack(params, ("wm", "ctx") if policy else ("ctx",))
+        return torch.func.functional_call(self, params, args)
+
+
+def predict(fn, wav, batch, kappa, mask, scale, bf16):
+    args = batch, kappa, mask, scale, bf16
+    if (bf16 and getattr(wav, "_rotations", None) is not None and len(batch["state_0"]) == 64
+            and os.getenv("URA_PACK_CALIBRATION", "1") == "1"
+            and not any(p.requires_grad for p in wav.context_parameters())):
+        return FrozenLinear(wav, fn).run(*args)
+    return fn(wav, *args)

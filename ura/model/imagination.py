@@ -6,6 +6,7 @@ import torch
 from torch.nn import functional as F
 
 from ura import _rotations
+from . import _bf16
 from ura.interfaces import WAVState, history_groups, integrate_state
 from .external_policy_bridge import compute_pm_goal_from_ref
 from .rewards import compute_imagined_return, compute_td_lambda_targets, compute_tracking_reward_and_done
@@ -84,46 +85,11 @@ def _trajectory_reward(fk, ref, morph, frames, shift, rows, cfg, forcing):
     return rewards.view(horizon, width), dones.view(horizon, width)
 
 
-class _FrozenRollout(torch.nn.Module):
-    """Cast frozen linear weights once per rollout instead of once per layer invocation."""
-
-    def __init__(self, wav):
-        super().__init__()
-        self.wav = wav
-
-    def forward(self, *args):
-        return _unroll(self.wav, *args)
-
-    def _pack(self, params):
-        for i in range(len(self.wav.layers)):
-            for role in ("wm", "ctx"):
-                prefix = f"wav.layers.{i}.{role}."
-                params[prefix + "_qkv"] = torch.cat([params[prefix + f"w_{k}.weight"] for k in "qkv"])
-                params[prefix + "ffn._gate_up"] = torch.cat([
-                    params[prefix + f"ffn.w_{k}.weight"] for k in ("gate", "up")
-                ])
-
-    def run(self, *args):
-        # Do not convert RMSNorm, the state buffers or the FP32 critic update.
-        # Capture these casts inside the graph so calibration changes are visible.
-        used = set(self.wav.calibration_parameters()) | set(self.wav.value_parameters())
-        params = {
-            f"{name}.{key}": param.bfloat16()
-            for name, layer in self.named_modules() if isinstance(layer, torch.nn.Linear)
-            for key, param in layer.named_parameters() if param in used and not param.requires_grad
-        }
-        cfg = self.wav.cfg
-        if (getattr(self.wav, "_rotations", None) is not None and len(args[2]["state_0"]) == 32
-                and (cfg.d_model, cfg.d_ff) == (256, 1024) and not any(p.requires_grad for p in used)):
-            self._pack(params)
-        return torch.func.functional_call(self, params, args)
-
-
 def imagine(wav, env, fk, starts, cfg, reward_cfg, bridge=None, *, pretraining=False, motion=None):
     args = env, fk, starts, cfg, reward_cfg, bridge, pretraining, motion
     if not pretraining and bridge is not None and cfg.use_bf16 and starts["state_0"].is_cuda:
         with _rotations.using(getattr(wav, "_rotations", None)):
-            return _FrozenRollout(wav).run(*args)
+            return _bf16.FrozenLinear(wav, _unroll).run(*args, policy=True)
     return _unroll(wav, *args)
 
 

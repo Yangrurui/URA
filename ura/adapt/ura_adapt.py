@@ -223,7 +223,7 @@ def _calibrate_wm_on_target(
 
     def backward(win):
         with _rotations.using(getattr(wav, "_rotations", None)):
-            loss, _, _ = prediction_loss(wav, win, kappa_r, slot_mask, length_scale, use_bf16)
+            loss, _, _ = _bf16.predict(prediction_loss, wav, win, kappa_r, slot_mask, length_scale, use_bf16)
         loss.backward()
         return loss.detach()
 
@@ -281,7 +281,7 @@ def _eval_target_wm_nse(
         return scores | missing
     def predict(batch):
         with _rotations.using(getattr(wav, "_rotations", None)):
-            return open_loop(wav, batch, kappa_r, slot_mask, length_scale, use_bf16)
+            return _bf16.predict(open_loop, wav, batch, kappa_r, slot_mask, length_scale, use_bf16)
 
     predicted = predict(win) if replay is None else replay(predict, win)
     return {f"target_{k}": v for k, v in prediction_metrics(predicted, win, slot_mask, horizons).items()}
