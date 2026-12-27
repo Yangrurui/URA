@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adam V2 · URA 适配计时与跟踪误差</title>
+<style>
+:root {color-scheme:light dark;--ink:var(--foreground,light-dark(#15202d,#e5ebf2));--dim:var(--muted-foreground,light-dark(#536071,#a0afbe));--line:var(--border,light-dark(#d9dfe7,#384758));--old:var(--chart-2,light-dark(#5968ae,#99a8fa));--new:var(--chart-1,light-dark(#047768,#4dd4be));--goal:var(--warning,light-dark(#9e4e0c,#ffc582))}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.55 var(--font-sans,system-ui,"WenQuanYi Zen Hei",sans-serif);font-variant-numeric:tabular-nums}
+main{max-width:850px;margin:auto}
+header,.row,nav,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,.row{justify-content:space-between}
+h2{font-size:15px;margin:0;font-weight:650}
+small,p,.legend,label{color:var(--dim);font-size:12px}
+p{margin:5px 0}
+nav{gap:3px}
+button,select{color:inherit;font:inherit;border-radius:calc(var(--radius,10px)*.65);background:none;cursor:pointer}
+button{border:1px solid transparent;padding:3px 9px;font-size:12px;color:var(--dim)}
+button[aria-pressed=true],select{border:1px solid var(--line);color:var(--ink)}
+select{font-size:13px;padding:3px 6px}
+:focus-visible{outline:2px solid var(--ring,var(--new));outline-offset:2px}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.metrics b{white-space:nowrap;display:block;font-weight:650;font-size:clamp(21px,4.5vw,29px);letter-spacing:-.045em;line-height:1.3}
+.metrics div:first-child b{color:var(--new)}
+section{border-top:1px solid var(--line);padding:12px 0 9px}
+.legend{gap:12px}
+.legend i{display:inline-block;margin-right:4px;width:8px;height:8px;border-radius:50%}
+.older{background:var(--old)}
+.newer{background:var(--new)}
+.bars{display:grid;gap:10px;margin:12px 0}
+.group{display:grid;grid-template-columns:88px 1fr;align-items:center;gap:8px;font-size:13px}
+.barpair{position:relative;display:grid;gap:4px;padding-right:43px}
+.track{position:relative;height:10px}
+.bar{height:100%;border-radius:2px;position:relative}
+.bar span{white-space:nowrap;position:absolute;left:calc(100% + 5px);top:-5px;font-size:12px}
+#budget{color:var(--goal)}
+.tablebox{overflow-x:auto}
+#scenario{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+input{accent-color:var(--new);max-width:124px}
+#estimate{font-size:13px;color:var(--ink)}
+.grid{margin-top:3px;display:flex;align-items:stretch;gap:3px}
+#scale{position:relative;width:22px;color:var(--dim);font-size:10px;flex-shrink:0}
+#scale span{position:absolute;line-height:10px;right:0}
+#plot{flex:1;background:linear-gradient(to bottom,transparent 7px,var(--line) 7px 8px,transparent 8px 52px,var(--line) 52px 53px,transparent 53px 97px,var(--line) 97px 98px,transparent 98px)}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;margin:7px 0 4px}
+td,th{text-align:right;padding:5px 0 5px 10px}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+th{font-size:12px;font-weight:500;color:var(--dim);border-bottom:1px solid var(--line)}
+tr:last-child td{font-weight:650;color:var(--new)}
+#plot{height:122px;display:grid;grid-template-columns:repeat(18,minmax(0,1fr));margin:0}
+#plot button{height:122px;padding:0;position:relative;min-width:0}
+#plot button[aria-pressed=true]{background:color-mix(in srgb,var(--new) 7%,transparent)}
+#plot i,#plot em{position:absolute;left:50%;display:block;transform:translate(-50%,-50%);width:7px;height:7px;border-radius:100%}
+#plot .older{background:none;border:2px solid var(--old);width:9px;height:9px}
+#plot em{transform:none;width:1px;border-radius:0;background:var(--dim);opacity:.65}
+#plot span{font-size:10px;position:absolute;bottom:0;left:50%;transform:translateX(-50%)}
+#details,#interval{min-height:20px;font-size:13px}
+#quality{margin-top:5px}
+@media(max-width:450px){.metrics{gap:3px}.metrics small{font-size:11px}td,th{font-size:12px;padding-left:7px}.group{grid-template-columns:76px 1fr}.bar span{font-size:11px}#plot i{width:5px;height:5px}.legend{gap:8px}}
+</style>
+<main>
+<header><h2>Adam V2 · 4 分钟仿真交互</h2>
+<nav aria-label="查看测试组"><button id="confirmation" aria-pressed="true">同机四组</button><button id="paired" aria-pressed="false">首轮对照</button></nav></header>
+<div class="metrics">
+<div><small>相对原版</small><b id="ratio"></b></div>
+<div><small>v8 耗时中位数</small><b id="wall"></b></div>
+<div><small>100 倍的预算</small><b id="budget"></b></div>
+</div>
+<p id="context"></p>
+<div class="tablebox"><table>
+<thead><tr><th>版本</th><th>耗时 (s)</th><th>全局均值 (cm)</th><th>完播</th><th>严格成功</th></tr></thead>
+<tbody id="table"></tbody></table></div>
+<p id="quality"></p>
+<section>
+<div class="row"><h2>分项耗时中位数 · 秒</h2><div class="legend"><span><i class="older"></i>v7</span><span><i class="newer"></i>v8</span></div></div>
+<div class="bars" id="bars"></div>
+<p>3 个种子分别计时。牛顿求解已包含在物理步里。</p>
+<label id="scenario">假设物理耗时再降 <b id="discount"></b>
+<input type="range" id="saving" aria-label="物理耗时减少百分比" min="0" max="100" step="5" value="100">
+<span id="estimate"></span></label>
+<p>按其他耗时不变估算，实际性能还受并行和计时开销影响。</p>
+</section>
+<section>
+<div class="row"><h2>全局位置误差 · 越低越好</h2>
+<label>对照组 <select id="base" aria-label="误差参照版本"></select></label></div>
+<div class="row"><div class="legend"><span id="legend"></span><span><i class="newer"></i>v8</span></div><small id="range"></small></div>
+<div class="grid"><div id="scale"></div><div id="plot" aria-label="各随机种子对照。选择圆点查看该种子的数值"></div></div>
+<div id="details" aria-live="polite"></div>
+<p id="interval"></p>
+</section>
+</main>
+<script type="application/json" id="receipts">{"confirmation":{"compare":{"original":{"ci95_ratio_of_medians":[20.076030534351144,21.335740072202164],"error_changes":{"global_cm":{"ci95_mean":[-15.135985944006178,-1.8612268898222182],"improved":12,"mean":-8.404660638835695},"local_cm":{"ci95_mean":[-0.16845913810862434,0.09635088758336173],"improved":11,"mean":-0.03438925163613425}},"median_ratio":20.658607603681574,"ratio_of_medians":20.962453646477133,"ratio_range":[19.820574886535557,22.646070975918885]},"stock":{"ci95_ratio_of_medians":[1.1781874039938556,1.2069344210856605],"error_changes":{"global_cm":{"ci95_mean":[-21.335085646973717,0.16958382394578722],"improved":9,"mean":-10.171145035160912},"local_cm":{"ci95_mean":[-0.22472112129131952,0.15379198723369175],"improved":9,"mean":-0.029125271572007075}},"median_ratio":1.1974169837152469,"ratio_of_medians":1.197929542645241,"ratio_range":[1.1482602118003027,1.2172955974842767]},"v7":{"ci95_ratio_of_medians":[1.2515771657178025,1.2938813349814589],"error_changes":{"global_cm":{"ci95_mean":[-9.018066856596205,4.20623595515887],"improved":9,"mean":-2.4413700732919903},"local_cm":{"ci95_mean":[-0.1141022683845626,0.2514824892083804],"improved":7,"mean":0.07163704269462162}},"median_ratio":1.2757213151420264,"ratio_of_medians":1.2725587144622992,"ratio_range":[1.2305597579425116,1.3162287480680062]}},"rows":{"42":{"original":42.263,"stock":54.9808,"v7":54.6207,"v8":32.7403},"43":{"original":57.6109,"stock":91.4313,"v7":41.6427,"v8":22.1141},"44":{"original":52.4126,"stock":53.5205,"v7":30.9949,"v8":56.8121},"45":{"original":46.7859,"stock":54.1658,"v7":37.4767,"v8":28.7154},"46":{"original":48.5846,"stock":22.9767,"v7":31.1876,"v8":29.0988},"47":{"original":33.938,"stock":31.3019,"v7":21.9361,"v8":33.256},"48":{"original":68.9471,"stock":42.7801,"v7":62.2723,"v8":53.2547},"49":{"original":36.1231,"stock":80.5728,"v7":40.4951,"v8":44.6084},"50":{"original":46.8985,"stock":56.7494,"v7":61.8722,"v8":36.9619},"51":{"original":67.48,"stock":37.606,"v7":37.1546,"v8":37.8532},"52":{"original":28.5934,"stock":44.9065,"v7":38.4818,"v8":25.7636},"53":{"original":45.9168,"stock":54.5969,"v7":27.9788,"v8":19.6025},"54":{"original":30.0279,"stock":58.231,"v7":27.9183,"v8":34.6165},"55":{"original":33.1778,"stock":26.3403,"v7":35.6306,"v8":39.9718},"56":{"original":82.6197,"stock":26.6843,"v7":44.6874,"v8":57.4712},"57":{"original":36.5608,"stock":62.4968,"v7":28.3039,"v8":47.1684},"58":{"original":25.9503,"stock":30.8654,"v7":33.4121,"v8":36.9089},"59":{"original":44.6478,"stock":30.1286,"v7":65.1334,"v8":40.3368}},"stats":{"original":{"count":18,"finished":18,"mean_global_cm":46.029906802707245,"medians":{"final_nse_32":0.02869,"global_cm":45.28229981660843,"joint_mae_rad":0.08504427969455719,"local_cm":4.743875749409199,"reduction_pct":68.70784394834368,"seconds":678.345,"zero_shot_cm":143.56133341789246},"range_s":[642.01,732.41],"success":0},"stock":{"count":18,"finished":18,"mean_global_cm":47.79639119903246,"medians":{"final_nse_32":0.02646,"global_cm":49.213503301143646,"joint_mae_rad":0.08522117882966995,"local_cm":4.673375748097897,"reduction_pct":65.71952461373525,"seconds":38.765,"zero_shot_cm":143.56133937835693},"range_s":[37.7,39.77],"success":1},"v7":{"count":18,"finished":18,"mean_global_cm":40.066616237163544,"medians":{"final_nse_32":0.027545,"global_cm":37.315648794174194,"joint_mae_rad":0.08285797759890556,"local_cm":4.591255076229572,"reduction_pct":74.00716992964092,"seconds":41.18,"zero_shot_cm":143.56132745742798},"range_s":[40.3,42.79],"success":2},"v8":{"count":18,"finished":18,"mean_global_cm":37.62524616387155,"medians":{"final_nse_32":0.023665,"global_cm":36.93539500236511,"joint_mae_rad":0.08278896287083626,"local_cm":4.7192709520459175,"reduction_pct":74.77292637061777,"seconds":32.36,"zero_shot_cm":143.56132745742798},"range_s":[31.56,33.15],"success":0}}},"paired":{"compare":{"original":{"ci95_ratio_of_medians":[20.73754354081478,21.737123643588564],"error_changes":{"global_cm":{"ci95_mean":[1.9730496737692091,20.02173860867818],"improved":6,"mean":11.137502971622679},"local_cm":{"ci95_mean":[-0.1408650643295712,0.23131583713822895],"improved":10,"mean":0.04046041932370928}},"median_ratio":21.30115841963419,"ratio_of_medians":21.06412026384415,"ratio_range":[19.565151971110442,22.971338582677166]},"v7":{"ci95_ratio_of_medians":[1.2681887366818876,1.2986284289276808],"error_changes":{"global_cm":{"ci95_mean":[-15.351072947184244,16.905733777417076],"improved":5,"mean":3.9854247536924152},"local_cm":{"ci95_mean":[-0.2558971651726299,0.09970288309786055],"improved":9,"mean":-0.0755664168132676}},"median_ratio":1.2825250576936407,"ratio_of_medians":1.2833256634453136,"ratio_range":[1.2373035066505442,1.3215748031496064]}},"rows":{"42":{"original":32.8883,"v7":66.6857,"v8":64.7539},"43":{"original":29.4124,"v7":37.7458,"v8":54.1218},"44":{"original":45.4967,"v7":63.3721,"v8":77.2165},"45":{"original":38.9318,"v7":186.4343,"v8":50.9888},"46":{"original":28.3251,"v7":58.0245,"v8":54.8075},"47":{"original":29.1131,"v7":49.8252,"v8":62.5085},"48":{"original":52.4211,"v7":31.6558,"v8":49.4782},"49":{"original":38.9,"v7":22.9791,"v8":34.4472},"50":{"original":57.9209,"v7":56.4324,"v8":43.7241},"51":{"original":59.0796,"v7":35.6034,"v8":42.329},"52":{"original":48.5967,"v7":36.7724,"v8":82.3506},"53":{"original":79.5542,"v7":20.6769,"v8":52.9447},"54":{"original":64.0966,"v7":47.4178,"v8":70.0085},"55":{"original":28.0762,"v7":38.7181,"v8":49.3603},"56":{"original":52.8854,"v7":65.0873,"v8":64.1414},"57":{"original":21.7439,"v7":36.333,"v8":59.1187},"58":{"original":38.0908,"v7":32.915,"v8":41.5092},"59":{"original":53.0495,"v7":40.6412,"v8":45.2486}},"stats":{"original":{"count":18,"finished":18,"mean_global_cm":44.36568924122386,"medians":{"final_nse_32":0.02835,"global_cm":42.21426248550415,"joint_mae_rad":0.08275550603866577,"local_cm":4.683664068579674,"reduction_pct":70.59496190354103,"seconds":686.585,"zero_shot_cm":143.56133341789246},"range_s":[649.26,749.02],"success":0},"v7":{"count":18,"finished":18,"mean_global_cm":51.51776745915413,"medians":{"final_nse_32":0.023675,"global_cm":39.67965394258499,"joint_mae_rad":0.0841018483042717,"local_cm":4.7842031344771385,"reduction_pct":72.36048996254281,"seconds":41.83,"zero_shot_cm":143.56132745742798},"range_s":[40.8,43.29],"success":1},"v8":{"count":18,"finished":18,"mean_global_cm":55.50319221284654,"medians":{"final_nse_32":0.02699,"global_cm":53.533223271369934,"joint_mae_rad":0.08282235264778137,"local_cm":4.567880742251873,"reduction_pct":63.80171172532745,"seconds":32.595,"zero_shot_cm":143.5613512992859},"range_s":[31.75,33.89],"success":0}}},"profiles":{"v7":[14.574352277908474,11.130599648624658,5.63402648551017,4.252154136542231],"v8":[13.06973269674927,5.389204000644386,3.148099177390337,3.6111665018834174]}}</script>
+<script>
+const data=JSON.parse(document.getElementById("receipts").textContent), $=id=>document.getElementById(id)
+const labels={original:"原版",v7:"v7",stock:"v8 常规物理",v8:"v8"}
+const f=new Intl.NumberFormat("en",{minimumFractionDigits:2,maximumFractionDigits:2}).format, signed=x=>(x>0?"+":"")+f(x)
+const names=["策略与价值","全部物理步","牛顿求解","模型校准"]
+const pair=data.profiles, scale=Math.max(...pair.v7,...pair.v8)
+$("bars").innerHTML=names.map((name,i)=>{
+ const bar=(v,k)=>'<div class="track"><div class="bar '+k+'" style="width:'+100*v/scale+'%"><span>'+f(v)+'</span></div></div>'
+ return '<div class="group"><span>'+name+'</span><div class="barpair">'+bar(pair.v7[i],"older")+bar(pair.v8[i],"newer")+'</div></div>'
+}).join("")
+let current,seed="42"
+function display(group){
+ current=data[group]
+ const {stats,compare}=current, orig=stats.original, latest=stats.v8
+ const fresh=group==="confirmation"
+ for (const name of ["confirmation","paired"]) $(name).setAttribute("aria-pressed",String(group===name))
+ $("ratio").textContent=f(compare.original.ratio_of_medians)+"×"
+ $("wall").textContent=f(latest.medians.seconds)+" s"
+ $("budget").textContent=f(orig.medians.seconds/100)+" s"
+ $("context").textContent=(fresh?"4 组均为本轮实测":"原版为历史存档，v7 和 v8 为首轮复测")+"。每组 18 个种子，单次适配计时含前后评测。"
+ const arms=Object.keys(labels).filter(a=>stats[a])
+ $("table").innerHTML=arms.map(a=>{
+  const s=stats[a]
+  return "<tr><td>"+labels[a]+"</td><td>"+f(s.medians.seconds)+"</td><td>"+f(s.mean_global_cm)+"</td><td>"+s.finished+"/18</td><td>"+s.success+"/18</td></tr>"
+ }).join("")
+ $("quality").textContent="严格成功还要求全程最大全局误差不超过本体尺度的 50%。"
+ $("base").replaceChildren(...arms.filter(a=>a!=="v8").map(a=>new Option(labels[a],a)))
+ $("base").value=fresh?"stock":"v7"
+ differences()
+ estimate()
+}
+function estimate(){
+ const p=Number($("saving").value)
+ const wall=current.stats.v8.medians.seconds-pair.v8[1]*p/100
+ $("discount").textContent=p+"%"
+ $("estimate").textContent="估算 "+f(wall)+" s，约为原版速度的 "+f(current.stats.original.medians.seconds/wall)+" 倍"
+}
+$("saving").oninput=estimate
+function differences(){
+ const {rows,compare}=current, base=$("base").value
+ const top=Math.ceil(Math.max(...Object.values(rows).flatMap(r=>[r.v8,r[base]]))/10)*10
+ const y=v=>98-90*v/top
+ $("legend").innerHTML='<i class="older"></i>'+labels[base]
+ $("range").textContent="纵轴 cm · 横轴为种子"
+ $("scale").innerHTML=[top,top/2,0].map(v=>'<span style="top:'+(y(v)-5)+'px">'+v+'</span>').join("")
+ const plot=$("plot")
+ plot.replaceChildren()
+ const focus=k=>{
+  seed=k
+  for(const b of plot.children)b.setAttribute("aria-pressed",String(b.dataset.seed===k))
+  const r=rows[k]
+  $("details").textContent="种子 "+k+"　"+labels[base]+" "+f(r[base])+" → v8 "+f(r.v8)+" cm　("+signed(r.v8-r[base])+")"
+ }
+ for(const [k,r] of Object.entries(rows)){
+  const b=document.createElement("button"),a=y(r[base]),z=y(r.v8)
+  b.dataset.seed=k
+  b.setAttribute("aria-label","种子 "+k+"，"+labels[base]+" "+f(r[base])+"，v8 "+f(r.v8)+" 厘米")
+  b.innerHTML='<em style="top:'+Math.min(a,z)+'px;height:'+Math.abs(a-z)+'px"></em><i class="older" style="top:'+a+'px"></i><i class="newer" style="top:'+z+'px"></i><span>'+k+'</span>'
+  b.onclick=b.onfocus=b.onmouseenter=()=>focus(k)
+  plot.append(b)
+ }
+ focus(seed)
+ const err=compare[base].error_changes.global_cm
+ $("interval").textContent="v8 相对 "+labels[base]+" 的配对均值差 "+signed(err.mean)+" cm，95% 区间 ["+err.ci95_mean.map(signed).join(", ")+"]。"
+}
+$("confirmation").onclick=()=>display("confirmation")
+$("paired").onclick=()=>display("paired")
+$("base").onchange=differences
+display(data.confirmation?"confirmation":"paired")
+</script>
+</html>
