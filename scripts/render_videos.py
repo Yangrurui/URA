@@ -30,9 +30,12 @@ from ura.paths import PATHS, ensure_partymimic_on_path
 
 ensure_partymimic_on_path()
 
-import warp as wp
-
-wp.config.log_level = wp.LOG_WARNING
+try:
+    import warp as wp
+    if hasattr(wp, "LOG_WARNING"):
+        wp.config.log_level = wp.LOG_WARNING
+except ImportError:
+    pass
 
 from scripts.run_step3_unseen_policy import UnseenTargetEnv, trace_unseen
 from ura.bench.evaluation import trace_blackbox

@@ -21,9 +21,13 @@ from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 import torch
-import warp as wp
 
-wp.config.log_level = wp.LOG_WARNING
+try:
+    import warp as wp
+    if hasattr(wp, "LOG_WARNING"):
+        wp.config.log_level = wp.LOG_WARNING
+except ImportError:
+    pass
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from ura.paths import ensure_partymimic_on_path
 

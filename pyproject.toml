@@ -74,6 +74,7 @@ include = ["ura*", "scripts*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = [".", "tests"]
 addopts = "-q"
 filterwarnings = [
     "ignore::DeprecationWarning",
