@@ -60,11 +60,11 @@ jobs:
         run: |
           python3 -m pip install --upgrade pip
           python3 -m pip install --index-url https://download.pytorch.org/whl/cpu torch
-          python3 -m pip install -e ".[dev]" --no-build-isolation
+          python3 -m pip install -e ".[dev,video]" --no-build-isolation
 
       - name: Run CPU-compatible unit tests
         run: |
-          CUDA_VISIBLE_DEVICES="" python3 -m pytest \
+          CUDA_VISIBLE_DEVICES="" python3 -m pytest -v --tb=short \
             tests/test_paths.py \
             tests/test_algebra.py \
             tests/test_buffers.py \
