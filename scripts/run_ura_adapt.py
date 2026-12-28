@@ -9,6 +9,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from ura.cli import add_scalars
+from ura.paths import PATHS
 from ura.adapt.ura_adapt import AdaptConfig, run_ura_adaptation
 
 
@@ -36,7 +37,7 @@ def main() -> None:
     p.add_argument("--no_bf16", dest="use_bf16", action="store_false")
     p.add_argument("--wav_ckpt", type=str, default=None)
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--save_dir", type=str, default="/root/autodl-tmp/URA-repro-data/adapt_runs/run")
+    p.add_argument("--save_dir", type=str, default=str(PATHS.default_adapt_cli_dir))
     options = vars(p.parse_args())
     options.pop("generalist")  # Default behavior without a specialist clip.
     specialist = options["specialist_clip_id"] = options.pop("specialist_dance")

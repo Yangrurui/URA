@@ -25,7 +25,9 @@ import warp as wp
 
 wp.config.log_level = wp.LOG_WARNING
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, "/root/PartyMimic/src")
+from ura.paths import ensure_partymimic_on_path
+
+ensure_partymimic_on_path()
 
 from ura.adapt.collection import ActorHistory, collect_zoo
 from ura.adapt.ura_adapt import (

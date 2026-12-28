@@ -26,7 +26,9 @@ import torch
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, "/root/PartyMimic/src")
+from ura.paths import PATHS, ensure_partymimic_on_path
+
+ensure_partymimic_on_path()
 
 import warp as wp
 
@@ -45,7 +47,7 @@ from ura.interfaces import canonical_to_native
 from ura.model import PartyMimicExternalBridge, WAVTransformer
 from ura.zoo.registry import get_robot_entry
 
-OUT_DIR = os.getenv("URA_RENDER_DIR", "/root/autodl-tmp/URA-repro-data/videos")
+OUT_DIR = str(PATHS.render_dir)
 FFMPEG_BIN = imageio_ffmpeg.get_ffmpeg_exe()
 
 
@@ -559,7 +561,7 @@ def render_split_video(
     }
 
 
-DATA = Path("/root/autodl-tmp/URA-repro-data")
+DATA = PATHS.data_root
 SCALE = DATA / "phase5_1a_scale30k"
 ADAPTED = (34, 197, 94)
 BASELINE = (239, 68, 68)
@@ -622,7 +624,7 @@ def main() -> None:
             rollout_adam_v2(clip, profile, None, "BEFORE: Zero-Shot 250k Adam V2", color),
             rollout_adam_v2(clip, profile, str(checkpoint), "AFTER: URA 4-min Adapted", ADAPTED),
         ]
-        xml = "/root/PartyMimic/assets/adam_v2/adam2_0731.xml"
+        xml = str(PATHS.adam_v2_mjcf)
         summary[filename] = _export(filename, xml, traces, f"Adam V2 | {title} | {clip}", distance, height)
     for key, (filename, robot, clip, distance, height, label, path, upd) in UNSEEN_VIDEOS.items():
         if key not in only:

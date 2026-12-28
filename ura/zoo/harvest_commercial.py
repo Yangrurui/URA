@@ -50,8 +50,9 @@ from ura.morphology import (
     slot_parameters,
     slot_group as _slot_to_group,
 )
+from ura.paths import PATHS
 
-ZOO_DATA_ROOT = Path("/root/autodl-tmp/URA-repro-data/robot_zoo")
+ZOO_DATA_ROOT = PATHS.zoo_data_root
 SOURCES_ROOT = ZOO_DATA_ROOT / "sources"
 COMMERCIAL_DIR = ZOO_DATA_ROOT / "commercial"
 COMMERCIAL_MANIFEST = COMMERCIAL_DIR / "commercial_manifest.json"
@@ -186,7 +187,7 @@ COMMERCIAL_SPECS: list[dict[str, Any]] = [
     ),
     _model(
         "pndbotics_adam_sp", "PNDbotics", "Adam SP (29-DoF)", "train", 1.68,
-        "/root/wmrl_rua_ws/assets/adam_sp_29dof_raw/xml/adam_sp.xml",
+        str(PATHS.wmrl_assets / "adam_sp_29dof_raw/xml/adam_sp.xml"),
         joint_to_slot={
             **_paired(_LEG),
             "waist_roll_joint": "waist_roll",
@@ -224,7 +225,7 @@ COMMERCIAL_SPECS: list[dict[str, Any]] = [
     ),
     _model(
         "engineai_pm01", "EngineAI", "PM01 (24-DoF)", "train", 1.38,
-        "/root/MotiForgeAssets/robots/engineai_pm01/pm.xml",
+        str(PATHS.motiforge_assets / "robots/engineai_pm01/pm.xml"),
         joint_to_slot={
             **_ENGINE_LEG,
             "J12_WAIST_YAW": "waist_yaw",
@@ -243,7 +244,7 @@ COMMERCIAL_SPECS: list[dict[str, Any]] = [
     ),
     _model(
         "engineai_t800", "EngineAI", "T800 (25-DoF)", "train", 1.78,
-        "/root/MotiForgeAssets/robots/engineai_t800/xml/serial_t800.xml",
+        str(PATHS.motiforge_assets / "robots/engineai_t800/xml/serial_t800.xml"),
         joint_to_slot={
             **_ENGINE_LEG,
             "J12_TORSO_YAW": "waist_yaw",

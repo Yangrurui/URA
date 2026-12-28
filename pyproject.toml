@@ -1,0 +1,91 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ura-humanoid"
+version = "0.8.0"
+description = "Unofficial PyTorch + MuJoCo-Warp reproduction and v8 acceleration of AstraBrain URA (arXiv:2612.29055)"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "YangRurui" },
+]
+keywords = [
+    "robotics",
+    "humanoid",
+    "reinforcement-learning",
+    "world-model",
+    "mujoco-warp",
+    "motion-tracking",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "torch>=2.4",
+    "mujoco>=3.6",
+]
+
+[project.optional-dependencies]
+sim = [
+    "mujoco-warp>=3.11.0",
+    "warp-lang>=1.16.0",
+    "mjlab>=1.6.0",
+]
+video = [
+    "imageio-ffmpeg>=0.5",
+    "pillow>=10.0",
+]
+dev = [
+    "pytest>=8.0",
+    "hypothesis>=6.100",
+    "ruff>=0.6",
+]
+
+[project.urls]
+Homepage = "https://github.com/Yangrurui/URA"
+Repository = "https://github.com/Yangrurui/URA"
+
+[project.scripts]
+ura-paths = "ura.paths:main"
+ura-train = "scripts.train_wav:main"
+ura-adapt = "scripts.run_ura_adapt:main"
+ura-baselines = "scripts.run_baselines:main"
+ura-unseen-wm = "scripts.run_unseen_wm_eval:main"
+ura-unseen-policy = "scripts.run_step3_unseen_policy:main"
+ura-render = "scripts.render_videos:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["ura*", "scripts*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = [
+    "verification/results",
+    "tmp_audit",
+]
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]

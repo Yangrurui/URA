@@ -9,6 +9,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from ura.cli import add_scalars
+from ura.paths import PATHS
 from ura.train.pretrain_wav import PretrainConfig, train_wav
 
 
@@ -24,7 +25,7 @@ def main() -> None:
                 "lr_act_base", "lr_val_base", "resample_spec_every", "log_every", "eval_every", "save_every")
     p.add_argument("--no_bf16", dest="use_bf16", action="store_false")
     p.add_argument("--seed", type=int, default=42)
-    p.add_argument("--save_dir", type=str, default="/root/autodl-tmp/URA-repro-data/checkpoints/wav_cross")
+    p.add_argument("--save_dir", type=str, default=str(PATHS.default_pretrain_dir))
     p.add_argument("--resume_ckpt", type=str, default=None)
     add_scalars(p, PretrainConfig, "resume_lr_peak", "resume_warmup_steps", "milestone_every")
     p.add_argument("--rotate_after_eval", action="store_true")

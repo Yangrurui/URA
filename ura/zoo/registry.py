@@ -28,8 +28,9 @@ from ura.morphology import (
     _sample_spec,
     build_morphology as build_base_morphology,
 )
+from ura.paths import PATHS
 
-ZOO_DATA_ROOT = Path("/root/autodl-tmp/URA-repro-data/robot_zoo")
+ZOO_DATA_ROOT = PATHS.zoo_data_root
 COMMERCIAL_MANIFEST = ZOO_DATA_ROOT / "commercial" / "commercial_manifest.json"
 PROCEDURAL_MANIFEST = ZOO_DATA_ROOT / "procedural" / "procedural_manifest.json"
 

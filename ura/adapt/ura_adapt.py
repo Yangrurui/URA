@@ -35,6 +35,7 @@ from ura.model import DEFAULT_ADAM_V2_CKPT, PartyMimicExternalBridge, RewardConf
 from ura.graph import BackwardReplay, ForwardReplay
 from ura.model.imagination import critic_loss, encode_pm_motion, imagine
 from ura.model.rollout import open_loop, prediction_loss, prediction_metrics
+from ura.paths import PATHS
 
 
 @dataclass
@@ -76,7 +77,7 @@ class AdaptConfig:
     pm_ckpt: str = DEFAULT_ADAM_V2_CKPT
     seed: int = 0
     device: str = "cuda:0"
-    save_dir: str = "/root/autodl-tmp/URA-repro-data/adapt_runs/default"
+    save_dir: str = str(PATHS.default_adapt_dir)
 
     @property
     def max_target_steps(self) -> int:

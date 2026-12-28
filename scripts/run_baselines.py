@@ -13,7 +13,9 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, "/root/PartyMimic/src")
+from ura.paths import PATHS, ensure_partymimic_on_path
+
+ensure_partymimic_on_path()
 
 import torch
 
@@ -37,7 +39,7 @@ def _serialize_suites(suites_dict: dict) -> dict:
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--device", default="cuda:0")
-    p.add_argument("--out_dir", default="/root/autodl-tmp/URA-repro-data/baselines")
+    p.add_argument("--out_dir", default=str(PATHS.default_baselines_dir))
     p.add_argument("--mode", choices=["all", "zeroshot", "mf_ppo", "collect_only"], default="all")
     p.add_argument("--profiles", default="nominal,suite_a_worn,suite_b_aged")
     p.add_argument("--budget_min", type=float, default=4.0)

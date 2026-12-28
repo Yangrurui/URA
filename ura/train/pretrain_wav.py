@@ -40,6 +40,7 @@ from ura.reference import ActorHistory
 from ura.graph import BackwardReplay
 from ura.model.imagination import critic_loss, imagine
 from ura.model.rollout import open_loop, prediction_loss, prediction_metrics, training_window
+from ura.paths import PATHS
 from ura.train.pretrain_envs import AdamV2PretrainEnv, UnitreeG1PretrainEnv, ZooRobotPretrainEnv
 
 
@@ -84,7 +85,7 @@ class PretrainConfig:
     save_every: int = 500
     use_bf16: bool = True
     seed: int = 42
-    save_dir: str = "/root/autodl-tmp/URA-repro-data/checkpoints/wav_cross"
+    save_dir: str = str(PATHS.default_pretrain_dir)
     resume_ckpt: Optional[str] = None
     resume_lr_peak: float = 0.6
     resume_warmup_steps: int = 50

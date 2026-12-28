@@ -23,8 +23,9 @@ from typing import Sequence
 
 import torch
 
-if "/root/PartyMimic/src" not in sys.path:
-    sys.path.insert(0, "/root/PartyMimic/src")
+from ..paths import PATHS, ensure_partymimic_on_path
+
+ensure_partymimic_on_path()
 
 from ..actuators import graph_control, vector_control
 from ..fk import DifferentiableFK
@@ -43,9 +44,7 @@ from ..interfaces import (
 from ..morphology import RobotMorphology, build_morphology
 from .clips import ClipSpec, build_sliced_motion_lib
 
-PARTYMIMIC_CKPT_250K: str = (
-    "/root/PartyMimic/logs/adam_v2_avatar_v1_k1_s2r_v4_strong_fast_250k_s0/ckpt_250000.pt"
-)
+PARTYMIMIC_CKPT_250K: str = str(PATHS.adam_v2_ckpt)
 
 # Adam V2 joint index groups (out of 25 native joints)
 # 0..5: L hipPitch, hipRoll, hipYaw, knee, anklePitch, ankleRoll

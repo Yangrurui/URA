@@ -14,16 +14,19 @@ if os.environ.get("VERIFIER_ALLOW_CPU_ONLY", "0") != "1":
     os.environ["CUDA_VISIBLE_DEVICES"] = "4"
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DATA_ROOT = Path("/root/autodl-tmp/URA-repro-data")
-PARTYMIMIC_ROOT = Path("/root/PartyMimic")
-PARTYMIMIC_SRC = PARTYMIMIC_ROOT / "src"
-ADAM_V2_XML = PARTYMIMIC_ROOT / "assets/adam_v2/adam2_0731.xml"
-ADAM_V2_CKPT = PARTYMIMIC_ROOT / "logs/adam_v2_avatar_v1_k1_s2r_v4_strong_fast_250k_s0/ckpt_250000.pt"
-CLIPS_DIR = Path("/root/autodl-tmp/adam_v2_avatar_v1_velfix/clips")
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
-for p in (str(REPO_ROOT), str(PARTYMIMIC_SRC)):
-    if p not in sys.path:
-        sys.path.insert(0, p)
+from ura.paths import PATHS, ensure_partymimic_on_path
+
+DATA_ROOT = PATHS.data_root
+PARTYMIMIC_ROOT = PATHS.partymimic_root
+PARTYMIMIC_SRC = PATHS.partymimic_src
+ADAM_V2_XML = PATHS.adam_v2_mjcf
+ADAM_V2_CKPT = PATHS.adam_v2_ckpt
+CLIPS_DIR = PATHS.adam_clips_root
+
+ensure_partymimic_on_path()
 
 # Canonical 31-slot joint specification (SPEC.md §3.1 & Contract V1)
 CANONICAL_SLOTS: List[str] = [

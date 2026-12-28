@@ -83,6 +83,7 @@ Measured on `s92` (6× RTX 4090, 1 GPU per job, seeds `42..59`, Adam V2 250k + 6
 ```text
 .
 ├── ura/
+│   ├── paths.py                    # Centralized URA_* external asset/output path config & CLI
 │   ├── interfaces.py               # Canonical 31-DoF slot contract & state delta/integration
 │   ├── morphology.py               # 722-D dimensionless morphology descriptor (kappa_r)
 │   ├── fk.py                       # Differentiable forward kinematics (< 5e-7 m vs MuJoCo)
@@ -119,6 +120,12 @@ Measured on `s92` (6× RTX 4090, 1 GPU per job, seeds `42..59`, Adam V2 250k + 6
 ├── tests/                          # Unit tests + independent Audits 1–6 & CPU Zoo audit
 ├── verification/                   # v6/v7/v8 timing, solver, crossover, and trace verification
 │   └── results/                    # Archived verification summaries, logs, and proofs
+├── .github/workflows/ci.yml        # Automated CPU verification & unit test CI
+├── pyproject.toml                  # PEP 621 package metadata, optional extras & CLI entry points
+├── requirements.txt                # Core Python dependencies
+├── .env.example                    # Environment variable template for cross-host deployment
+├── Makefile                        # Common install, path check, test, and verification targets
+├── LICENSE                         # MIT License
 └── *.md                            # Technical spec, audit, results, and optimization reports
 ```
 
@@ -127,12 +134,24 @@ Measured on `s92` (6× RTX 4090, 1 GPU per job, seeds `42..59`, Adam V2 250k + 6
 ## Environment & External Asset Requirements
 
 Tested software stack (RTX 4090 / SM 8.9):
-- **Python**: `3.13` (CPU verification scripts also run on Python `3.10+`)
+- **Python**: `3.13` (packaging & CPU verification scripts support Python `3.10+`)
 - **PyTorch**: `2.9.0+cu128`
 - **Physics / Simulation**: `mujoco 3.11.0`, `mujoco_warp 3.11.0`, `warp 1.16.0`, `mjlab >= 1.6.0`
 - **Numerics**: `numpy`, `scipy`, `triton`
 
-> **External Dependencies Note**: This repository contains source code, tests, and verification logs only—it does **not** redistribute pretrained checkpoints, motion capture clips, or third-party robot XML assets. Default paths in several modules (`ura/morphology.py`, `ura/bench/clips.py`, `ura/bench/mismatch_env.py`, `ura/model/external_policy_bridge.py`, `ura/train/pretrain_envs.py`, `ura/zoo/`, `scripts/`) reference the original `s92` workspace layout (`/root/PartyMimic`, `/root/autodl-tmp/...`, `/root/differential_policies`, `/root/MotiForgeAssets`). To run GPU training or adaptation on another host, supply equivalent local assets and update those path constants or CLI flags accordingly.
+### Installation & Path Configuration
+
+```bash
+# Editable install (core dependencies; add `.[dev]` for pytest/hypothesis/ruff, `.[sim]` for GPU physics stack)
+pip install -e . --no-build-isolation
+
+# Inspect resolved external asset paths on the current machine
+python3 -m ura.paths
+# or after install:
+ura-paths
+```
+
+> **External Dependencies Note**: This repository contains source code, tests, and verification logs only—it does **not** redistribute pretrained checkpoints, motion capture clips, or third-party robot XML assets. All external asset paths are centralized in [ura/paths.py](ura/paths.py) (defaulting to the original `s92` workspace layout for backward compatibility) and can be overridden on any host via `URA_*` environment variables (see [.env.example](.env.example)).
 
 ---
 
@@ -140,15 +159,20 @@ Tested software stack (RTX 4090 / SM 8.9):
 
 ### 1. Offline Verification (No GPU Required)
 
-Recompute the `v8` statistical tables, interactive HTML report, checksum verification, and diagnostic unit tests on any CPU machine with Python `3.10+`:
+Recompute the `v8` statistical tables, interactive HTML report, path/packaging tests, and diagnostic unit tests on any CPU machine with Python `3.10+`:
 
 ```bash
-sha256sum -c --quiet verification/v8-runtime.sha256
+make check
+# Equivalent explicit commands:
+python3 -m compileall -q ura scripts tests
+CUDA_VISIBLE_DEVICES="" python3 -m pytest tests/test_paths.py
 python3 -B verification/summarize_v8.py | cmp - verification/results/v8/summary.json
 python3 -B verification/report_v8.py | cmp - verification/report_v8.html
 python3 -B verification/test_trace.py
 bash verification/test_idle_device.sh
 ```
+
+> To verify the frozen `ura-v8` source checksum manifest (`verification/v8-runtime.sha256`), check out the `ura-v8` tag first: `git checkout ura-v8 && sha256sum -c --quiet verification/v8-runtime.sha256`.
 
 ### 2. Multi-Embodiment WAV Pretraining (6-GPU DDP)
 
@@ -225,7 +249,7 @@ CUDA_VISIBLE_DEVICES=0 python3 tests/audit_6_phase4.py
 ## Known Limitations
 
 1. **Simulation-Only Mismatch**: All hardware degradation (`suite_a_worn`, `suite_b_aged`) and unseen-robot evaluations are validated in MuJoCo-Warp simulation; real-hardware deployment has not been tested.
-2. **Packaging & Host Path Coupling**: The repository currently lacks `pyproject.toml` / `requirements.txt` and contains host-specific default paths pointing to the original `s92` environment.
+2. **External Asset Provisioning**: While all external paths are now configurable via `URA_*` environment variables ([ura/paths.py](ura/paths.py), [.env.example](.env.example)), running GPU training or adaptation still requires supplying the external `PartyMimic` tracker, motion clips, and robot XMLs separately.
 3. **Single-Seed Pretraining/Scaling vs. Multi-Seed Adaptation Variance**: Phases 1–5 scaling comparisons use `seed=42`, whereas the `v8` 18-seed study shows non-trivial closed-loop trajectory variance across seeds; strict tracking success (`<= 0.5r` max global deviation across all frames/bodies) remains `0/18` on `dance1_subj2_peak20s` even when all `18/18` complete without falling.
 4. **Specialized Physics Solver Boundary**: The `ura-v8` physics speedup is verified only for Adam V2 at `num_envs ∈ {1, 2}` and relies on `mujoco_warp 3.11.0` / `warp 1.16.0` internals; generalizing to larger batch sizes or other robots requires re-validating tiling and register layouts.
 5. **Archived Logs in Git Tree**: `verification/results/` stores ~28 MB of structured verification JSONs/logs directly in the repository for offline audit reproducibility.

@@ -32,16 +32,14 @@ from ura.interfaces import (
     yaw_mat,
 )
 from ura.morphology import RobotMorphology, build_morphology
+from ura.paths import PATHS, ensure_partymimic_on_path
 
-PARTYMIMIC_SRC = "/root/PartyMimic/src"
-DEFAULT_ADAM_V2_CKPT = (
-    "/root/PartyMimic/logs/adam_v2_avatar_v1_k1_s2r_v4_strong_fast_250k_s0/ckpt_250000.pt"
-)
+PARTYMIMIC_SRC = str(PATHS.partymimic_src)
+DEFAULT_ADAM_V2_CKPT = str(PATHS.adam_v2_ckpt)
 
 
 def _ensure_partymimic_importable() -> None:
-    if PARTYMIMIC_SRC not in sys.path:
-        sys.path.insert(0, PARTYMIMIC_SRC)
+    ensure_partymimic_on_path()
 
 
 def compute_pm_goal_from_ref(

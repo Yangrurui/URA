@@ -36,13 +36,13 @@ from ura.interfaces import (
     world_tuple_to_wav_state,
 )
 from ura.morphology import RobotMorphology, build_morphology, sample_randomized_morphology
+from ura.paths import PATHS, ensure_partymimic_on_path
 
-PARTYMIMIC_SRC = "/root/PartyMimic/src"
-ADAM_CLIPS_ROOT = "/root/autodl-tmp/adam_v2_avatar_v1_velfix/clips"
-G1_LAFAN34_NPZ = "/root/differential_policies/data/lafan34_g1_50hz.npz"
+PARTYMIMIC_SRC = str(PATHS.partymimic_src)
+ADAM_CLIPS_ROOT = str(PATHS.adam_clips_root)
+G1_LAFAN34_NPZ = str(PATHS.g1_lafan34_npz)
 
-if PARTYMIMIC_SRC not in sys.path:
-    sys.path.insert(0, PARTYMIMIC_SRC)
+ensure_partymimic_on_path()
 
 
 def get_excluded_eval_filenames() -> set[str]:

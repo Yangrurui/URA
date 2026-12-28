@@ -29,10 +29,11 @@ from ura.interfaces import (
     quat_normalize,
     quat_to_mat,
 )
+from ura.paths import PATHS
 from ura.zoo.registry import build_zoo_fk, build_zoo_morphology, get_robot_entry
 
-ADAM_CLIPS_ROOT = "/root/autodl-tmp/adam_v2_avatar_v1_velfix/clips"
-G1_LAFAN34_NPZ = "/root/differential_policies/data/lafan34_g1_50hz.npz"
+ADAM_CLIPS_ROOT = str(PATHS.adam_clips_root)
+G1_LAFAN34_NPZ = str(PATHS.g1_lafan34_npz)
 
 # Arm slot indices (17..30) use delta-from-default retargeting so T-pose / 90-deg elbow conventions match cleanly.
 # Leg + waist + head slots (0..16) map directly in canonical angle space (all upright at q=0!).

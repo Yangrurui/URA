@@ -1,0 +1,76 @@
+name: CPU Verification CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  offline-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lightweight test tools
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install pytest
+
+      - name: Syntax check (ura, scripts, tests)
+        run: python3 -m compileall -q ura scripts tests
+
+      - name: Verify v8 archived summaries, HTML report, and diagnostic tests
+        run: |
+          python3 -B verification/summarize_v8.py | cmp - verification/results/v8/summary.json
+          python3 -B verification/report_v8.py | cmp - verification/report_v8.html
+          python3 -B verification/test_trace.py
+          bash verification/test_idle_device.sh
+
+      - name: Validate pyproject.toml metadata and CLI entry-point targets
+        run: |
+          python3 - <<'PY'
+          import tomllib
+          from pathlib import Path
+          meta = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+          for target in meta["project"]["scripts"].values():
+              mod, fn = target.split(":")
+              rel = Path(*mod.split(".")).with_suffix(".py")
+              assert rel.is_file(), f"Missing {rel}"
+              assert f"def {fn}(" in rel.read_text(encoding="utf-8")
+          print("PYPROJECT_OK")
+          PY
+
+  cpu-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install CPU torch & project dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python3 -m pip install -e ".[dev]" --no-build-isolation
+
+      - name: Run CPU-compatible unit tests
+        run: |
+          CUDA_VISIBLE_DEVICES="" python3 -m pytest \
+            tests/test_paths.py \
+            tests/test_algebra.py \
+            tests/test_buffers.py \
+            tests/test_history.py \
+            tests/test_inputs.py \
+            tests/test_rollout.py \
+            tests/test_structure.py \
+            tests/test_body_tree.py \
+            tests/test_distributed.py

@@ -9,10 +9,11 @@ from typing import Sequence
 
 import numpy as np
 
-if "/root/PartyMimic/src" not in sys.path:
-    sys.path.insert(0, "/root/PartyMimic/src")
+from ..paths import PATHS, ensure_partymimic_on_path
 
-CLIPS_ROOT: str = "/root/autodl-tmp/adam_v2_avatar_v1_velfix/clips"
+ensure_partymimic_on_path()
+
+CLIPS_ROOT: str = str(PATHS.adam_clips_root)
 
 
 @dataclass(frozen=True)

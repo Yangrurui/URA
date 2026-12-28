@@ -3,7 +3,9 @@
 from __future__ import annotations
 import argparse, json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, "/root/PartyMimic/src")
+from ura.paths import ensure_partymimic_on_path
+
+ensure_partymimic_on_path()
 import torch
 from ura.bench.baselines import evaluate_policy_on_clips, train_model_free_4min_ppo
 from ura.bench.clips import get_suite_clips

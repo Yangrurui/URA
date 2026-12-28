@@ -30,14 +30,14 @@ from .interfaces import (
     TRACKED_BODY_CANONICAL_NAMES,
 )
 
+from .paths import PATHS
+
 GRAVITY: float = 9.81
 G1_REF_HEIGHT: float = 1.27  # Unitree G1 nominal height (m)
 G1_REF_MASS: float = 33.341142  # Unitree G1 nominal mass (kg)
 
-ADAM_V2_MJCF: str = "/root/PartyMimic/assets/adam_v2/adam2_0731.xml"
-UNITREE_G1_MJCF: str = (
-    "/root/PartyMimic/.venv/lib/python3.13/site-packages/mjlab/asset_zoo/robots/unitree_g1/xmls/g1.xml"
-)
+ADAM_V2_MJCF: str = str(PATHS.adam_v2_mjcf)
+UNITREE_G1_MJCF: str = str(PATHS.unitree_g1_mjcf)
 
 LEG_JOINTS = "hip_pitch hip_roll hip_yaw knee ankle_pitch ankle_roll"
 ARM_JOINTS = "shoulder_pitch shoulder_roll shoulder_yaw elbow"
